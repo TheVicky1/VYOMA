@@ -1,0 +1,81 @@
+name: CD & Release Pipeline
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Target environment'
+        required: true
+        default: 'production'
+        type: choice
+        options:
+          - production
+          - staging
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cd-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-artifacts:
+    name: Build & Package
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js (if root package.json exists)
+        if: hashFiles('package.json') != ''
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Build Node.js app
+        if: hashFiles('package.json') != ''
+        run: |
+          if [ -f package-lock.json ]; then npm ci; else npm install; fi
+          node -e '
+            const fs = require("fs");
+            const { execSync } = require("child_process");
+            const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
+            if (pkg.scripts && pkg.scripts.build) {
+              execSync("npm run build", { stdio: "inherit" });
+            }
+          '
+
+      - name: Upload build artifact (if dist/ or build/ exists)
+        if: hashFiles('dist/**', 'build/**') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: devforge-build-${{ github.sha }}
+          path: |
+            dist/
+            build/
+          retention-days: 7
+
+      - name: Build Docker image check (if Dockerfile exists)
+        if: hashFiles('Dockerfile') != ''
+        run: docker build -t devforge:${{ github.sha }} .
+
+  # ---------------------------------------------------------------------------
+  # Hackathon Deploy Template: Uncomment the target you choose (Vercel, etc.)
+  # and add the required secrets in Settings -> Secrets and variables -> Actions
+  # ---------------------------------------------------------------------------
+  # deploy-vercel:
+  #   name: Deploy to Vercel
+  #   needs: build-artifacts
+  #   runs-on: ubuntu-latest
+  #   environment: production
+  #   steps:
+  #     - uses: actions/checkout@v4
+  #     - name: Deploy with Vercel CLI
+  #       env:
+  #         VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+  #         VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+  #         VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+  #       run: npx vercel --prod --yes --token="$VERCEL_TOKEN"

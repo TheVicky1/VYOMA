@@ -16,3 +16,4 @@ _Add diagrams or component breakdowns here._
 
 ## 4. Environment Variables
 Document all required environment variables in `.env.example` (never commit real `.env` files).
+

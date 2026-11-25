@@ -41,58 +41,71 @@ jobs:
             exit 1
           fi
 
-      - name: Setup Node.js (if package.json exists)
-        if: hashFiles('package.json') != ''
+      - name: Setup Node.js (if any package.json exists)
+        if: hashFiles('**/package.json') != ''
         uses: actions/setup-node@v4
         with:
           node-version: '20'
-          cache: 'npm'
 
       - name: Install, Lint, Typecheck, Test & Build (Node.js)
-        if: hashFiles('package.json') != ''
+        if: hashFiles('**/package.json') != ''
         run: |
-          if [ -f package-lock.json ]; then
-            npm ci
-          else
-            npm install
-          fi
+          find . -name "package.json" -not -path "*/node_modules/*" -not -path "*/.git/*" | while read -r pkg_file; do
+            dir=$(dirname "$pkg_file")
+            echo "::group::Node.js checks in $dir"
+            (
+              cd "$dir"
+              if [ -f package-lock.json ]; then
+                npm ci
+              else
+                npm install
+              fi
 
-          node -e '
-            const fs = require("fs");
-            const { execSync } = require("child_process");
-            const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
-            const scripts = pkg.scripts || {};
-            const run = (cmd) => {
-              console.log("::group::Running " + cmd);
-              execSync(cmd, { stdio: "inherit" });
-              console.log("::endgroup::");
-            };
-            if (scripts.lint) run("npm run lint");
-            if (scripts.typecheck) run("npm run typecheck");
-            else if (fs.existsSync("tsconfig.json")) run("npx --no-install tsc --noEmit");
-            if (scripts.test && !scripts.test.includes("no test specified")) run("npm test");
-            if (scripts.build) run("npm run build");
-          '
+              node -e '
+                const fs = require("fs");
+                const { execSync } = require("child_process");
+                const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
+                const scripts = pkg.scripts || {};
+                const run = (cmd) => {
+                  console.log("Running: " + cmd);
+                  execSync(cmd, { stdio: "inherit" });
+                };
+                if (scripts.lint) run("npm run lint");
+                if (scripts.typecheck) run("npm run typecheck");
+                else if (fs.existsSync("tsconfig.json")) run("npx --no-install tsc --noEmit");
+                if (scripts.test && !scripts.test.includes("no test specified")) run("npm test");
+                if (scripts.build) run("npm run build");
+              '
+            )
+            echo "::endgroup::"
+          done
 
       - name: Setup Python (if pyproject.toml or requirements.txt exists)
-        if: hashFiles('pyproject.toml', 'requirements.txt') != ''
+        if: hashFiles('**/pyproject.toml', '**/requirements.txt') != ''
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
 
       - name: Install, Lint & Test (Python)
-        if: hashFiles('pyproject.toml', 'requirements.txt') != ''
+        if: hashFiles('**/pyproject.toml', '**/requirements.txt') != ''
         run: |
           python -m pip install --upgrade pip
-          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
-          if [ -f pyproject.toml ]; then pip install -e .; fi
           pip install ruff pytest
-          ruff check .
-          if [ -d tests ] || ls test_*.py *_test.py 1> /dev/null 2>&1; then
-            pytest
-          else
-            echo "No Python tests found yet; skipping pytest."
-          fi
+          find . \( -name "requirements.txt" -o -name "pyproject.toml" \) -not -path "*/.venv/*" -not -path "*/venv/*" -not -path "*/node_modules/*" -not -path "*/.git/*" | xargs -I{} dirname {} | sort -u | while read -r dir; do
+            echo "::group::Python checks in $dir"
+            (
+              cd "$dir"
+              if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+              if [ -f pyproject.toml ]; then pip install -e . || true; fi
+              ruff check .
+              if [ -d tests ] || ls test_*.py *_test.py 1> /dev/null 2>&1; then
+                pytest
+              else
+                echo "No Python tests found in $dir; skipping pytest."
+              fi
+            )
+            echo "::endgroup::"
+          done
 
   dependency-security:
     name: Dependency Health & Vulnerability Scan
@@ -101,22 +114,36 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Scan for accidental private keys or hardcoded tokens
+      - name: Scan for leaked secrets & private keys
         run: |
           if git grep -nE 'BEGIN (RSA |EC |OPENSSH |DSA )?PRIVATE KEY' -- ':!.github/workflows/*'; then
             echo "::error::Private key detected in repository!"
             exit 1
           fi
+          if git grep -nE '(AKIA[0-9A-Z]{16}|ghp_[a-zA-Z0-9]{36}|AIza[0-9A-Za-z\-_]{35}|sk_live_[0-9a-zA-Z]{24})' -- ':!.github/workflows/*'; then
+            echo "::error::Potential hardcoded API key or secret token detected!"
+            exit 1
+          fi
 
       - name: Node.js Security Audit
-        if: hashFiles('package-lock.json') != ''
-        run: npm audit --audit-level=high
+        if: hashFiles('**/package-lock.json') != ''
+        run: |
+          find . -name "package-lock.json" -not -path "*/node_modules/*" -not -path "*/.git/*" | while read -r lock_file; do
+            dir=$(dirname "$lock_file")
+            echo "::group::npm audit in $dir"
+            (cd "$dir" && npm audit --audit-level=high)
+            echo "::endgroup::"
+          done
 
       - name: Python Security Audit
-        if: hashFiles('requirements.txt', 'pyproject.toml') != ''
+        if: hashFiles('**/requirements.txt') != ''
         run: |
           python -m pip install --upgrade pip pip-audit
-          if [ -f requirements.txt ]; then pip-audit -r requirements.txt; fi
+          find . -name "requirements.txt" -not -path "*/.venv/*" -not -path "*/venv/*" -not -path "*/.git/*" | while read -r req_file; do
+            echo "::group::pip-audit for $req_file"
+            pip-audit -r "$req_file"
+            echo "::endgroup::"
+          done
 
   docs-and-config:
     name: Docs & Config Validation
@@ -128,18 +155,25 @@ jobs:
       - name: Validate JSON and YAML files
         run: |
           python3 -c '
-          import glob, json, sys
+          import glob, json, os, sys
+
+          skip_dirs = ("node_modules/", ".venv/", "venv/", ".git/", "dist/", "build/")
+          def should_skip(path):
+              norm = path.replace("\\", "/")
+              return any(s in norm for s in skip_dirs)
+
           for path in glob.glob("**/*.json", recursive=True):
-              if "node_modules/" in path:
+              if should_skip(path):
                   continue
               with open(path, "r", encoding="utf-8") as f:
                   json.load(f)
               print(f"Valid JSON: {path}")
+
           try:
               import yaml
               for pattern in ("**/*.yml", "**/*.yaml"):
                   for path in glob.glob(pattern, recursive=True):
-                      if "node_modules/" in path:
+                      if should_skip(path):
                           continue
                       with open(path, "r", encoding="utf-8") as f:
                           list(yaml.safe_load_all(f))

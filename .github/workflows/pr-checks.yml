@@ -13,6 +13,11 @@ jobs:
     name: PR Title & Hygiene Check
     runs-on: ubuntu-latest
     steps:
+      - name: Checkout PR branch
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
       - name: Validate Conventional Commit PR title
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}
@@ -31,4 +36,28 @@ jobs:
           if [ -z "$trimmed" ]; then
             echo "::error::Please fill out the Pull Request description before merging."
             exit 1
+          fi
+
+      - name: Check for sensitive files in PR
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          sensitive=$(git diff --name-only "$BASE_SHA" "$HEAD_SHA" | grep -E '(^|/)\.env($|\.)|\.(pem|key|p12|pfx)$|credentials\.json$|service-account.*\.json$' | grep -vE '\.env\.example$' || true)
+          if [ -n "$sensitive" ]; then
+            echo "::error::Sensitive file(s) detected in this PR:"
+            echo "$sensitive"
+            exit 1
+          fi
+
+      - name: PR Size Summary
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          files_changed=$(git diff --name-only "$BASE_SHA" "$HEAD_SHA" | wc -l)
+          echo "### PR Summary" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **Files changed:** $files_changed" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$files_changed" -gt 40 ]; then
+            echo "::warning::This PR changes $files_changed files. Consider splitting large PRs for faster reviews."
           fi
