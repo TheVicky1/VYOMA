@@ -1,0 +1,149 @@
+name: CI Pipeline
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality-gates:
+    name: Quality Gates & Verification
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check for merge conflict markers
+        run: |
+          if git grep -nE '^(<<<<<<<|=======|>>>>>>>)' -- ':!*.md'; then
+            echo "::error::Unresolved merge conflict markers found!"
+            exit 1
+          fi
+
+      - name: Check for committed .env files or large binaries (>10MB)
+        run: |
+          if git ls-files | grep -E '(^|/)\.env($|\.)' | grep -vE '\.env\.example$'; then
+            echo "::error::Committed .env file detected! Remove it and add to .gitignore."
+            exit 1
+          fi
+          large_files=$(find . -path ./.git -prune -o -type f -size +10M -print)
+          if [ -n "$large_files" ]; then
+            echo "::error::Files larger than 10MB detected:"
+            echo "$large_files"
+            exit 1
+          fi
+
+      - name: Setup Node.js (if package.json exists)
+        if: hashFiles('package.json') != ''
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install, Lint, Typecheck, Test & Build (Node.js)
+        if: hashFiles('package.json') != ''
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            npm install
+          fi
+
+          node -e '
+            const fs = require("fs");
+            const { execSync } = require("child_process");
+            const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
+            const scripts = pkg.scripts || {};
+            const run = (cmd) => {
+              console.log("::group::Running " + cmd);
+              execSync(cmd, { stdio: "inherit" });
+              console.log("::endgroup::");
+            };
+            if (scripts.lint) run("npm run lint");
+            if (scripts.typecheck) run("npm run typecheck");
+            else if (fs.existsSync("tsconfig.json")) run("npx --no-install tsc --noEmit");
+            if (scripts.test && !scripts.test.includes("no test specified")) run("npm test");
+            if (scripts.build) run("npm run build");
+          '
+
+      - name: Setup Python (if pyproject.toml or requirements.txt exists)
+        if: hashFiles('pyproject.toml', 'requirements.txt') != ''
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install, Lint & Test (Python)
+        if: hashFiles('pyproject.toml', 'requirements.txt') != ''
+        run: |
+          python -m pip install --upgrade pip
+          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+          if [ -f pyproject.toml ]; then pip install -e .; fi
+          pip install ruff pytest
+          ruff check .
+          if [ -d tests ] || ls test_*.py *_test.py 1> /dev/null 2>&1; then
+            pytest
+          else
+            echo "No Python tests found yet; skipping pytest."
+          fi
+
+  dependency-security:
+    name: Dependency Health & Vulnerability Scan
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Scan for accidental private keys or hardcoded tokens
+        run: |
+          if git grep -nE 'BEGIN (RSA |EC |OPENSSH |DSA )?PRIVATE KEY' -- ':!.github/workflows/*'; then
+            echo "::error::Private key detected in repository!"
+            exit 1
+          fi
+
+      - name: Node.js Security Audit
+        if: hashFiles('package-lock.json') != ''
+        run: npm audit --audit-level=high
+
+      - name: Python Security Audit
+        if: hashFiles('requirements.txt', 'pyproject.toml') != ''
+        run: |
+          python -m pip install --upgrade pip pip-audit
+          if [ -f requirements.txt ]; then pip-audit -r requirements.txt; fi
+
+  docs-and-config:
+    name: Docs & Config Validation
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate JSON and YAML files
+        run: |
+          python3 -c '
+          import glob, json, sys
+          for path in glob.glob("**/*.json", recursive=True):
+              if "node_modules/" in path:
+                  continue
+              with open(path, "r", encoding="utf-8") as f:
+                  json.load(f)
+              print(f"Valid JSON: {path}")
+          try:
+              import yaml
+              for pattern in ("**/*.yml", "**/*.yaml"):
+                  for path in glob.glob(pattern, recursive=True):
+                      if "node_modules/" in path:
+                          continue
+                      with open(path, "r", encoding="utf-8") as f:
+                          list(yaml.safe_load_all(f))
+                      print(f"Valid YAML: {path}")
+          except ImportError:
+              print("PyYAML not preinstalled; skipping YAML parse.")
+          '
