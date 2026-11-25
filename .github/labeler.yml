@@ -1,0 +1,19 @@
+documentation:
+  - changed-files:
+      - any-glob-to-any-file: ['docs/**', '*.md']
+
+ci/cd:
+  - changed-files:
+      - any-glob-to-any-file: ['.github/**']
+
+frontend:
+  - changed-files:
+      - any-glob-to-any-file: ['frontend/**', 'client/**', 'web/**', 'src/components/**', 'src/pages/**', 'src/app/**']
+
+backend:
+  - changed-files:
+      - any-glob-to-any-file: ['backend/**', 'server/**', 'api/**', '*.py', '*.go']
+
+dependencies:
+  - changed-files:
+      - any-glob-to-any-file: ['**/package.json', '**/package-lock.json', '**/requirements.txt', '**/pyproject.toml']
