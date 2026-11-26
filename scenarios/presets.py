@@ -57,7 +57,7 @@ def create_bay_preset(last_day_history: np.ndarray) -> tuple[np.ndarray, dict[st
         "rows": [2, 13],
         "cols": [17, 28],
         "cell_count": 144,
-        "description": "Channel 0 (+3.0 K SST) and Channel 5 (+15% TCWV) over Bay of Bengal.",
+        "description": "Channel 0 (+3.0 K 2m air temperature) and Channel 5 (+15% TCWV) over Bay of Bengal.",
     }
     return delta, meta
 

@@ -79,7 +79,7 @@ def create_product_app(engine: ClimateEngine) -> FastAPI:
             {
                 "id": "bay_warm_ocean",
                 "name": "Bay of Bengal (Warm Ocean)",
-                "description": "+3.0 K SST and +15% TCWV over lat 8-20N, lon 82-94E (144 cells).",
+                "description": "+3.0 K 2m air temperature and +15% TCWV over lat 8-20N, lon 82-94E (144 cells).",
                 "type": "official",
             },
             {
