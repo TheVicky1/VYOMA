@@ -1,0 +1,280 @@
+/* Vyoma's offline explorer. Forecasts and impacts come from the existing API.
+   Geography is an orientation overlay; it never changes or interpolates model data. */
+'use strict';
+const API_BASE=window.location.origin;
+const $=id=>document.getElementById(id);
+const CHANNELS=['t2m','tp','u10','v10','msl','tcwv'];
+const unitLabels=['°C','mm/day','m/s','m/s','hPa','kg/m²'];
+const layerNames=['Temperature','Rainfall','Eastward wind','Northward wind','Pressure','Column moisture'];
+const LOCATIONS={central:{name:'Central India',lat:22.5,lon:79.5},mumbai:{name:'Mumbai region',lat:19.08,lon:72.88},delhi:{name:'Delhi region',lat:28.61,lon:77.21},kolkata:{name:'Kolkata region',lat:22.57,lon:88.36},chennai:{name:'Chennai region',lat:13.08,lon:80.27},bengaluru:{name:'Bengaluru region',lat:12.97,lon:77.59},guwahati:{name:'Guwahati region',lat:26.14,lon:91.74}};
+const PRESETS={bay_warm_ocean:{name:'Bay warming',description:'Air temperature +3°C · moisture +15%.'},arabian_monsoon_stall:{name:'Arabian wind reduction',description:'Both wind components −40% over the Arabian Sea.'},custom:{name:'Custom change',description:'Set the area, weather variable and amount below.'},null:{name:'No change',description:'Keep the original weather unchanged.'}};
+let activeRolloutPrime=null,activeRolloutAlt=null,currentDay=0,currentSteps=10,busy=false;
+let alternateRuns={},revisions={},scenarioConfigs={},currentContext=null;
+let geography=null,geoError=false,activeView='explore',mapWorld='prime',lastImpact=null;
+let selectedRegion={row:16,col:14,name:'Central India',location:'central'};
+let sharedScale=[0,1],playback=null;
+const number=id=>Number($(id).value);
+const selectedId=()=>$('alternate-slot').value;
+const displayValue=(v,ch,delta=false)=>ch===0&&!delta?v-273.15:ch===4?v/100:v;
+const formatMagnitude=v=>v!==0&&Math.abs(v)<.01?v.toExponential(2):v.toFixed(2);
+const fixed=v=>Number(v).toFixed(3);
+const signed=v=>(v>0?'+':'')+Number(v).toFixed(2);
+const subtractMatrices=(a,b)=>a.map((row,r)=>row.map((v,c)=>v-b[r][c]));
+
+function statusText(text,kind=''){$('context-info').textContent=text;$('context-info').className='status-message'+(kind?' '+kind:'');}
+function updateControls(){
+  document.querySelectorAll('button,input,select').forEach(el=>{el.disabled=busy;});
+  document.querySelectorAll('[data-needs-forecast]').forEach(el=>{el.disabled=busy||!activeRolloutPrime;});
+  $('day-slider').disabled=busy||!activeRolloutPrime;$('compare-day').disabled=busy||!activeRolloutPrime;
+  $('run-help').textContent=!activeRolloutPrime?'Load weather first.':activeRolloutAlt?'Result saved. Run again to update.':'Ready to run.';
+  $('compare-prompt').hidden=!!activeRolloutAlt;
+  $('impact-empty').hidden=!!lastImpact;
+  document.body.classList.toggle('working',busy);
+  $('main-content').setAttribute('aria-busy',String(busy));
+}
+async function api(path,body,method='POST'){
+  const options={method,cache:'no-store'};
+  if(method==='POST'){options.headers={'Content-Type':'application/json'};options.body=JSON.stringify(body??{});}
+  let response;
+  try{response=await fetch(API_BASE+path,options);}catch{throw Error('Cannot reach the simulator. Check the local product server and try again.');}
+  if(!response.ok){
+    let detail='Request could not be completed.';
+    try{const data=await response.json();if(typeof data.detail==='string')detail=data.detail;}catch{}
+    if(response.status===409)detail='This scenario revision changed. Select it again before retrying.';
+    if(response.status===404)detail='The context or result expired. Reload weather or import your replay.';
+    if(response.status===503)detail='The simulator is busy or its context limit is reached. Wait, then retry. Clear an unused workspace if needed.';
+    if(response.status===502)detail='The weather engine is unavailable or its result failed validation. Restore the engine and retry.';
+    throw Error(`${response.status}: ${detail.slice(0,400)}`);
+  }
+  return response.json();
+}
+async function runOperation(fn,message){
+  if(busy)return;
+  stopPlayback();busy=true;updateControls();if(message)statusText(message,'working');
+  try{await fn();}
+  catch(error){statusText(error.message,'error');try{await refreshScenarioList();}catch{}}
+  finally{busy=false;updateControls();}
+}
+function switchView(view){
+  if(!['explore','compare','impact','evidence'].includes(view))return;
+  activeView=view;if(!['explore','compare'].includes(view))stopPlayback();
+  document.querySelectorAll('.view-panel').forEach(panel=>panel.hidden=panel.id!==`view-${view}`);
+  document.querySelectorAll('[data-view]').forEach(button=>{const selected=button.dataset.view===view;button.classList.toggle('active',selected);if(selected)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');});
+  const headings={
+    explore:['Monsoon Explorer','Load weather, change a condition, and discover what it means for a region.'],
+    compare:['Compare Worlds','Compare baseline and scenario on the same grid and forecast day.'],
+    impact:['Regional Impact','Explore how forecast rainfall changes across the area you selected.'],
+    evidence:['Model Evidence','Recorded performance, source identity and limitations of the selected model.']
+  };
+  $('page-title').textContent=headings[view][0];$('page-subtitle').textContent=headings[view][1];
+  renderActiveMaps();if(view==='impact')drawRainChart();window.scrollTo({top:0,behavior:'auto'});
+}
+function clearImpact(){
+  lastImpact=null;
+  for(const id of ['impact-p-cum','impact-a-cum','impact-diff'])$(id).textContent='—';
+  $('impact-percent').textContent='Run a what-if to compare';$('impact-heavy').textContent='No current result.';
+  $('impact-indicators').textContent='Low rain: below 1 mm/day. Heavy rain: above 10 mm/day.';
+  $('impact-timeseries-table').replaceChildren();$('soil-proxy-output').textContent='Load a forecast to calculate the proxy.';
+  $('region-prime-rain').textContent='—';$('region-change').textContent='No scenario yet';$('region-period').textContent='Load a forecast to calculate';
+  drawRainChart();updateControls();
+}
+function clearResults(){
+  stopPlayback();activeRolloutPrime=null;activeRolloutAlt=null;alternateRuns={};revisions={};scenarioConfigs={};currentContext=null;currentDay=0;
+  $('input-summary').textContent='No current input.';$('source-title').textContent='No weather loaded';$('source-dates').textContent='Use the sample or upload your data';$('run-state').textContent='No scenario run yet.';
+  clearImpact();renderActiveMaps();
+}
+function checkRun(run,scenario){
+  if(!currentContext||run.state!=='succeeded'||run.context_hash!==currentContext.context_hash||run.scenario_id!==scenario||run.rollout?.length!==currentSteps)throw Error('The result does not match this forecast context. Reload weather and retry.');
+}
+function acceptPrime(data,label){
+  clearResults();currentContext=data.context;currentSteps=data.context.steps;checkRun(data.prime_run,'prime');activeRolloutPrime=data.prime_run.rollout;
+  $('day-slider').max=currentSteps;$('day-slider').value=1;$('source-title').textContent=label;
+  const dates=currentContext.observed_dates??[];
+  $('source-dates').textContent=dates.length?`${dates[0]} → ${dates[2]}`:'Dates not supplied · seasonal phase provided';
+  $('input-summary').textContent=`Source: ${currentContext.source_provenance}\nObserved: ${dates.join(' → ')||'not supplied'}\nPhase: ${currentContext.phase.join(', ')}\nHorizon: ${currentSteps} days\nGrid: 32 × 36, one-degree cells\nChannels: t2m K, tp mm/day, u10/v10 m/s, msl Pa, tcwv kg/m²\nModel: ${currentContext.model_hash}\nContext: ${currentContext.context_hash}`;
+  mapWorld='prime';updateWorldButtons();switchView('explore');
+}
+async function refreshScenarioList(){
+  const data=await api('/api/scenarios',undefined,'GET');revisions={};scenarioConfigs={};
+  for(const item of data.scenarios){revisions[item.config.scenario_id]=item.config.revision;scenarioConfigs[item.config.scenario_id]=item;}
+  const item=scenarioConfigs[selectedId()];
+  $('run-state').textContent=item?`${item.config.name} · revision ${item.config.revision} · ${item.latest_run?.state??'not run or evicted'}\n${item.latest_run?.timing?.inference_ms??'—'} ms · ${item.latest_run?.run_id??'no retained run'}`:'New scenario slot. Choose a condition and run it.';
+}
+async function loadDemo(){await runOperation(async()=>{clearResults();const data=await api('/api/inputs/demo',{steps:number('horizon')});acceptPrime(data,'Historical weather sample');await refreshScenarioList();await loadImpact();statusText(`Ready · ${currentSteps}-day original forecast loaded. Click India to inspect a region.`);},'Loading the sample and calculating your original forecast…');}
+async function readJSON(file){if(!file||file.size>12*1024**2)throw Error('Select a JSON file no larger than 12 MiB.');return JSON.parse(await file.text());}
+async function loadInputFile(input){
+  await runOperation(async()=>{const file=input.files[0];if(!file)return;clearResults();let result;
+    if(file.name.toLowerCase().endsWith('.nc')){if(file.size>8*1024**2)throw Error('NetCDF uploads are limited to 8 MiB.');const bytes=new Uint8Array(await file.arrayBuffer());let binary='';for(let i=0;i<bytes.length;i+=8192)binary+=String.fromCharCode(...bytes.subarray(i,i+8192));result=await api('/api/inputs/netcdf',{file_b64:btoa(binary),steps:number('horizon')});}
+    else{const raw=await readJSON(file);if(raw.perturbation)throw Error('Import perturbed scenarios as a saved replay. Weather upload must be unperturbed.');const payload={init_states:raw.init_states,doy_sincos:raw.doy_sincos,steps:number('horizon'),provenance:typeof raw.provenance==='object'?raw.provenance.source:(raw.provenance??file.name)};if(raw.observed_dates??raw.provenance?.dates)payload.observed_dates=raw.observed_dates??raw.provenance.dates;result=await api('/api/inputs/validate',payload);}
+    acceptPrime(result,'Your weather data');await refreshScenarioList();await loadImpact();$('data-dialog').close();statusText('Ready · Your original forecast is loaded. Select a region or run a what-if.');
+  },'Validating your weather and calculating the original forecast…');input.value='';
+}
+async function loadReplayFile(input){await runOperation(async()=>{const bundle=await readJSON(input.files[0]);clearResults();acceptPrime(await api('/api/scenarios/import',{bundle}),'Imported replay');await refreshScenarioList();await loadImpact();$('data-dialog').close();statusText('Ready · Replay verified and original forecast recomputed. Select a saved scenario and rerun it.');},'Verifying replay compatibility and recomputing the original forecast…');input.value='';}
+async function exportReplay(){if(!activeRolloutPrime)return;await runOperation(async()=>{const data=await api('/api/scenarios/export');const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const anchor=document.createElement('a');anchor.href=url;anchor.download=`vyoma-replay-${data.bundle_hash.slice(0,8)}.json`;anchor.click();setTimeout(()=>URL.revokeObjectURL(url),1000);statusText('Replay exported with input, model identity and scenario checksums.');});}
+function presetChanged(){const preset=PRESETS[$('preset-select').value];$('preset-description').textContent=preset.description;$('custom-controls').open=$('preset-select').value==='custom';$('scenario-name').value=preset.name;$('delta-preview').textContent='';if(activeRolloutPrime)statusText('Condition selected. Click Run what-if to calculate the new result.');}
+function resetIntervention(){$('preset-select').value='null';presetChanged();statusText('No-change condition selected. Click Run what-if to calculate it.');}
+function intervention(){const id=selectedId();const body={scenario_id:id,name:$('scenario-name').value.trim()||PRESETS[$('preset-select').value].name,preset_type:$('preset-select').value};if(revisions[id])body.expected_revision=revisions[id];if(body.preset_type==='custom')Object.assign(body,{lat_min:number('lat-min'),lat_max:number('lat-max'),lon_min:number('lon-min'),lon_max:number('lon-max'),channel_idx:number('delta-channel'),delta_val:number('delta-value'),is_relative:false});return body;}
+async function previewDelta(){if(!activeRolloutPrime)return;await runOperation(async()=>{const body=intervention();delete body.expected_revision;const result=await api('/api/interventions/preview',body);delete result.delta;$('delta-preview').textContent=`${result.changed_cells} grid cells changed. No forecast or saved scenario was modified.\n`+result.channels.filter(channel=>channel.min!==0||channel.max!==0).map(channel=>`${channel.name}: ${formatMagnitude(channel.min)} to ${formatMagnitude(channel.max)}`).join('\n')+`\nTensor checksum: ${result.delta_hash}`;statusText('Intervention preview ready. Run what-if to simulate this change.');},'Checking the physical intervention tensor…');}
+async function applyIntervention(){if(!activeRolloutPrime)return;await runOperation(async()=>{const id=selectedId();activeRolloutAlt=null;delete alternateRuns[id];clearImpact();renderActiveMaps();const data=await api('/api/scenarios',intervention());checkRun(data.run,id);activeRolloutAlt=data.run.rollout;alternateRuns[id]=data.run.rollout;await refreshScenarioList();mapWorld='difference';updateWorldButtons();renderActiveMaps();await loadImpact();if($('setup-dialog').open)$('setup-dialog').close();statusText(`Forecast completed · ${data.scenario.name}. Click the map to inspect its regional impact.`);},'Running the genuine model for your what-if…');}
+async function rerunSelected(){if(!activeRolloutPrime)return;await runOperation(async()=>{const id=selectedId();await refreshScenarioList();if(!revisions[id])throw Error('This scenario has not been saved. Choose a condition and Run what-if first.');activeRolloutAlt=null;delete alternateRuns[id];clearImpact();renderActiveMaps();const data=await api(`/api/scenarios/${encodeURIComponent(id)}/run`,{expected_revision:revisions[id],force:true});checkRun(data.run,id);activeRolloutAlt=data.run.rollout;alternateRuns[id]=data.run.rollout;await refreshScenarioList();mapWorld='difference';updateWorldButtons();renderActiveMaps();await loadImpact();statusText('New inference completed for the saved scenario.');},'Rerunning the saved scenario configuration…');}
+async function selectAlternate(){await runOperation(async()=>{activeRolloutAlt=alternateRuns[selectedId()]??null;await refreshScenarioList();const saved=scenarioConfigs[selectedId()];$('scenario-name').value=saved?saved.config.name:PRESETS[$('preset-select').value].name;mapWorld=activeRolloutAlt?'alternate':'prime';updateWorldButtons();clearImpact();renderActiveMaps();if(activeRolloutPrime)await loadImpact();statusText(saved?'Saved scenario selected. Rerun it if no retained result is displayed.':'New scenario slot selected. Choose a condition and Run what-if.');});}
+async function resetContext(){await runOperation(async()=>{await api('/api/context',undefined,'DELETE');clearResults();$('reset-dialog').close();statusText('Workspace cleared. The map is ready for a new forecast.');});}
+
+function regionBounds(){const half=(Number($('region-size').value)-1)/2;return {lat_min:6+Math.max(0,selectedRegion.row-half),lat_max:7+Math.min(31,selectedRegion.row+half),lon_min:65+Math.max(0,selectedRegion.col-half),lon_max:66+Math.min(35,selectedRegion.col+half)};}
+function regionDescription(){const b=regionBounds();return `${b.lat_min.toFixed(1)}–${b.lat_max.toFixed(1)}°N · ${b.lon_min.toFixed(1)}–${b.lon_max.toFixed(1)}°E`;}
+function updateRegionLabels(){
+  const lat=6.5+selectedRegion.row,lon=65.5+selectedRegion.col,b=regionBounds();
+  $('region-name').textContent=selectedRegion.name;$('impact-region-name').textContent=selectedRegion.name;$('region-coordinates').textContent=`Grid centre ${lat.toFixed(1)}°N, ${lon.toFixed(1)}°E`;
+  $('region-footprint').textContent=`${(b.lat_max-b.lat_min)*(b.lon_max-b.lon_min)} model cells · ${regionDescription()}. Not an administrative boundary.`;
+  $('location-select').value=selectedRegion.location??'custom';
+}
+async function selectRegion(lat,lon,name,location){
+  if(busy)return;
+  selectedRegion={row:Math.max(0,Math.min(31,Math.floor(lat-6))),col:Math.max(0,Math.min(35,Math.floor(lon-65))),name:name??'Selected map region',location:location??'custom'};
+  clearImpact();updateRegionLabels();renderActiveMaps();
+  if(activeRolloutPrime)await runOperation(async()=>{await loadImpact();statusText(`Regional impact ready · ${selectedRegion.name} · ${regionDescription()}.`);},'Calculating rainfall for your selected model cells…');
+  else statusText('Region selected. Load weather to calculate its rainfall.');
+}
+function chooseLocation(key){const place=LOCATIONS[key];if(place)selectRegion(place.lat,place.lon,place.name,key);}
+function resizeRegion(){if(busy)return;clearImpact();updateRegionLabels();renderActiveMaps();if(activeRolloutPrime)runOperation(async()=>{await loadImpact();statusText('Regional area updated. Forecasts are unchanged; rainfall was reaggregated.');});}
+function refreshPointValues(){const r=selectedRegion.row,c=selectedRegion.col;if(!activeRolloutPrime){$('region-day-weather').textContent='The selected day’s grid-cell values will appear here.';return;}const world=activeRolloutAlt??activeRolloutPrime;const label=activeRolloutAlt?'What-if':'Original';$('region-day-weather').textContent=`Day ${currentDay+1} · ${label} at centre cell: ${world[currentDay][1][r][c].toFixed(2)} mm rain/day · ${displayValue(world[currentDay][0][r][c],0).toFixed(1)}°C. Regional totals use all selected cells.`;}
+async function loadImpact(){
+  if(!activeRolloutPrime)return;
+  const body={scenario_id:activeRolloutAlt?selectedId():'prime',compare_with_prime:!!activeRolloutAlt,region_bounds:regionBounds()};
+  const data=await api('/api/impact/rainfall',body);
+  if(data.context_hash!==currentContext.context_hash)throw Error('Impact result belongs to another input context. Reload weather.');
+  lastImpact=data;const comparison=data.comparison;const alt=data.impact.timeseries.daily_mean_rainfall_mm_day;
+  const prime=comparison?alt.map((value,i)=>value-comparison.daily_differences_mm_day[i]):alt;
+  const p=comparison?comparison.prime_cumulative_mm:data.impact.cumulative_rainfall_mm;
+  $('impact-p-cum').textContent=fixed(p)+' mm';$('impact-a-cum').textContent=comparison?fixed(comparison.alternate_cumulative_mm)+' mm':'—';
+  $('impact-diff').textContent=comparison?signed(comparison.delta_cumulative_mm)+' mm':'—';
+  $('impact-percent').textContent=comparison?(comparison.percentage_change===null?'Percentage undefined: original rainfall is zero.':signed(comparison.percentage_change)+'% versus original'):'Run a what-if to compare';
+  $('region-prime-rain').replaceChildren(document.createTextNode(p.toFixed(1)));const unit=document.createElement('small');unit.textContent=' mm';$('region-prime-rain').append(unit);
+  $('region-period').textContent=`Across ${currentSteps} forecast days · regional mean`;
+  $('region-change').textContent=comparison?signed(comparison.delta_cumulative_mm)+' mm'+(comparison.percentage_change===null?'':` (${signed(comparison.percentage_change)}%)`):'Run a what-if to compare';
+  $('impact-description').textContent=`${regionDescription()} · ${currentSteps} forecast days · latitude-weighted selected-cell mean. Original shown in teal; what-if in amber.`;
+  $('impact-heavy').textContent=`${data.impact.benchmark_heavy_days} heavy-rain days ${comparison?'in the what-if':'in the original'} (regional daily mean above 10 mm/day).`;
+  $('impact-indicators').textContent=`Longest low-rain streak: ${data.impact.longest_low_rain_streak_days} days. Longest heavy-rain streak: ${data.impact.longest_heavy_rain_streak_days} days. Daily-mean temperature above 35°C: ${data.impact.daily_mean_temperature_above_35C_days} days. These are scenario indicators, not official warnings.`;
+  const tbody=$('impact-timeseries-table');tbody.replaceChildren();prime.forEach((v,i)=>{const row=document.createElement('tr');for(const value of [i+1,fixed(v),comparison?fixed(alt[i]):'—',comparison?signed(alt[i]-v):'—']){const cell=document.createElement('td');cell.textContent=String(value);row.append(cell);}tbody.append(row);});
+  $('soil-proxy-output').textContent=JSON.stringify(data.impact.soil_water_proxy,null,2);
+  drawRainChart();refreshPointValues();updateControls();
+}
+function drawRainChart(){
+  const canvas=$('rain-chart'),ctx=canvas.getContext('2d');const width=Math.max(280,Math.round(canvas.getBoundingClientRect().width||1000)),height=240,dpr=Math.min(2,window.devicePixelRatio||1);canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,width,height);
+  if(!lastImpact){ctx.font='13px sans-serif';ctx.fillStyle='#72869C';ctx.fillText('Load weather to see the daily rainfall curve.',42,80);return;}
+  const c=lastImpact.comparison,alt=lastImpact.impact.timeseries.daily_mean_rainfall_mm_day,prime=c?alt.map((v,i)=>v-c.daily_differences_mm_day[i]):alt;
+  const max=Math.max(1,...prime,...(c?alt:[]))*1.12,left=42,right=width-12,top=18,bottom=height-32;
+  ctx.font='11px sans-serif';ctx.textAlign='right';
+  for(let i=0;i<=4;i++){const y=bottom-(bottom-top)*i/4;ctx.strokeStyle='rgba(148,180,210,0.12)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(right,y);ctx.stroke();ctx.fillStyle='#72869C';ctx.fillText((max*i/4).toFixed(1),left-8,y+4);}
+  const x=i=>left+(right-left)*(prime.length===1?.5:i/(prime.length-1));
+  [prime,c?alt:null].forEach((values,index)=>{
+    if(!values)return;
+    const color=index?'#F59E0B':'#38BDF8';
+    const fillGrad=ctx.createLinearGradient(0,top,0,bottom);
+    fillGrad.addColorStop(0,index?'rgba(245,158,11,0.2)':'rgba(56,189,248,0.2)');
+    fillGrad.addColorStop(1,'transparent');
+    ctx.beginPath();
+    values.forEach((v,i)=>{const y=bottom-v/max*(bottom-top);i?ctx.lineTo(x(i),y):ctx.moveTo(x(i),y);});
+    ctx.lineTo(x(values.length-1),bottom);ctx.lineTo(x(0),bottom);ctx.closePath();
+    ctx.fillStyle=fillGrad;ctx.fill();
+    ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=2.6;ctx.beginPath();
+    values.forEach((v,i)=>{const y=bottom-v/max*(bottom-top);i?ctx.lineTo(x(i),y):ctx.moveTo(x(i),y);});
+    ctx.stroke();
+    values.forEach((v,i)=>{const y=bottom-v/max*(bottom-top);ctx.beginPath();ctx.arc(x(i),y,3.5,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#05070B';ctx.lineWidth=1.5;ctx.stroke();});
+  });
+  ctx.textAlign='center';ctx.fillStyle='#72869C';const stride=Math.max(1,Math.ceil(prime.length/Math.max(2,Math.floor(width/65))));prime.forEach((v,i)=>{if(i%stride===0||i===prime.length-1)ctx.fillText('Day '+(i+1),x(i),height-10);});
+}
+
+function projection(canvas){return {x:lon=>(lon-65)/36*canvas.width,y:lat=>(38-lat)/32*canvas.height};}
+function traceGeometry(ctx,geometry,project){
+  const polygons=geometry.type==='Polygon'?[geometry.coordinates]:geometry.type==='MultiPolygon'?geometry.coordinates:[];
+  ctx.beginPath();for(const polygon of polygons)for(const ring of polygon){ring.forEach(([lon,lat],i)=>i?ctx.lineTo(project.x(lon),project.y(lat)):ctx.moveTo(project.x(lon),project.y(lat)));ctx.closePath();}
+}
+function colorAt(t,delta,ch){
+  const palettes=delta?['#38bdf8','#091322','#f59e0b']:ch===0?['#1e3a8a','#0d9488','#d97706','#dc2626']:ch===4?['#0d2238','#3b82f6','#93c5fd']:['#0a2540','#175a7a','#22a0a0','#48ca90','#f6e05e'];
+  t=Math.max(0,Math.min(1,t));const n=t*(palettes.length-1),i=Math.min(palettes.length-2,Math.floor(n)),f=n-i;
+  const rgb=s=>[1,3,5].map(k=>parseInt(s.slice(k,k+2),16)),a=rgb(palettes[i]),b=rgb(palettes[i+1]);return `rgb(${a.map((v,k)=>Math.round(v+(b[k]-v)*f)).join(',')})`;
+}
+function absoluteScale(ch){let min=Infinity,max=-Infinity;for(const world of [activeRolloutPrime,activeRolloutAlt])if(world)for(const row of world[currentDay][ch])for(const value of row){const v=displayValue(value,ch);min=Math.min(min,v);max=Math.max(max,v);}return Number.isFinite(min)?[min,max]:[0,1];}
+function deltaScale(ch){if(!activeRolloutPrime||!activeRolloutAlt)return 0;let max=0;for(let r=0;r<32;r++)for(let c=0;c<36;c++)max=Math.max(max,Math.abs(displayValue(activeRolloutAlt[currentDay][ch][r][c]-activeRolloutPrime[currentDay][ch][r][c],ch,true)));return max;}
+function paintMap(canvas,world,options={}){
+  const ctx=canvas.getContext('2d'),project=projection(canvas),ch=Number($('channel-select').value),scale=sharedScale,delta=options.delta;
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle='#08101C';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.save();ctx.beginPath();ctx.rect(0,0,canvas.width,canvas.height);ctx.clip();
+  if(geography)for(const feature of geography.features){traceGeometry(ctx,feature.geometry,project);ctx.fillStyle=feature.properties.code==='IND'?'#162335':'#111A28';ctx.fill('evenodd');}
+  if(world){const maxDelta=deltaScale(ch);ctx.globalAlpha=delta?.85:.82;for(let r=0;r<32;r++)for(let c=0;c<36;c++){const value=delta?displayValue(activeRolloutAlt[currentDay][ch][r][c]-activeRolloutPrime[currentDay][ch][r][c],ch,true):displayValue(world[currentDay][ch][r][c],ch);const t=delta?(maxDelta===0?.5:.5+value/(2*maxDelta)):(value-scale[0])/Math.max(1e-10,scale[1]-scale[0]);ctx.fillStyle=colorAt(t,delta,ch);ctx.fillRect(project.x(65+c),project.y(7+r),canvas.width/36+.25,canvas.height/32+.25);}ctx.globalAlpha=1;}
+  ctx.strokeStyle='rgba(121,189,232,0.08)';ctx.lineWidth=.7;for(let lon=65;lon<=101;lon+=5){ctx.beginPath();ctx.moveTo(project.x(lon),0);ctx.lineTo(project.x(lon),canvas.height);ctx.stroke();}for(let lat=10;lat<=35;lat+=5){ctx.beginPath();ctx.moveTo(0,project.y(lat));ctx.lineTo(canvas.width,project.y(lat));ctx.stroke();}
+  if(geography)for(const feature of geography.features){traceGeometry(ctx,feature.geometry,project);ctx.strokeStyle=feature.properties.code==='IND'?'#5D8CB8':'#2C3E52';ctx.lineWidth=feature.properties.code==='IND'?1.8:.9;ctx.stroke();}
+  const textScale=canvas.width/(canvas.getBoundingClientRect().width||600)*(canvas.id==='canvas-main'?1:.72);
+  const label=(text,lon,lat,size,color='#C2D6EC')=>{ctx.font=`600 ${size*textScale}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=3.5;ctx.strokeStyle='rgba(5,7,11,0.88)';ctx.strokeText(text,project.x(lon),project.y(lat));ctx.fillStyle=color;ctx.fillText(text,project.x(lon),project.y(lat));};
+  label('I N D I A',79,23,18,'#E2EDF8');label('PAKISTAN',69,29,10.5,'#8EA2B8');label('NEPAL',84,29,9.5,'#8EA2B8');label('BANGLADESH',91.7,24,9,'#8EA2B8');label('SRI LANKA',82,7.5,9.5,'#8EA2B8');label('ARABIAN SEA',68.5,15.5,11.5,'#4E7294');label('BAY OF BENGAL',88.5,15,11.5,'#4E7294');
+  if(canvas.id==='canvas-main')for(const [key,p] of Object.entries(LOCATIONS)){if(key==='central')continue;ctx.beginPath();ctx.arc(project.x(p.lon),project.y(p.lat),3,0,Math.PI*2);ctx.fillStyle='#79BDE8';ctx.fill();ctx.strokeStyle='#05070B';ctx.lineWidth=1;ctx.stroke();const offsets={mumbai:[-1.8,-.6],bengaluru:[-1.8,-.65],chennai:[1.8,-.65],guwahati:[1.8,-.5]};const [dx,dy]=offsets[key]??[.15,-.8];label(p.name.replace(' region',''),p.lon+dx,p.lat+dy,9,'#A8C5E0');}
+  if(world&&!delta&&$('wind-overlay').checked){ctx.strokeStyle='#79BDE8';ctx.lineWidth=1.3;for(let r=2;r<32;r+=4)for(let c=2;c<36;c+=4){let u=world[currentDay][2][r][c],v=world[currentDay][3][r][c],length=Math.hypot(u,v);if(length<.01)continue;u=u/length*7;v=v/length*7;const x=project.x(65.5+c),y=project.y(6.5+r);ctx.beginPath();ctx.moveTo(x-u,y+v);ctx.lineTo(x+u,y-v);ctx.lineTo(x+u*.4-v*.35,y-v*.4-u*.35);ctx.stroke();}}
+  const saved=scenarioConfigs[selectedId()]?.config?.region_geometry;
+  if(activeRolloutAlt&&saved?.lat_range&&saved?.lon_range){const [south,north]=saved.lat_range,[west,east]=saved.lon_range;ctx.strokeStyle='#F59E0B';ctx.lineWidth=2;ctx.setLineDash([5,4]);ctx.strokeRect(project.x(west),project.y(north),project.x(east)-project.x(west),project.y(south)-project.y(north));ctx.setLineDash([]);}
+  const box=regionBounds();ctx.fillStyle='rgba(121,189,232,0.14)';ctx.fillRect(project.x(box.lon_min),project.y(box.lat_max),project.x(box.lon_max)-project.x(box.lon_min),project.y(box.lat_min)-project.y(box.lat_max));ctx.strokeStyle='#79BDE8';ctx.lineWidth=2;ctx.strokeRect(project.x(box.lon_min),project.y(box.lat_max),project.x(box.lon_max)-project.x(box.lon_min),project.y(box.lat_min)-project.y(box.lat_max));
+  const cx=project.x(65.5+selectedRegion.col),cy=project.y(6.5+selectedRegion.row);ctx.beginPath();ctx.arc(cx,cy,4.5,0,Math.PI*2);ctx.fillStyle='#FFF';ctx.fill();ctx.lineWidth=2;ctx.strokeStyle='#3C91C9';ctx.stroke();
+  ctx.restore();
+}
+function updateWorldButtons(){document.querySelectorAll('[data-world]').forEach(button=>{const active=button.dataset.world===mapWorld;button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));});}
+function renderActiveMaps(){
+  const ch=Number($('channel-select').value);sharedScale=absoluteScale(ch);
+  const selected=mapWorld==='prime'?activeRolloutPrime:activeRolloutAlt;
+  paintMap($('canvas-main'),selected,{delta:mapWorld==='difference'&&!!activeRolloutAlt});
+  paintMap($('canvas-prime'),activeRolloutPrime);paintMap($('canvas-alt'),activeRolloutAlt);paintMap($('canvas-diff'),activeRolloutAlt,{delta:!!activeRolloutAlt});
+  $('map-empty').hidden=!!selected;
+  if(!selected){$('map-empty').querySelector('strong').textContent=mapWorld==='prime'?'India is ready to explore.':'Your second world starts with a what-if.';$('map-empty').querySelector('span:last-child').textContent=geoError?'Geographic outlines could not load. Reload the page to retry.':mapWorld==='prime'?'Load a sample forecast above to bring the weather into view.':'Load weather, then use Run what-if in the setup panel.';}
+  const difference=mapWorld==='difference',max=deltaScale(ch),low=difference?-max:sharedScale[0],high=difference?max:sharedScale[1];
+  $('legend-low').textContent=selected?formatMagnitude(low):'—';$('legend-high').textContent=selected?formatMagnitude(high):'—';$('legend-title').textContent=selected?`${difference?'What-if − original':layerNames[ch]} · ${unitLabels[ch]} · Day ${currentDay+1}`:'Load weather to show the scale';
+  $('map-legend').querySelector('.legend-gradient').style.background=`linear-gradient(90deg,${[0,.25,.5,.75,1].map(t=>colorAt(t,difference,ch)).join(',')})`;
+  const common=`Common scale: ${formatMagnitude(sharedScale[0])} to ${formatMagnitude(sharedScale[1])} ${unitLabels[ch]}`;
+  $('prime-stat').textContent=activeRolloutPrime?common:'Load a forecast to begin.';$('alt-stat').textContent=activeRolloutAlt?common:'Run a what-if to compare.';$('diff-stat').textContent=activeRolloutAlt?`Max |Δ|: ${formatMagnitude(max)} ${unitLabels[ch]}`:'No difference available.';
+  $('compare-scale').textContent=activeRolloutPrime?`${layerNames[ch]} · Day ${currentDay+1} · ${common}. Difference scale: ±${formatMagnitude(max)} ${unitLabels[ch]}. Solid box: inspected area; dashed amber box: saved intervention.`:'Country outlines are geographic reference. Weather appears after you load a forecast.';
+  $('compare-channel').value=String(ch);$('compare-day').max=currentSteps;$('compare-day').value=currentDay+1;$('compare-day-label').textContent=String(currentDay+1);
+  $('day-label').textContent=String(currentDay+1);$('forecast-date').textContent=forecastDate();refreshPointValues();updateRegionLabels();
+}
+function forecastDate(){const last=currentContext?.observed_dates?.[2];if(!last)return activeRolloutPrime?`${currentSteps}-day model rollout`:'Load weather to begin';const date=new Date(last+'T00:00:00Z');date.setUTCDate(date.getUTCDate()+currentDay+1);return date.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});}
+function onDaySliderChange(value){if(!activeRolloutPrime)return;currentDay=Math.max(0,Math.min(currentSteps-1,Number(value)-1));$('day-slider').value=currentDay+1;renderActiveMaps();}
+function stopPlayback(){if(playback!==null)clearInterval(playback);playback=null;document.querySelectorAll('[data-play-forecast]').forEach(button=>{button.textContent='▶ Play';button.setAttribute('aria-label','Play forecast');button.setAttribute('aria-pressed','false');});}
+function togglePlayback(){if(!activeRolloutPrime||busy)return;if(playback!==null){stopPlayback();return;}if(currentDay>=currentSteps-1)onDaySliderChange(1);document.querySelectorAll('[data-play-forecast]').forEach(button=>{button.textContent='Ⅱ Pause';button.setAttribute('aria-label','Pause forecast');button.setAttribute('aria-pressed','true');});playback=setInterval(()=>{if(currentDay>=currentSteps-1){stopPlayback();return;}onDaySliderChange(currentDay+2);},900);}
+function stepDay(delta){if(activeRolloutPrime)onDaySliderChange(currentDay+1+delta);}
+function canvasPoint(event){const rect=$('canvas-main').getBoundingClientRect();return {lon:65+(event.clientX-rect.left)/rect.width*36,lat:38-(event.clientY-rect.top)/rect.height*32};}
+function mapHover(event){const point=canvasPoint(event),row=Math.max(0,Math.min(31,Math.floor(point.lat-6))),col=Math.max(0,Math.min(35,Math.floor(point.lon-65)));const tip=$('map-tooltip'),canvas=$('canvas-main'),rect=canvas.getBoundingClientRect(),parent=canvas.parentElement.getBoundingClientRect();const ch=Number($('channel-select').value);const world=mapWorld==='prime'?activeRolloutPrime:activeRolloutAlt;let text=`${(6.5+row).toFixed(1)}°N, ${(65.5+col).toFixed(1)}°E`;
+  if(world){const value=mapWorld==='difference'?displayValue(activeRolloutAlt[currentDay][ch][row][col]-activeRolloutPrime[currentDay][ch][row][col],ch,true):displayValue(world[currentDay][ch][row][col],ch);text+=`\n${mapWorld==='difference'?'Change':layerNames[ch]}: ${formatMagnitude(value)} ${unitLabels[ch]}`;}
+  text+='\nClick to inspect this region';tip.textContent=text;tip.hidden=false;tip.style.left=Math.max(5,Math.min(parent.width-210,event.clientX-parent.left+14))+'px';tip.style.top=Math.max(5,Math.min(parent.height-76,event.clientY-parent.top+14))+'px';}
+
+async function engineStatus(){try{const response=await fetch(API_BASE+'/api/health',{cache:'no-store'});const data=await response.json();$('engine-label').textContent=data.status==='ready'?'Engine ready':data.status==='busy'?'Engine working':'Engine unavailable';$('engine-indicator').className='status-dot '+(data.status==='ready'?'ready':data.status==='busy'?'':'error');}catch{$('engine-label').textContent='Engine unreachable';$('engine-indicator').className='status-dot error';}}
+const appendText=(parent,tag,text,className)=>{const element=document.createElement(tag);element.textContent=text;if(className)element.className=className;parent.append(element);return element;};
+function compact(value,depth=0){if(depth>7)return 'Further detail available in report API';if(Array.isArray(value))return value.length>20?{record_count:value.length,note:'Detailed records available in report API'}:value.map(item=>compact(item,depth+1));if(value&&typeof value==='object')return Object.fromEntries(Object.entries(value).filter(([key])=>!key.includes('per_window')).map(([key,item])=>[key,compact(item,depth+1)]));return value;}
+async function loadMetadata(){
+  try{const response=await fetch(API_BASE+'/api/metadata',{cache:'no-store'});if(!response.ok)throw Error('Model metadata unavailable.');const metadata=await response.json();$('model-badge').textContent=`Model: ${metadata.model.model_name}\n${metadata.model.model_hash}`;}
+  catch(error){$('model-badge').textContent=error.message;}
+  await engineStatus();
+  const panel=$('evidence-panel');panel.replaceChildren();appendText(panel,'h3','Recorded validation · selected checkpoint');
+  try{const response=await fetch(API_BASE+'/api/science-report',{cache:'no-store'});if(!response.ok)throw Error('No compatible validation report is available.');const result=await response.json(),report=result.report;appendText(panel,'p',`${result.kind} · ${result.source}\nCheckpoint ${report.checkpoint_hash}`,'evidence-identity');
+    for(const warning of result.source_note_warnings??[])appendText(panel,'p',warning,'evidence-warning');
+    appendText(panel,'p','Errors are measured against held-out validation targets. Positive skill beats the better recorded baseline; negative values are shown as recorded. A live scenario has no measured accuracy without future truth.','muted');
+    const wrapper=document.createElement('div');wrapper.className='table-scroll';const table=document.createElement('table'),caption=document.createElement('caption');caption.className='sr-only';caption.textContent='Latitude-weighted RMSE by channel and lead; day-four skill';table.append(caption);const header=document.createElement('tr');for(const text of ['Variable','RMSE day 1','RMSE day 4','RMSE day 8','Skill day 4'])appendText(header,'th',text);const thead=document.createElement('thead');thead.append(header);table.append(thead);const body=document.createElement('tbody');
+    CHANNELS.forEach((channel,i)=>{const row=document.createElement('tr'),units=['K','mm/day','m/s','m/s','Pa','kg/m²'];const format=value=>typeof value==='number'?value.toPrecision(4):'Not recorded';for(const text of [`${channel} (${units[i]})`,...['day_1','day_4','day_8'].map(lead=>format(report.per_lead_metrics?.[lead]?.lat_weighted_rmse?.[channel])),format(report.per_lead_metrics?.day_4?.skill_vs_best?.[channel])])appendText(row,'td',text);body.append(row);});table.append(body);wrapper.append(table);panel.append(wrapper);
+    appendText(panel,'h3','Limitations & provenance');for(const limitation of report.limitations??[])appendText(panel,'p',limitation,'muted');
+    const details=document.createElement('details');appendText(details,'summary','Training context, rain scores & structure diagnostics');appendText(details,'pre',JSON.stringify(compact({training:result.training_evidence,split:report.dataset_split_hashes,rain:report.rain_contingency,leads:report.per_lead_metrics,ablations:report.ablations}),null,2));panel.append(details);
+    const shocks=await fetch(API_BASE+'/api/science-report?kind=shocks',{cache:'no-store'});const shockDetails=document.createElement('details');appendText(shockDetails,'summary','Recorded shock diagnostics · same checkpoint');if(shocks.ok){const data=await shocks.json();appendText(shockDetails,'pre',JSON.stringify(compact({source:data.source,diagnostics:data.report.shock_diagnostics,limitations:data.report.limitations}),null,2));}else appendText(shockDetails,'p','No compatible recorded shock report is available. This is not a passed shock benchmark.');panel.append(shockDetails);
+  }catch(error){appendText(panel,'p',error.message,'muted');}
+}
+async function loadGeography(){try{const response=await fetch('/static/data/region-outline.geojson');if(!response.ok)throw Error('No geographic outline');geography=await response.json();}catch{geoError=true;}renderActiveMaps();}
+function openSetup(){$('setup-dialog-body').append($('setup-sidebar'));$('setup-dialog').showModal();}
+window.addEventListener('DOMContentLoaded',()=>{
+  $('setup-dialog').addEventListener('close',()=>$('main-content').prepend($('setup-sidebar')));
+  window.matchMedia('(min-width:761px)').addEventListener('change',event=>{if(event.matches&&$('setup-dialog').open)$('setup-dialog').close();});
+  document.querySelectorAll('[data-view]').forEach(button=>button.addEventListener('click',()=>switchView(button.dataset.view)));
+  document.querySelectorAll('[data-world]').forEach(button=>button.addEventListener('click',()=>{mapWorld=button.dataset.world;updateWorldButtons();renderActiveMaps();}));
+  document.querySelectorAll('[data-dialog]').forEach(button=>button.addEventListener('click',()=>$(button.dataset.dialog).showModal()));
+  document.querySelectorAll('[data-close-dialog]').forEach(button=>button.addEventListener('click',()=>button.closest('dialog').close()));
+  $('canvas-main').addEventListener('click',event=>{$('map-tooltip').hidden=true;const point=canvasPoint(event);selectRegion(point.lat,point.lon);});
+  $('canvas-main').addEventListener('mousemove',mapHover);$('canvas-main').addEventListener('mouseleave',()=>$('map-tooltip').hidden=true);
+  $('canvas-main').addEventListener('keydown',event=>{const directions={ArrowUp:[1,0],ArrowDown:[-1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]};if(directions[event.key]){event.preventDefault();if(busy)return;const [dr,dc]=directions[event.key];selectedRegion={row:Math.max(0,Math.min(31,selectedRegion.row+dr)),col:Math.max(0,Math.min(35,selectedRegion.col+dc)),name:'Keyboard-selected region',location:'custom'};updateRegionLabels();clearImpact();renderActiveMaps();statusText('Region moved. Press Enter to calculate its impact.');}else if(event.key==='Enter'){event.preventDefault();selectRegion(6.5+selectedRegion.row,65.5+selectedRegion.col,selectedRegion.name,'custom');}});
+  $('horizon').addEventListener('change',()=>{if(activeRolloutPrime&&number('horizon')!==currentSteps)statusText(`Forecast length changed to ${number('horizon')} days. Reload the sample or your data to apply it.`);});
+  let resizeTimer;window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{renderActiveMaps();if(activeView==='impact')drawRainChart();},100);});
+  updateRegionLabels();updateControls();renderActiveMaps();drawRainChart();loadGeography();loadMetadata();
+  setInterval(()=>{if(!document.hidden)engineStatus();},15000);
+});

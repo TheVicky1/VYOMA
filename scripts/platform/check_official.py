@@ -12,6 +12,8 @@ import httpx
 
 from check_product_http import ROOT, port, wait
 
+sys.path.insert(0,str(ROOT))
+
 
 def verify_sources(directory):
     record=json.loads(Path(__file__).with_name('official_sources.json').read_text())
@@ -47,6 +49,10 @@ def main():
             if validator.returncode:
                 raise RuntimeError('Official validator failed; inspect transcript')
             sys.path.insert(0,str(args.official_dir.resolve()))
+            from monsoon_r1 import scoring
+            from official_parity import check_parity
+            parity=check_parity(scoring)
+            (args.output/'official_helper_parity.json').write_text(json.dumps(parity,indent=2)+'\n')
             from monsoon_r1.repo_scan import scan
             scanned=scan(str(ROOT))
             (args.output/'official_repo_scan.json').write_text(json.dumps(scanned,indent=2)+'\n')

@@ -1,0 +1,14 @@
+{
+  "browser_repair_test.txt": "161ac32d42df522d2fdd905656192f0e27a9264d21d8a760bd951cab977527e9",
+  "dashboard-explorer.png": "0706577467f65f95f7e7192b5b7331bc09d8f561929d3d099220529e44d464e4",
+  "dashboard-observatory.png": "929563f10fb8a3e032b5574837106482b8c43ec7ba9f83ba64004b68822d83a2",
+  "desktop-compare.png": "7709f9255a5ee8315527664738f7f207acbf37d915df01fea8f8c9225b6d8ac5",
+  "desktop-empty.png": "d1dbe00d3137809230e95b5aeed6ac9ccb13ee23d8267f7e41cb8be8aca0f4d4",
+  "desktop-impact.png": "d8c9c380a8a5583ce36f1bf41ea3a5dece1d7c6b235e26b85bacda5262e8d99e",
+  "desktop-map.png": "2b2a5e52723121b12ff57af4c13951eec4e762d1bdcff09f6d517e47c17e4c62",
+  "mobile-impact.png": "724c2bab4da20a1171309299921d5871ade7cc2785d83671ec653dbc2cbf7298",
+  "mobile-map.png": "e4053fc1bd77087886c0b0e4e005066a05f9e8dd5f507f5d6cd37c6ca75554b0",
+  "mobile-setup.png": "508c1761c14506b39ea5fc569742d79f6caf79d86f1a8e09af7a132bbf0dc45e",
+  "platform-tests.txt": "73e35d0f0e5ebd187fcfb2e017bcfc09b1260264c041d87beb42e7fe3ba438db",
+  "required-bundle-manifest.json": "8875d56f8df33a57647e96d0b71f61c5869a6e48fe81ed5c557d2995d5833c25"
+}

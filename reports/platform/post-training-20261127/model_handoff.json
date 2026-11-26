@@ -1,0 +1,51 @@
+{
+  "status": "passed",
+  "scope": "Read-only artifact/integration preflight; not scientific qualification or promotion",
+  "model_hash": "502956977a1bce67be2c512b5886c8c907b439dd57f86cd0926345622a55dde8",
+  "files": [
+    {
+      "path": "artifacts/manifest.json",
+      "bytes": 2141,
+      "sha256": "a11ab6861d19570b71c3f7019448c36a786a6e6e7aebc65e9cc530bc7a7ec089"
+    },
+    {
+      "path": "demo_inputs/sample_initial_state.json",
+      "bytes": 390610,
+      "sha256": "ca75398008248f1cc604eea5e895eaeb053a1892793dbd65eb27d76b27f0d049"
+    },
+    {
+      "path": "checkpoints/model.pt",
+      "bytes": 726425,
+      "sha256": "502956977a1bce67be2c512b5886c8c907b439dd57f86cd0926345622a55dde8"
+    },
+    {
+      "path": "artifacts/static.npz",
+      "bytes": 7999,
+      "sha256": "fa31be8cea8b8dd3a6fa4ce7a680ce75efbee5b57c23c1375ef285cc519031bd"
+    },
+    {
+      "path": "artifacts/transforms.json",
+      "bytes": 686,
+      "sha256": "85b557d835a77f8b6934e4c3ee412785ed3c1fe3362cca73c69a45fef41269af"
+    },
+    {
+      "path": "reports/science/c3a_val_benchmark.json",
+      "bytes": 630058,
+      "sha256": "e84c21c6773808e38b2c1919d6d9de7da7bdc034c7c591ff70ffe214518b5922"
+    },
+    {
+      "path": "reports/science/c3a_shock_benchmark.json",
+      "bytes": 10859,
+      "sha256": "5ff3092636830a199417b043825a43630a69b7cdd4046b31e8cbfdf449695d73"
+    }
+  ],
+  "horizons": [
+    1,
+    10,
+    14
+  ],
+  "zero_shock_exact": true,
+  "request_isolation": true,
+  "input_immutable": true,
+  "nonzero_response": true
+}

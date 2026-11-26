@@ -1,3 +1,5 @@
+> **Historical pre-merge instructions:** The current platform uses a separate official HTTP engine, explicit origins and isolated replay-capable contexts. Some commands and gap statements below are obsolete. Use [Post-training reconciliation](POST_TRAINING_RECONCILIATION.md) for current startup/API instructions.
+
 # Multiverse of Monsoon — Production Backend Handoff for Harshita
 
 **Production Model:** `C3-A` (`MonsoonResCNN-1.0.0`, `179,286` parameters)  

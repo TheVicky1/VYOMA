@@ -1,0 +1,193 @@
+{
+  "schema_version": "1.0.0",
+  "started_utc": "2026-11-26T19:35:38.919832+00:00",
+  "finished_utc": "2026-11-26T19:37:04.084186+00:00",
+  "mode": "development",
+  "source": {
+    "commit": "4349b4d904a531f1f34cf52ce2ae661f4c4dc675",
+    "dirty": true,
+    "branch": "codex/post-training-verification"
+  },
+  "model_hash": "502956977a1bce67be2c512b5886c8c907b439dd57f86cd0926345622a55dde8",
+  "stages": [
+    {
+      "name": "release_inventory",
+      "status": "passed"
+    },
+    {
+      "name": "dependencies",
+      "status": "passed",
+      "command": [
+        "/tmp/monsoon-release-clean/bin/python",
+        "-m",
+        "pip",
+        "check"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 0.344,
+      "log": "dependencies.log"
+    },
+    {
+      "name": "environment",
+      "status": "passed",
+      "command": [
+        "/tmp/monsoon-release-clean/bin/python",
+        "/Users/harshitagupta/Documents/DevForge/scripts/platform/dependency_snapshot.py",
+        "capture",
+        "--output",
+        "/private/tmp/monsoon-simulator-e2e-final-20261127/environment.json"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 0.185,
+      "log": "environment.log"
+    },
+    {
+      "name": "lint",
+      "status": "passed",
+      "command": [
+        "/tmp/monsoon-release-clean/bin/python",
+        "-m",
+        "ruff",
+        "check",
+        "serve.py",
+        "contracts",
+        "inference",
+        "models",
+        "product_api",
+        "scenarios",
+        "impacts",
+        "dashboard",
+        "training",
+        "data_tools",
+        "evaluation",
+        "configs",
+        "tests",
+        "scripts/platform",
+        "scripts/science",
+        "requirements",
+        "docs"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 0.077,
+      "log": "lint.log"
+    },
+    {
+      "name": "tests",
+      "status": "passed",
+      "command": [
+        "/tmp/monsoon-release-clean/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "--junitxml",
+        "/private/tmp/monsoon-simulator-e2e-final-20261127/tests.xml"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 57.697,
+      "log": "tests.log",
+      "counts": {
+        "tests": 221,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 2
+      },
+      "note": "Skipped tests are recorded, not evidence of a passed scientific gate"
+    },
+    {
+      "name": "genuine_engine",
+      "status": "passed",
+      "command": [
+        "/tmp/monsoon-release-clean/bin/python",
+        "/Users/harshitagupta/Documents/DevForge/scripts/platform/smoke_real_engine.py"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 2.328,
+      "log": "genuine_engine.log"
+    },
+    {
+      "name": "official_http",
+      "status": "passed",
+      "command": [
+        "/tmp/monsoon-release-clean/bin/python",
+        "/Users/harshitagupta/Documents/DevForge/scripts/platform/check_h1_http.py"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 2.173,
+      "log": "official_http.log"
+    },
+    {
+      "name": "product_http",
+      "status": "passed",
+      "command": [
+        "/tmp/monsoon-release-clean/bin/python",
+        "/Users/harshitagupta/Documents/DevForge/scripts/platform/check_product_http.py"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 5.456,
+      "log": "product_http.log"
+    },
+    {
+      "name": "fresh_export",
+      "status": "passed",
+      "command": [
+        "/tmp/monsoon-release-clean/bin/python",
+        "/Users/harshitagupta/Documents/DevForge/scripts/platform/check_exported_bundle.py"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 6.221,
+      "log": "fresh_export.log"
+    },
+    {
+      "name": "official_tooling",
+      "status": "passed",
+      "command": [
+        "/tmp/monsoon-release-clean/bin/python",
+        "/Users/harshitagupta/Documents/DevForge/scripts/platform/check_official.py",
+        "--official-dir",
+        "/private/tmp/monsoon-release-official",
+        "--output",
+        "/private/tmp/monsoon-simulator-e2e-final-20261127/official"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 3.436,
+      "log": "official_tooling.log"
+    },
+    {
+      "name": "browser",
+      "status": "passed",
+      "command": [
+        "/tmp/monsoon-release-clean/bin/python",
+        "/Users/harshitagupta/Documents/DevForge/scripts/platform/check_browser.py"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 6.682,
+      "log": "browser.log"
+    },
+    {
+      "name": "inventory_unchanged",
+      "status": "passed"
+    },
+    {
+      "name": "science_review",
+      "status": "blocked",
+      "external_gate": true,
+      "reason": "No reviewed final evidence supplied"
+    },
+    {
+      "name": "constrained_linux",
+      "status": "blocked",
+      "external_gate": true,
+      "reason": "No reviewed final evidence supplied"
+    },
+    {
+      "name": "submission_review",
+      "status": "blocked",
+      "external_gate": true,
+      "reason": "No reviewed final evidence supplied"
+    }
+  ],
+  "local_acceptance_passed": true,
+  "final_release_accepted": false,
+  "status": "partial",
+  "exit_code": 0
+}

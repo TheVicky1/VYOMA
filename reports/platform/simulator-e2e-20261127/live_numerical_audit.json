@@ -1,0 +1,165 @@
+{
+  "scope": "Live local numerical simulator audit; not a forecast-accuracy or no-overfitting proof",
+  "checks": {
+    "training_report_context_checkpoint_matched": true,
+    "legacy_note_disclosed": true,
+    "bay": {
+      "exact_direct_engine_http_parity": true,
+      "exact_difference": true,
+      "independent_rainfall_aggregation": true,
+      "max_absolute_difference_by_channel": {
+        "t2m": {
+          "value": 3.24169921875,
+          "unit": "K"
+        },
+        "tp": {
+          "value": 10.358333587646484,
+          "unit": "mm/day"
+        },
+        "u10": {
+          "value": 1.7972846031188965,
+          "unit": "m/s"
+        },
+        "v10": {
+          "value": 1.5724225044250488,
+          "unit": "m/s"
+        },
+        "msl": {
+          "value": 195.265625,
+          "unit": "Pa"
+        },
+        "tcwv": {
+          "value": 10.386734008789062,
+          "unit": "kg/m^2"
+        }
+      }
+    },
+    "arabian": {
+      "exact_direct_engine_http_parity": true,
+      "exact_difference": true,
+      "independent_rainfall_aggregation": true,
+      "max_absolute_difference_by_channel": {
+        "t2m": {
+          "value": 2.1068115234375,
+          "unit": "K"
+        },
+        "tp": {
+          "value": 21.26583480834961,
+          "unit": "mm/day"
+        },
+        "u10": {
+          "value": 5.715141296386719,
+          "unit": "m/s"
+        },
+        "v10": {
+          "value": 3.2732174396514893,
+          "unit": "m/s"
+        },
+        "msl": {
+          "value": 220.984375,
+          "unit": "Pa"
+        },
+        "tcwv": {
+          "value": 7.972454071044922,
+          "unit": "kg/m^2"
+        }
+      }
+    },
+    "custom": {
+      "exact_direct_engine_http_parity": true,
+      "exact_difference": true,
+      "independent_rainfall_aggregation": true,
+      "max_absolute_difference_by_channel": {
+        "t2m": {
+          "value": 2.3111572265625,
+          "unit": "K"
+        },
+        "tp": {
+          "value": 5.773136138916016,
+          "unit": "mm/day"
+        },
+        "u10": {
+          "value": 0.518653392791748,
+          "unit": "m/s"
+        },
+        "v10": {
+          "value": 0.4491105079650879,
+          "unit": "m/s"
+        },
+        "msl": {
+          "value": 85.0703125,
+          "unit": "Pa"
+        },
+        "tcwv": {
+          "value": 2.2738800048828125,
+          "unit": "kg/m^2"
+        }
+      }
+    },
+    "zero_shock_exact": true,
+    "scenario_capacity_enforced": true,
+    "stale_revision_rejected": true,
+    "invalid_horizons_and_duplicate_json_rejected": true,
+    "replay_exact": true
+  },
+  "horizons": [
+    {
+      "steps": 1,
+      "exact_prime_parity": true,
+      "physical_bounds": true,
+      "combined_product_and_official_wall_s": 0.15371866700297687
+    },
+    {
+      "steps": 10,
+      "exact_prime_parity": true,
+      "physical_bounds": true,
+      "combined_product_and_official_wall_s": 0.3826856660016347
+    },
+    {
+      "steps": 14,
+      "exact_prime_parity": true,
+      "physical_bounds": true,
+      "combined_product_and_official_wall_s": 0.4941499999986263
+    }
+  ],
+  "model_hash": "502956977a1bce67be2c512b5886c8c907b439dd57f86cd0926345622a55dde8",
+  "prime_ranges_14_days": {
+    "t2m": {
+      "min": 271.28692626953125,
+      "max": 311.66961669921875,
+      "unit": "K"
+    },
+    "tp": {
+      "min": 0.0,
+      "max": 46.93938446044922,
+      "unit": "mm/day"
+    },
+    "u10": {
+      "min": -3.355623245239258,
+      "max": 11.794719696044922,
+      "unit": "m/s"
+    },
+    "v10": {
+      "min": -2.5828933715820312,
+      "max": 8.926054000854492,
+      "unit": "m/s"
+    },
+    "msl": {
+      "min": 99284.5859375,
+      "max": 101918.4921875,
+      "unit": "Pa"
+    },
+    "tcwv": {
+      "min": 4.510322570800781,
+      "max": 71.5545425415039,
+      "unit": "kg/m^2"
+    }
+  },
+  "recorded_training_gap": {
+    "train_loss": 0.265744,
+    "validation_loss": 0.280124,
+    "relative_gap_percent": 5.4112228309952455,
+    "scope": "Last logged h10 epoch in matching training run; not physical RMSE or a no-overfitting guarantee"
+  },
+  "status": "passed"
+}

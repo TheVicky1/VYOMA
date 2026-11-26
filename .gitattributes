@@ -1,0 +1,3 @@
+
+# PDF xref whitespace is structural; preserve generated briefs as binary.
+*.pdf binary

@@ -1,0 +1,10 @@
+{
+  "status": "passed",
+  "checks": [
+    "warm_ocean_tensor_and_mask",
+    "monsoon_stall_tensor_and_mask",
+    "causality_flags_metrics_points",
+    "rain_threshold_boundary"
+  ],
+  "scope": "Synthetic differential helper parity; not a held-out skill evaluation"
+}

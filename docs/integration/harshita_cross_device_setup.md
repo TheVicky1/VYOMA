@@ -1,3 +1,5 @@
+> **Historical pre-merge instructions:** The current platform uses a separate official HTTP engine, explicit origins and isolated replay-capable contexts. Some commands and gap statements below are obsolete. Use [Post-training reconciliation](POST_TRAINING_RECONCILIATION.md) for current startup/API instructions.
+
 # Multiverse of Monsoon — Cross-Device Setup & Integration Guide (Windows + macOS)
 
 **Production Model:** `C3-A` (`MonsoonResCNN-1.0.0`, `checkpoints/model.pt`, `sha256: 502956977a1bce67be2c512b5886c8c907b439dd57f86cd0926345622a55dde8`)  

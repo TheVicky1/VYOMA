@@ -15,6 +15,8 @@ import secrets
 import time
 from product_api.request_validation import validate_product_body
 from product_api.body_limit import BoundedProductBody
+from product_api.origins import frontend_origins
+from product_api.scientific_context import training_context
 from pathlib import Path
 from fastapi import FastAPI, HTTPException, Request, status
 from fastapi.middleware.cors import CORSMiddleware
@@ -60,15 +62,15 @@ def create_product_app(engine: ClimateEngine) -> FastAPI:
         version="1.0.0",
     )
 
-    # Enable CORS for local and LAN frontend development
-    cors_env = os.getenv("MONSOON_CORS_ORIGINS", "").strip()
-    allow_origins = [o.strip() for o in cors_env.split(",") if o.strip()] if cors_env else ["http://127.0.0.1:8080", "http://localhost:8080", "*"]
+    # One explicit policy for browser preflight and actual API requests.
+    allow_origins = frontend_origins(os.getenv("MONSOON_CORS_ORIGINS", ""))
     app.add_middleware(
         CORSMiddleware,
         allow_origins=allow_origins,
         allow_credentials=False,
-        allow_methods=["*"],
-        allow_headers=["*"],
+        allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
+        allow_headers=["Content-Type", "X-Context-ID"],
+        expose_headers=["X-Context-ID"],
     )
 
     manager = ScenarioManager(engine=engine)
@@ -84,7 +86,7 @@ def create_product_app(engine: ClimateEngine) -> FastAPI:
         if not request.url.path.startswith("/api/") or request.url.path == "/api/health":
             return await call_next(request)
         origin = request.headers.get("origin")
-        if origin and origin not in ("http://127.0.0.1:8080", "http://localhost:8080", str(request.base_url).rstrip("/")):
+        if origin and origin not in (*allow_origins, str(request.base_url).rstrip("/")):
             return JSONResponse({"detail":"Origin not permitted"}, status_code=403)
         mutation = request.method in ("POST", "DELETE")
         if mutation and not mutation_gate.acquire(blocking=False):
@@ -538,7 +540,7 @@ def create_product_app(engine: ClimateEngine) -> FastAPI:
                 counts = report["dataset_split_hashes"]
                 if counts["window_count_total"] != counts["window_count_succeeded"]+counts["window_count_failed"]:
                     continue
-                return {"kind":"recorded_validation" if kind == "validation" else "recorded_shocks", "source":file.name, "report":report}
+                return {"kind":"recorded_validation" if kind == "validation" else "recorded_shocks", "source":file.name, "report":report, **training_context(root,model_hash,report)}
         raise HTTPException(404, "No compatible validated scientific report")
 
     @app.delete("/api/context")

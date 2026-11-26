@@ -1,0 +1,9 @@
+{
+  "status": "passed",
+  "scope": "Verify the declared bundle runs from a fresh export, without research assets.\n\nThis is filesystem/HTTP portability evidence, not a clean Git clone, a Linux\nsandbox, network isolation or a constrained-hardware claim.\n",
+  "model_hash": "502956977a1bce67be2c512b5886c8c907b439dd57f86cd0926345622a55dde8",
+  "exported_files": 195,
+  "runtime_module_origins": "inside_export",
+  "fresh_export_genuine_product_http": true,
+  "research_candidate_checkpoints_excluded": true
+}
