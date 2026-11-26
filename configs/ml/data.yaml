@@ -1,0 +1,37 @@
+dataset:
+  kit_repo: "https://github.com/OfficialAbhinavSingh/yug-monsoon-kit"
+  kit_commit: "689c8798bbff7f318a1e74878a6985abc646080a"
+  release_tag: "v1.0.0"
+  external_data_dir: "../monsoon-data/v1.0.0"
+  nc_filename: "india_climate_train.nc"
+  stats_filename: "stats.json"
+  expected_nc_sha256: "f37bdbd0bd44e6fe951adf36c9a08620075f9d17de391b04c97d61f06797903b"
+  expected_stats_sha256: "f00103a38a93dcbaea4e4bd31da3db6862812cd2807bd2224c51264054e014a7"
+
+schema:
+  channels:
+    - t2m
+    - tp
+    - u10
+    - v10
+    - msl
+    - tcwv
+  static_channels:
+    - land_sea_mask
+    - orography_m
+  grid_shape: [32, 36]
+  lat_start: 6.5
+  lat_step: 1.0
+  lon_start: 65.5
+  lon_step: 1.0
+  expected_days: 6209
+  start_date: "2005-01-01"
+  end_date: "2021-12-31"
+
+splits:
+  train: ["2005-01-01", "2017-12-31"]
+  val: ["2018-01-01", "2019-12-31"]
+  test: ["2020-01-01", "2021-12-31"]
+  history_days: 3
+  max_horizon_days: 14
+
