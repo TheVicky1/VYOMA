@@ -139,7 +139,7 @@ def _plot_case_channel(
     cmap = "YlGnBu" if ch_name in ("tp", "tcwv") else "viridis"
     fig, axes = plt.subplots(2, 3, figsize=(13, 7.5), constrained_layout=True)
     panels = [
-        (axes[0, 0], init_last, f"Initial Observed (Day 0)", cmap, vmin, vmax),
+        (axes[0, 0], init_last, "Initial Observed (Day 0)", cmap, vmin, vmax),
         (axes[0, 1], truth, f"Ground Truth (Day +{lead})", cmap, vmin, vmax),
         (axes[0, 2], pred, f"Model Prediction (Day +{lead})", cmap, vmin, vmax),
         (axes[1, 0], abs_err, f"|Pred - Truth| ({unit})", "magma", 0.0, float(max(abs_err.max(), 1e-3))),
@@ -332,9 +332,9 @@ def main() -> int:
     fig, axes = plt.subplots(1, 2, figsize=(11, 4.2), constrained_layout=True)
     for ch in ("t2m", "tp"):
         ax = axes[0] if ch == "t2m" else axes[1]
-        m_vals = [float(np.mean([r[ch] for r in agg_leads[l]["model_rmse"]])) for l in LEADS]
-        p_vals = [float(np.mean([r[ch] for r in agg_leads[l]["pers_rmse"]])) for l in LEADS]
-        c_vals = [float(np.mean([r[ch] for r in agg_leads[l]["clim_rmse"]])) for l in LEADS]
+        m_vals = [float(np.mean([r[ch] for r in agg_leads[lead]["model_rmse"]])) for lead in LEADS]
+        p_vals = [float(np.mean([r[ch] for r in agg_leads[lead]["pers_rmse"]])) for lead in LEADS]
+        c_vals = [float(np.mean([r[ch] for r in agg_leads[lead]["clim_rmse"]])) for lead in LEADS]
         ax.plot(LEADS, m_vals, marker="o", label="MonsoonResCNN")
         ax.plot(LEADS, p_vals, marker="s", linestyle="--", label="Persistence")
         ax.plot(LEADS, c_vals, marker="^", linestyle=":", label="Train Climatology")
