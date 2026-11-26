@@ -551,13 +551,28 @@ body {
 .icon-button {
   display: inline-grid;
   place-items: center;
-  width: 30px;
-  height: 30px;
-  border-radius: var(--radius-sm);
-  background: var(--surface-panel);
-  border: 1px solid var(--border-card);
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.45);
+  border: 1px solid rgba(57, 105, 134, 0.22);
   color: var(--text-secondary);
-  transition: all 150ms var(--ease);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 0.15s var(--ease), background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.icon-button svg {
+  display: block;
+}
+
+.icon-button:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 3px 10px rgba(33, 68, 95, 0.12);
+}
+
+.icon-button:active:not(:disabled) {
+  transform: translateY(0) scale(0.95);
 }
 
 .icon-button:hover:not(:disabled) {
@@ -590,11 +605,18 @@ body {
    MAIN WORKSPACE CONTAINER (VIEWPORT CONSTRAINED)
    ========================================================================== */
 
+.header-status .button {
+  height: 30px;
+  padding: 0 12px;
+  font-size: 11.5px;
+  border-radius: var(--radius-control);
+}
+
 .workspace {
   width: 100%;
   max-width: 1800px;
   margin: 0 auto;
-  padding: 0 24px 12px;
+  padding: 12px 24px 12px;
   flex: 1;
   min-height: 0;
   display: grid;
@@ -623,7 +645,7 @@ body {
   overflow-x: hidden;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 8px;
   padding-right: 4px;
 }
 
@@ -641,7 +663,30 @@ body {
 }
 
 .setup-card {
-  padding: 14px 16px;
+  padding: 10px 13px;
+}
+
+.setup-card h2 {
+  font-size: 14px;
+  margin-bottom: 6px;
+}
+
+.source-summary {
+  padding: 7px 10px;
+  margin-bottom: 6px;
+}
+
+.horizon-row {
+  margin-bottom: 4px;
+}
+
+.preset-preview {
+  margin: 6px 0;
+  padding: 6px 10px;
+}
+
+.setup-card details {
+  margin-top: 6px;
 }
 
 .section-kicker {
@@ -1192,11 +1237,21 @@ pre {
   overflow-x: hidden;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 6px;
+  padding-right: 4px;
 }
 
 .region-card {
-  padding: 14px 16px;
+  padding: 10px 13px;
+}
+
+.region-card label {
+  margin-top: 5px;
+  margin-bottom: 2px;
+}
+
+.region-disclosure {
+  padding: 8px 12px;
 }
 
 .selection-dot {
@@ -1227,9 +1282,9 @@ pre {
 }
 
 .region-metric {
-  padding: 12px 0 8px;
+  padding: 8px 0 6px;
   border-top: 1px solid var(--border-subtle);
-  margin-top: 12px;
+  margin-top: 8px;
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -1245,7 +1300,7 @@ pre {
 
 .region-metric strong {
   font-family: var(--font-display);
-  font-size: 28px;
+  font-size: 24px;
   letter-spacing: -0.02em;
   font-weight: 600;
   color: var(--world-prime);
@@ -1262,7 +1317,7 @@ pre {
 
 .region-change {
   border-top: 1px solid var(--border-subtle);
-  padding: 8px 0;
+  padding: 6px 0;
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -2098,6 +2153,8 @@ dialog .button {
 .weather-opacity input { width: 65px; }
 .weather-opacity output { min-width: 28px; font-variant-numeric: tabular-nums; }
 .surface-reference { padding: 7px 14px; background: #0c1422; font-size: 11px; color: #bfcedd; line-height: 1.5; }
+.surface-reference:has(#climate-key[hidden]) { display: none; }
+#surface-note { display: none; }
 #climate-key { display: flex; flex-wrap: wrap; gap: 5px 14px; margin-top: 5px; }
 #climate-key span { display: inline-flex; align-items: center; gap: 5px; }
 #climate-key i { width: 9px; height: 9px; border-radius: 2px; }
@@ -2253,8 +2310,27 @@ select option { background: #dcecf5; color: #193d54; }
   font-size: 12px;
 }
 .setup-sidebar .sidebar-help {
-  color: #3b5b71;
+  width: 100%;
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: var(--radius-card);
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(33, 98, 134, 0.32);
+  box-shadow: 0 4px 14px rgba(33, 68, 95, 0.08);
+  color: #164f73;
   font-size: 12px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transition: transform 0.15s var(--ease), background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.setup-sidebar .sidebar-help:hover {
+  background: #ffffff;
+  border-color: #216286;
+  box-shadow: 0 6px 18px rgba(33, 98, 134, 0.14);
+  transform: translateY(-1px);
 }
 .region-rail .region-card {
   background: #ffffff;

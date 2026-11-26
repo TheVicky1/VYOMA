@@ -24,27 +24,12 @@
       <button class="nav-item" data-view="evidence">Model evidence</button>
     </nav>
     <div class="header-status">
-      <div class="status-indicator-group">
-        <span id="engine-indicator" class="status-dot"></span>
-        <span id="engine-label">Connecting</span>
-      </div>
+      <button class="button secondary mobile-setup-button" onclick="openSetup()">What-if setup</button>
       <button class="header-action-btn" data-dialog="data-dialog" aria-label="Your data &amp; replay">Your data &amp; replay <span aria-hidden="true">↗</span></button>
-      <span class="offline-pill">OFFLINE READY</span>
+      <button id="load-demo" class="button primary" onclick="loadDemo()"><span aria-hidden="true">↻</span> Load sample forecast</button>
     </div>
   </div>
 </header>
-<div class="workspace-subbar">
-  <div class="subbar-heading">
-    <h1 id="page-title" class="subbar-title">Monsoon Explorer</h1>
-    <span class="subbar-divider" aria-hidden="true">/</span>
-    <p id="page-subtitle" class="subbar-subtitle">Load weather, change a condition, and discover what it means for a region.</p>
-  </div>
-  <div id="context-info" class="status-message" role="status" aria-live="polite">Start with the sample forecast. Then click the map to explore a region.</div>
-  <div class="intro-actions">
-    <button class="button secondary mobile-setup-button" onclick="openSetup()">What-if setup</button>
-    <button id="load-demo" class="button primary" onclick="loadDemo()"><span aria-hidden="true">↻</span> Load sample forecast</button>
-  </div>
-</div>
 <main id="main-content" tabindex="-1" class="workspace">
   <aside id="setup-sidebar" class="setup-sidebar" aria-label="Simulation setup">
     <section class="card setup-card input-card">
@@ -112,10 +97,10 @@
       </div>
       <div class="timeline card">
         <button class="button secondary compact play-button" data-play-forecast onclick="togglePlayback()" aria-label="Play forecast" aria-pressed="false" data-needs-forecast>▶ Play</button>
-        <button class="icon-button" onclick="stepDay(-1)" aria-label="Previous forecast day">←</button>
+        <button class="icon-button" onclick="stepDay(-1)" aria-label="Previous forecast day"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
         <label for="day-slider">Forecast day <strong id="day-label">1</strong></label>
         <input id="day-slider" type="range" min="1" max="10" value="1" oninput="onDaySliderChange(this.value)" disabled>
-        <button class="icon-button" onclick="stepDay(1)" aria-label="Next forecast day">→</button>
+        <button class="icon-button" onclick="stepDay(1)" aria-label="Next forecast day"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
         <span id="forecast-date" class="muted small">Load weather to begin</span>
       </div>
     </section>

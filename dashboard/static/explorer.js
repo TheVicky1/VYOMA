@@ -25,7 +25,7 @@ const fixed=v=>Number(v).toFixed(3);
 const signed=v=>(v>0?'+':'')+Number(v).toFixed(2);
 const subtractMatrices=(a,b)=>a.map((row,r)=>row.map((v,c)=>v-b[r][c]));
 
-function statusText(text,kind=''){$('context-info').textContent=text;$('context-info').className='status-message'+(kind?' '+kind:'');}
+function statusText(text,kind=''){const el=$('context-info');if(!el)return;el.textContent=text;el.className='status-message'+(kind?' '+kind:'');}
 function updateControls(){
   document.querySelectorAll('button,input,select').forEach(el=>{el.disabled=busy;});
   document.querySelectorAll('[data-needs-forecast]').forEach(el=>{el.disabled=busy||!activeRolloutPrime;});
@@ -71,7 +71,7 @@ function switchView(view){
     impact:['Regional Impact','Explore how forecast rainfall changes across the area you selected.'],
     evidence:['Model Evidence','Recorded performance, source identity and limitations of the selected model.']
   };
-  $('page-title').textContent=headings[view][0];$('page-subtitle').textContent=headings[view][1];
+  const pt=$('page-title'),ps=$('page-subtitle');if(pt)pt.textContent=headings[view][0];if(ps)ps.textContent=headings[view][1];
   renderActiveMaps();if(view==='impact')drawRainChart();window.scrollTo({top:0,behavior:'auto'});
 }
 function clearImpact(){
@@ -338,7 +338,7 @@ function mapHover(event){if(mapDrag?.moved)return;const point=canvasPoint(event)
   if(world){const value=mapWorld==='difference'?displayValue(activeRolloutAlt[currentDay][ch][row][col]-activeRolloutPrime[currentDay][ch][row][col],ch,true):displayValue(world[currentDay][ch][row][col],ch);text+=`\n${mapWorld==='difference'?'Change':layerNames[ch]}: ${formatMagnitude(value)} ${unitLabels[ch]}`;}
   text+='\nClick to inspect this region';tip.textContent=text;tip.hidden=false;tip.style.left=Math.max(5,Math.min(parent.width-210,event.clientX-parent.left+14))+'px';tip.style.top=Math.max(5,Math.min(parent.height-76,event.clientY-parent.top+14))+'px';}
 
-async function engineStatus(){try{const response=await fetch(API_BASE+'/api/health',{cache:'no-store'});const data=await response.json();$('engine-label').textContent=data.status==='ready'?'Engine ready':data.status==='busy'?'Engine working':'Engine unavailable';$('engine-indicator').className='status-dot '+(data.status==='ready'?'ready':data.status==='busy'?'':'error');}catch{$('engine-label').textContent='Engine unreachable';$('engine-indicator').className='status-dot error';}}
+async function engineStatus(){const lbl=$('engine-label'),dot=$('engine-indicator');if(!lbl||!dot)return;try{const response=await fetch(API_BASE+'/api/health',{cache:'no-store'});const data=await response.json();lbl.textContent=data.status==='ready'?'Engine ready':data.status==='busy'?'Engine working':'Engine unavailable';dot.className='status-dot '+(data.status==='ready'?'ready':data.status==='busy'?'':'error');}catch{lbl.textContent='Engine unreachable';dot.className='status-dot error';}}
 const appendText=(parent,tag,text,className)=>{const element=document.createElement(tag);element.textContent=text;if(className)element.className=className;parent.append(element);return element;};
 function compact(value,depth=0){if(depth>7)return 'Further detail available in report API';if(Array.isArray(value))return value.length>20?{record_count:value.length,note:'Detailed records available in report API'}:value.map(item=>compact(item,depth+1));if(value&&typeof value==='object')return Object.fromEntries(Object.entries(value).filter(([key])=>!key.includes('per_window')).map(([key,item])=>[key,compact(item,depth+1)]));return value;}
 async function loadMetadata(){
