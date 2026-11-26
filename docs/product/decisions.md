@@ -40,7 +40,6 @@ Correct temperature bounds; strict finite numeric tensor decoding; exact nested 
 ## Application completion decisions
 
 The offline climate dashboard remains the directly served product. The independent marketing site is excluded from the offline runtime. Context initialization atomically replaces the current browser context. There is no request queue; busy work is rejected. Imported scenarios retain configurations, and fresh output is obtained through explicit rerun. Recorded validation and shock reports must match the loaded checkpoint; no live accuracy or ensemble uncertainty is fabricated.
-
 ---
 
 ## 3. Model Research Freeze (C6-A)

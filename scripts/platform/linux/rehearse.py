@@ -15,9 +15,17 @@ OUT.mkdir(parents=True, exist_ok=True)
 
 
 def main():
-    result = {'platform': platform.platform(), 'passed': False, 'scope': 'Linux runtime and contract rehearsal; not forecast qualification'}
+    result = {
+        'platform': platform.platform(),
+        'machine': platform.machine(),
+        'python_version': platform.python_version(),
+        'passed': False,
+        'failure_stage': None,
+        'scope': 'Linux runtime and contract rehearsal; not forecast qualification',
+    }
     env = dict(os.environ, PYTHONPATH='/sub:/opt/official')
     server = None
+    stage = 'preflight'
     try:
         sys.path.insert(0,'/sub/scripts/platform')
         from release_manifest import generate, verify
@@ -59,6 +67,7 @@ def main():
         if abs(quota/period-4)>0.001 or not 0<int(result['memory_limit'])<=6*1024**3:
             raise RuntimeError('CPU/memory constraints do not match rehearsal policy')
         with open(OUT / 'server.log', 'w') as log:
+            stage = 'startup'
             start = time.perf_counter()
             server = subprocess.Popen([sys.executable, '/sub/serve.py', '--port', '8000'], env=env, stdout=log, stderr=subprocess.STDOUT)
             from monsoon_r1.client import wait_ready
@@ -66,12 +75,14 @@ def main():
             result['readiness_s'] = time.perf_counter() - start
             if not ok:
                 raise RuntimeError(f'Not ready: {reason}')
+            stage = 'official_validator'
             cp = subprocess.run([sys.executable, '-m', 'monsoon_r1.schema_validator', 'http://127.0.0.1:8000'], env=env, capture_output=True, text=True, timeout=90)
             (OUT / 'official_validator.txt').write_text(cp.stdout + cp.stderr)
             if cp.returncode:
                 raise RuntimeError('Official validator failed')
             result['official_validator'] = 'pass'
             # Run the scanner on the exact mounted tree, not just the image.
+            stage = 'official_scanner'
             from monsoon_r1.repo_scan import scan
             scanned = scan('/sub')
             (OUT / 'official_repo_scan.json').write_text(json.dumps(scanned, indent=2))
@@ -79,6 +90,7 @@ def main():
             if scanned['flags'] or scanned['points']!=15:
                 raise RuntimeError('Repository scanner flags require review')
             # Actual observed input, explicit horizons and repeat equality.
+            stage = 'forecast_response'
             import requests
             fixture = json.loads(Path('/sub/demo_inputs/sample_initial_state.json').read_text())
             session = requests.Session()
@@ -104,14 +116,29 @@ def main():
                     previous = output
                 timings.append({'steps':steps, 'wall_s':elapsed, 'bytes':len(response.content)})
             result['requests'] = timings
-            result['memory_peak_bytes'] = read_cgroup('memory.peak', 'memory/memory.max_usage_in_bytes')
-            if not 0<int(result['memory_peak_bytes'])<6_000_000_000:
-                raise RuntimeError('Memory peak unavailable or exceeds conservative 6 GB margin')
+            raw_peak = read_cgroup('memory.peak', 'memory/memory.max_usage_in_bytes')
+            result['memory_peak_bytes'] = raw_peak
+            if raw_peak == 'unavailable':
+                stage = 'memory_telemetry_unavailable'
+                raise RuntimeError('Memory peak cgroup telemetry unavailable')
+            try:
+                peak_int = int(raw_peak)
+            except ValueError as exc:
+                stage = 'memory_telemetry_unavailable'
+                raise RuntimeError(f'Non-integer memory peak telemetry: {raw_peak!r}') from exc
+            if peak_int <= 0:
+                stage = 'memory_telemetry_unavailable'
+                raise RuntimeError(f'Invalid non-positive memory peak telemetry: {peak_int}')
+            if peak_int >= 6_000_000_000:
+                stage = 'memory_limit_exceeded'
+                raise RuntimeError(f'Memory peak {peak_int} bytes exceeds conservative 6 GB margin')
             durations=[r['wall_s'] for r in timings if r['steps']==10]
             result['ten_step_timing']={'samples':len(durations),'p50_s':statistics.median(durations),'p95_s':float(np.percentile(durations,95)),'max_s':max(durations),'scope':'Full client-observed HTTP request including decode/validation; not engine-only time'}
+            stage = 'manifest_verify'
             verify(manifest)
             result['passed'] = True
     except Exception as exc:
+        result['failure_stage'] = stage
         result['error'] = str(exc)
         (OUT / 'error.txt').write_text(traceback.format_exc())
     finally:
