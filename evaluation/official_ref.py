@@ -102,3 +102,111 @@ def anti_blur_points(ratios: np.ndarray, max_pts: float = 10.0) -> float:
     ok = np.where(np.isfinite(r), np.clip(r / BLUR_MIN_RATIO, 0, 1) * (r <= BLUR_MAX_RATIO), 0.0)
     return float(max_pts * ok.mean())
 
+
+def validity(out: np.ndarray, steps: int) -> list[str]:
+    """Physical validity gate for one rollout [steps, 6, 32, 36]. Empty list = pass."""
+    bad = []
+    if out.shape != (steps, NC, NLAT, NLON):
+        return [f"shape {out.shape}"]
+    if not np.isfinite(out).all():
+        bad.append("NaN/Inf")
+    else:
+        if out[:, 1].min() < -1e-6:
+            bad.append("negative rain")
+        t = out[:, 0]
+        if t.min() < 233.15 or t.max() > 333.15:
+            bad.append("t2m outside [-40, +60] C")
+    return bad
+
+
+def _energy(delta: np.ndarray, std: np.ndarray) -> np.ndarray:
+    """[steps, 6, 32, 36] -> [steps, 32, 36] summed squared response in units of channel std."""
+    return ((delta / std[None, :, None, None]) ** 2).sum(axis=1)
+
+
+def near_mask(box: tuple[float, float, float, float], dilate: int = DILATE) -> np.ndarray:
+    """4-connected Manhattan dilation of box_mask by `dilate` steps."""
+    m = box_mask(box)
+    out = m.copy()
+    for _ in range(dilate):
+        o = out.copy()
+        o[1:] |= out[:-1]
+        o[:-1] |= out[1:]
+        o[:, 1:] |= out[:, :-1]
+        o[:, :-1] |= out[:, 1:]
+        out = o
+    return out
+
+
+def make_shock(name: str, last_state: np.ndarray, std: np.ndarray | None = None) -> np.ndarray:
+    """Official delta [6, 32, 36] added to init_states[-1] (warm_ocean, monsoon_stall, null)."""
+    _ = std
+    d = np.zeros((NC, NLAT, NLON), "f4")
+    if name == "warm_ocean":
+        m = box_mask(BOX_BAY_OF_BENGAL)
+        d[0][m] = 3.0
+        d[5][m] = 0.15 * last_state[5][m]
+    elif name == "monsoon_stall":
+        m = box_mask(BOX_ARABIAN_SEA)
+        d[2][m] = -0.4 * last_state[2][m]
+        d[3][m] = -0.4 * last_state[3][m]
+    elif name != "null":
+        raise ValueError(name)
+    return d
+
+
+def causality_checks(base: np.ndarray, shock: np.ndarray, box: tuple[float, float, float, float], std: np.ndarray) -> dict:
+    """Exact official causality checks for one shock rollout pair [steps, 6, 32, 36]."""
+    d = shock - base
+    res = {"finite": bool(np.isfinite(d).all())}
+    if not res["finite"]:
+        return {**res, "nonzero": False, "localized": False, "propagates": False, "stable": False}
+    z = np.abs(d / std[None, :, None, None])
+    res["max_z"] = float(z.max())
+    res["nonzero"] = bool(z.max() >= NONZERO_MIN)
+    res["stable"] = bool(z.max() <= STABLE_MAX_STD)
+    e = _energy(d, std)
+    steps = e.shape[0]
+    near = near_mask(box)
+    tot1 = e[0].sum()
+    res["near_frac_day1"] = float(e[0][near].sum() / tot1) if tot1 > 0 else 0.0
+    res["localized"] = bool(tot1 > 0 and res["near_frac_day1"] >= LOCAL_MIN_FRAC)
+    out_e = np.array([e[k][~near].sum() for k in range(steps)])
+    late = out_e[3:8].mean() if steps >= 8 else out_e[-1]
+    res["out_energy_day1"] = float(out_e[0])
+    res["out_energy_days_4_8"] = float(late)
+    grows = bool(late > 1.5 * out_e[0] + 1e-12 and late > 0.02 * max(e.sum(axis=(1, 2)).max(), 1e-12))
+    ii, jj = np.indices((NLAT, NLON))
+    boxm = box_mask(box)
+    bi, bj = np.where(boxm)
+    dist = np.sqrt(((ii[..., None] - bi) ** 2 + (jj[..., None] - bj) ** 2)).min(axis=-1)
+    tele = 0.0
+    for k in range(steps):
+        far = dist > (DILATE + MAX_SPEED_CELLS_PER_DAY * (k + 1))
+        tele = max(tele, float(e[k][far].sum() / max(e[k].sum(), 1e-12)))
+    res["far_frac_max"] = tele
+    res["no_teleport"] = bool(tele < 0.05)
+    res["propagates"] = bool(grows and res["no_teleport"])
+    return res
+
+
+def causality_points(shock_results: list[dict], null_ok: bool, max_pts: float = 15.0) -> float:
+    """Official causality scoring helper (max 15 points across shocks)."""
+    per = max_pts / max(len(shock_results), 1)
+    got = 0.0
+    for r in shock_results:
+        c = 0
+        if r["nonzero"]:
+            c += 1
+            if r["localized"]:
+                c += 1 + int(bool(r["propagates"])) + int(bool(r["stable"]))
+        got += per * c / 4.0
+    return float(got * (1.0 if null_ok else 0.5))
+
+
+def null_consistent(a: np.ndarray, b: np.ndarray, std: np.ndarray) -> bool:
+    """Official null-shock consistency check (max |a - b| / std <= NULL_TOL)."""
+    if not (np.isfinite(a).all() and np.isfinite(b).all()) or a.shape != b.shape:
+        return False
+    return bool((np.abs(a - b) / std[None, :, None, None]).max() <= NULL_TOL)
+
