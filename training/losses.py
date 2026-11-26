@@ -23,10 +23,23 @@ def compute_step_loss(
     w_state_mse: float = 1.0,
     w_tp_l1: float = 0.15,
     w_grad_l1: float = 0.10,
+    w_tp_var: float = 0.0,
+    lat_weights: torch.Tensor | None = None,
+    channel_weights: torch.Tensor | None = None,
 ) -> torch.Tensor:
-    """Combined normalized MSE + log-rain L1 + spatial gradient L1."""
-    mse = F.mse_loss(pred_norm, target_norm)
+    """Combined normalized MSE + log-rain L1 + spatial gradient L1 + optional tp variance match."""
+    sq_err = (pred_norm - target_norm) ** 2
+    if channel_weights is not None:
+        sq_err = sq_err * channel_weights.view(1, -1, 1, 1)
+    if lat_weights is not None:
+        sq_err = sq_err * lat_weights.view(1, 1, -1, 1)
+    mse = sq_err.mean()
     tp_l1 = F.l1_loss(pred_norm[:, TP_INDEX], target_norm[:, TP_INDEX])
     grad = spatial_gradient_l1(pred_norm, target_norm)
-    return w_state_mse * mse + w_tp_l1 * tp_l1 + w_grad_l1 * grad
+    loss = w_state_mse * mse + w_tp_l1 * tp_l1 + w_grad_l1 * grad
+    if w_tp_var > 0.0:
+        pred_var = pred_norm[:, TP_INDEX].var(dim=(-2, -1), unbiased=False)
+        targ_var = target_norm[:, TP_INDEX].var(dim=(-2, -1), unbiased=False)
+        loss = loss + w_tp_var * F.l1_loss(pred_var, targ_var)
+    return loss
 

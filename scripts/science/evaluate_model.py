@@ -18,6 +18,7 @@ from evaluation.report import write_report_json  # noqa: E402
 def main() -> int:
     parser = argparse.ArgumentParser(description="Run Monsoon Twin V4 evaluation")
     parser.add_argument("--split", choices=("train", "val", "test"), default="val")
+    parser.add_argument("--artifact-dir", type=str, default="artifacts")
     parser.add_argument("--max-windows", type=int, default=None)
     parser.add_argument("--allow-test", action="store_true")
     parser.add_argument("--output", type=str, default="reports/science/v4_val_benchmark.json")
@@ -29,7 +30,7 @@ def main() -> int:
 
     report = run_benchmark(
         nc_path=nc_path,
-        artifact_dir=REPO_ROOT / "artifacts",
+        artifact_dir=REPO_ROOT / args.artifact_dir,
         splits_cfg=data_cfg["splits"],
         split_name=args.split,
         leads=(1, 4, 8, 10),

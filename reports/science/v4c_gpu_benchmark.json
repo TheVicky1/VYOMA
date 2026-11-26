@@ -1,0 +1,136 @@
+{
+  "gpu_name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "total_vram_mb": 8187.5,
+  "cuda_version": "12.6",
+  "torch_version": "2.14.1+cu126",
+  "benchmarks": {
+    "batch_4": {
+      "h_1": {
+        "mean_step_ms": 9.61,
+        "peak_allocated_mb": 36.05,
+        "peak_reserved_mb": 62.0,
+        "gradients_finite": true
+      },
+      "h_2": {
+        "mean_step_ms": 13.57,
+        "peak_allocated_mb": 69.23,
+        "peak_reserved_mb": 98.0,
+        "gradients_finite": true
+      },
+      "h_4": {
+        "mean_step_ms": 24.98,
+        "peak_allocated_mb": 134.97,
+        "peak_reserved_mb": 172.0,
+        "gradients_finite": true
+      },
+      "h_8": {
+        "mean_step_ms": 38.05,
+        "peak_allocated_mb": 266.45,
+        "peak_reserved_mb": 320.0,
+        "gradients_finite": true
+      },
+      "h_10": {
+        "mean_step_ms": 51.2,
+        "peak_allocated_mb": 332.19,
+        "peak_reserved_mb": 394.0,
+        "gradients_finite": true
+      }
+    },
+    "batch_8": {
+      "h_1": {
+        "mean_step_ms": 9.28,
+        "peak_allocated_mb": 71.63,
+        "peak_reserved_mb": 132.0,
+        "gradients_finite": true
+      },
+      "h_2": {
+        "mean_step_ms": 15.82,
+        "peak_allocated_mb": 139.65,
+        "peak_reserved_mb": 166.0,
+        "gradients_finite": true
+      },
+      "h_4": {
+        "mean_step_ms": 25.22,
+        "peak_allocated_mb": 276.06,
+        "peak_reserved_mb": 300.0,
+        "gradients_finite": true
+      },
+      "h_8": {
+        "mean_step_ms": 47.93,
+        "peak_allocated_mb": 545.38,
+        "peak_reserved_mb": 570.0,
+        "gradients_finite": true
+      },
+      "h_10": {
+        "mean_step_ms": 58.97,
+        "peak_allocated_mb": 682.39,
+        "peak_reserved_mb": 696.0,
+        "gradients_finite": true
+      }
+    },
+    "batch_16": {
+      "h_1": {
+        "mean_step_ms": 12.33,
+        "peak_allocated_mb": 141.47,
+        "peak_reserved_mb": 190.0,
+        "gradients_finite": true
+      },
+      "h_2": {
+        "mean_step_ms": 21.07,
+        "peak_allocated_mb": 275.51,
+        "peak_reserved_mb": 320.0,
+        "gradients_finite": true
+      },
+      "h_4": {
+        "mean_step_ms": 39.49,
+        "peak_allocated_mb": 540.27,
+        "peak_reserved_mb": 618.0,
+        "gradients_finite": true
+      },
+      "h_8": {
+        "mean_step_ms": 77.21,
+        "peak_allocated_mb": 1070.53,
+        "peak_reserved_mb": 1208.0,
+        "gradients_finite": true
+      },
+      "h_10": {
+        "mean_step_ms": 97.8,
+        "peak_allocated_mb": 1336.98,
+        "peak_reserved_mb": 1494.0,
+        "gradients_finite": true
+      }
+    },
+    "batch_32": {
+      "h_1": {
+        "mean_step_ms": 20.06,
+        "peak_allocated_mb": 279.51,
+        "peak_reserved_mb": 420.0,
+        "gradients_finite": true
+      },
+      "h_2": {
+        "mean_step_ms": 37.76,
+        "peak_allocated_mb": 545.39,
+        "peak_reserved_mb": 792.0,
+        "gradients_finite": true
+      },
+      "h_4": {
+        "mean_step_ms": 72.96,
+        "peak_allocated_mb": 1071.39,
+        "peak_reserved_mb": 1524.0,
+        "gradients_finite": true
+      },
+      "h_8": {
+        "mean_step_ms": 142.87,
+        "peak_allocated_mb": 2123.17,
+        "peak_reserved_mb": 2984.0,
+        "gradients_finite": true
+      },
+      "h_10": {
+        "mean_step_ms": 175.48,
+        "peak_allocated_mb": 2649.11,
+        "peak_reserved_mb": 3716.0,
+        "gradients_finite": true
+      }
+    }
+  }
+}

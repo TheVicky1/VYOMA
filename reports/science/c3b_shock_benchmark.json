@@ -1,0 +1,271 @@
+{
+  "schema_version": "1.0.0",
+  "checkpoint_hash": "48a8ec82c229e06dd768a9e80436cb503fde21fdd3d774fa45b72391ebcb4d5d",
+  "dataset_split_hashes": {
+    "nc_sha256": "f37bdbd0bd44e6fe951adf36c9a08620075f9d17de391b04c97d61f06797903b",
+    "split_name": "val",
+    "split_dates_sha256": "86bb7cd13692cd582d520c2dfe461969ffd4df0d45f47ee60c1a3dbd2e5e0a0f",
+    "window_count_total": 718,
+    "window_count_succeeded": 718,
+    "window_count_failed": 0
+  },
+  "evaluation_code_ref": "evaluation/shocks.py@v4-b (kit@689c8798bbff7f318a1e74878a6985abc646080a)",
+  "per_lead_metrics": {
+    "note": "See v4_val_benchmark.json for forecast skill metrics; this report focuses on V4-B shock causality."
+  },
+  "rain_contingency": {
+    "note": "See v4_val_benchmark.json for heavy-rain CSI."
+  },
+  "shock_diagnostics": {
+    "std_source": "stats.json (stats.json)",
+    "std_values": [
+      13.46363353729248,
+      7.553342342376709,
+      2.8989806175231934,
+      2.4269521236419678,
+      619.0198364257812,
+      20.49437141418457
+    ],
+    "warm_ocean_bay": {
+      "shock_name": "warm_ocean",
+      "windows_evaluated": 718,
+      "pass_counts": {
+        "nonzero": 718,
+        "localized": 718,
+        "propagates": 716,
+        "no_teleport": 718,
+        "stable": 718,
+        "physical_valid": 718,
+        "passed_all": 716
+      },
+      "means": {
+        "near_frac_day1": 0.9878125414044744,
+        "out_energy_day1": 0.6258096160512407,
+        "out_energy_days_4_8": 8.1640979583715,
+        "far_frac_max": 6.031445653270891e-11,
+        "max_z": 1.1535861655281114
+      },
+      "max_z_overall": 4.431765079498291,
+      "day1_variance_ratio_mean": {
+        "t2m": 1.0456758737564087,
+        "tp": 0.852348804473877,
+        "u10": 0.9039493799209595,
+        "v10": 0.8659035563468933,
+        "msl": 0.9668238162994385,
+        "tcwv": 1.0878223180770874
+      },
+      "day8_variance_ratio_mean": {
+        "t2m": 1.0232137441635132,
+        "tp": 0.6339479088783264,
+        "u10": 0.8078480958938599,
+        "v10": 0.7170417904853821,
+        "msl": 0.926730751991272,
+        "tcwv": 1.0218851566314697
+      },
+      "day8_anti_blur_points": 10.0,
+      "sample_failures": [
+        {
+          "window_index": 164,
+          "start_date": "2018-06-14",
+          "finite": true,
+          "max_z": 4.038395881652832,
+          "nonzero": true,
+          "stable": true,
+          "near_frac_day1": 0.8538857698440552,
+          "localized": true,
+          "out_energy_day1": 18.718364715576172,
+          "out_energy_days_4_8": 9.00517463684082,
+          "far_frac_max": 2.099690039891744e-11,
+          "no_teleport": true,
+          "propagates": false,
+          "physical_valid": true,
+          "validity_issues": [],
+          "passed_all": false,
+          "failure_reasons": [
+            "failed_outward_propagation_or_teleport"
+          ]
+        },
+        {
+          "window_index": 165,
+          "start_date": "2018-06-15",
+          "finite": true,
+          "max_z": 1.7232218980789185,
+          "nonzero": true,
+          "stable": true,
+          "near_frac_day1": 0.8359915018081665,
+          "localized": true,
+          "out_energy_day1": 10.507730484008789,
+          "out_energy_days_4_8": 7.435478210449219,
+          "far_frac_max": 9.755865386373852e-12,
+          "no_teleport": true,
+          "propagates": false,
+          "physical_valid": true,
+          "validity_issues": [],
+          "passed_all": false,
+          "failure_reasons": [
+            "failed_outward_propagation_or_teleport"
+          ]
+        }
+      ]
+    },
+    "monsoon_stall_arabian": {
+      "shock_name": "monsoon_stall",
+      "windows_evaluated": 718,
+      "pass_counts": {
+        "nonzero": 718,
+        "localized": 718,
+        "propagates": 54,
+        "no_teleport": 718,
+        "stable": 701,
+        "physical_valid": 718,
+        "passed_all": 53
+      },
+      "means": {
+        "near_frac_day1": 0.9966992488478552,
+        "out_energy_day1": 0.42941956598477693,
+        "out_energy_days_4_8": 1.3646845875475244,
+        "far_frac_max": 1.4756478907855963e-09,
+        "max_z": 1.3269014727521407
+      },
+      "max_z_overall": 21.23151397705078,
+      "day1_variance_ratio_mean": {
+        "t2m": 1.0019819736480713,
+        "tp": 0.7438855171203613,
+        "u10": 0.7771392464637756,
+        "v10": 0.7698233127593994,
+        "msl": 0.958215594291687,
+        "tcwv": 0.976567268371582
+      },
+      "day8_variance_ratio_mean": {
+        "t2m": 0.9835700392723083,
+        "tp": 0.5155594348907471,
+        "u10": 0.7499932646751404,
+        "v10": 0.6876966953277588,
+        "msl": 0.8889036178588867,
+        "tcwv": 0.9343734979629517
+      },
+      "day8_anti_blur_points": 10.0,
+      "sample_failures": [
+        {
+          "window_index": 0,
+          "start_date": "2018-01-01",
+          "finite": true,
+          "max_z": 0.5185800790786743,
+          "nonzero": true,
+          "stable": true,
+          "near_frac_day1": 0.9985020756721497,
+          "localized": true,
+          "out_energy_day1": 0.028990479186177254,
+          "out_energy_days_4_8": 0.02938157320022583,
+          "far_frac_max": 1.12387703310457e-10,
+          "no_teleport": true,
+          "propagates": false,
+          "physical_valid": true,
+          "validity_issues": [],
+          "passed_all": false,
+          "failure_reasons": [
+            "failed_outward_propagation_or_teleport"
+          ]
+        },
+        {
+          "window_index": 1,
+          "start_date": "2018-01-02",
+          "finite": true,
+          "max_z": 0.7537888288497925,
+          "nonzero": true,
+          "stable": true,
+          "near_frac_day1": 0.9965075850486755,
+          "localized": true,
+          "out_energy_day1": 0.11575768887996674,
+          "out_energy_days_4_8": 0.06646402180194855,
+          "far_frac_max": 8.558651704015929e-11,
+          "no_teleport": true,
+          "propagates": false,
+          "physical_valid": true,
+          "validity_issues": [],
+          "passed_all": false,
+          "failure_reasons": [
+            "failed_outward_propagation_or_teleport"
+          ]
+        },
+        {
+          "window_index": 2,
+          "start_date": "2018-01-03",
+          "finite": true,
+          "max_z": 0.6920233368873596,
+          "nonzero": true,
+          "stable": true,
+          "near_frac_day1": 0.9972785115242004,
+          "localized": true,
+          "out_energy_day1": 0.08120842278003693,
+          "out_energy_days_4_8": 0.07349073141813278,
+          "far_frac_max": 1.9373168347325276e-10,
+          "no_teleport": true,
+          "propagates": false,
+          "physical_valid": true,
+          "validity_issues": [],
+          "passed_all": false,
+          "failure_reasons": [
+            "failed_outward_propagation_or_teleport"
+          ]
+        },
+        {
+          "window_index": 3,
+          "start_date": "2018-01-04",
+          "finite": true,
+          "max_z": 0.7731668949127197,
+          "nonzero": true,
+          "stable": true,
+          "near_frac_day1": 0.9978501796722412,
+          "localized": true,
+          "out_energy_day1": 0.07327602058649063,
+          "out_energy_days_4_8": 0.06134070083498955,
+          "far_frac_max": 4.806706699334029e-10,
+          "no_teleport": true,
+          "propagates": false,
+          "physical_valid": true,
+          "validity_issues": [],
+          "passed_all": false,
+          "failure_reasons": [
+            "failed_outward_propagation_or_teleport"
+          ]
+        },
+        {
+          "window_index": 4,
+          "start_date": "2018-01-05",
+          "finite": true,
+          "max_z": 1.0039399862289429,
+          "nonzero": true,
+          "stable": true,
+          "near_frac_day1": 0.9983296990394592,
+          "localized": true,
+          "out_energy_day1": 0.08319588750600815,
+          "out_energy_days_4_8": 0.10416454076766968,
+          "far_frac_max": 5.184984733230813e-11,
+          "no_teleport": true,
+          "propagates": false,
+          "physical_valid": true,
+          "validity_issues": [],
+          "passed_all": false,
+          "failure_reasons": [
+            "failed_outward_propagation_or_teleport"
+          ]
+        }
+      ]
+    },
+    "zero_shock_control": {
+      "windows_evaluated": 718,
+      "exact_equal_count": 718,
+      "null_consistent_count": 718,
+      "max_abs_diff_overall": 0.0,
+      "max_z_diff_overall": 0.0
+    },
+    "mean_causality_points_out_of_15": 13.216399721448468
+  },
+  "ablations": [],
+  "limitations": [
+    "Shock causality evaluated on 'val' partition only; 2020-2021 test partition remains sealed.",
+    "Interventions measure model-conditioned counterfactual sensitivity, not proven real-world atmospheric causation."
+  ],
+  "failed_windows": []
+}

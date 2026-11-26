@@ -1,0 +1,230 @@
+{
+  "best_val_loss": 0.311165,
+  "elapsed_seconds": 414.22,
+  "device": "cuda",
+  "peak_vram_mb": 2656.09,
+  "history": [
+    {
+      "stage": 1,
+      "horizon": 1,
+      "epoch": 1,
+      "global_step": 149,
+      "train_loss": 0.20095,
+      "val_loss": 0.162119
+    },
+    {
+      "stage": 1,
+      "horizon": 1,
+      "epoch": 2,
+      "global_step": 298,
+      "train_loss": 0.151024,
+      "val_loss": 0.149952
+    },
+    {
+      "stage": 1,
+      "horizon": 1,
+      "epoch": 3,
+      "global_step": 447,
+      "train_loss": 0.141493,
+      "val_loss": 0.14283
+    },
+    {
+      "stage": 1,
+      "horizon": 1,
+      "epoch": 4,
+      "global_step": 596,
+      "train_loss": 0.134918,
+      "val_loss": 0.136473
+    },
+    {
+      "stage": 1,
+      "horizon": 1,
+      "epoch": 5,
+      "global_step": 745,
+      "train_loss": 0.129272,
+      "val_loss": 0.133387
+    },
+    {
+      "stage": 1,
+      "horizon": 1,
+      "epoch": 6,
+      "global_step": 894,
+      "train_loss": 0.125909,
+      "val_loss": 0.130455
+    },
+    {
+      "stage": 2,
+      "horizon": 2,
+      "epoch": 1,
+      "global_step": 1043,
+      "train_loss": 0.20407,
+      "val_loss": 0.202358
+    },
+    {
+      "stage": 2,
+      "horizon": 2,
+      "epoch": 2,
+      "global_step": 1192,
+      "train_loss": 0.193748,
+      "val_loss": 0.197739
+    },
+    {
+      "stage": 2,
+      "horizon": 2,
+      "epoch": 3,
+      "global_step": 1341,
+      "train_loss": 0.187966,
+      "val_loss": 0.195707
+    },
+    {
+      "stage": 2,
+      "horizon": 2,
+      "epoch": 4,
+      "global_step": 1490,
+      "train_loss": 0.182648,
+      "val_loss": 0.187408
+    },
+    {
+      "stage": 3,
+      "horizon": 4,
+      "epoch": 1,
+      "global_step": 1639,
+      "train_loss": 0.270767,
+      "val_loss": 0.265859
+    },
+    {
+      "stage": 3,
+      "horizon": 4,
+      "epoch": 2,
+      "global_step": 1788,
+      "train_loss": 0.259127,
+      "val_loss": 0.262605
+    },
+    {
+      "stage": 3,
+      "horizon": 4,
+      "epoch": 3,
+      "global_step": 1937,
+      "train_loss": 0.251776,
+      "val_loss": 0.256914
+    },
+    {
+      "stage": 3,
+      "horizon": 4,
+      "epoch": 4,
+      "global_step": 2086,
+      "train_loss": 0.245239,
+      "val_loss": 0.252616
+    },
+    {
+      "stage": 4,
+      "horizon": 8,
+      "epoch": 1,
+      "global_step": 2235,
+      "train_loss": 0.321421,
+      "val_loss": 0.311931
+    },
+    {
+      "stage": 4,
+      "horizon": 8,
+      "epoch": 2,
+      "global_step": 2384,
+      "train_loss": 0.307164,
+      "val_loss": 0.316608
+    },
+    {
+      "stage": 4,
+      "horizon": 8,
+      "epoch": 3,
+      "global_step": 2533,
+      "train_loss": 0.302668,
+      "val_loss": 0.308709
+    },
+    {
+      "stage": 4,
+      "horizon": 8,
+      "epoch": 4,
+      "global_step": 2682,
+      "train_loss": 0.296501,
+      "val_loss": 0.306141
+    },
+    {
+      "stage": 4,
+      "horizon": 8,
+      "epoch": 5,
+      "global_step": 2831,
+      "train_loss": 0.291443,
+      "val_loss": 0.303517
+    },
+    {
+      "stage": 4,
+      "horizon": 8,
+      "epoch": 6,
+      "global_step": 2980,
+      "train_loss": 0.287894,
+      "val_loss": 0.300548
+    },
+    {
+      "stage": 5,
+      "horizon": 10,
+      "epoch": 1,
+      "global_step": 3128,
+      "train_loss": 0.310564,
+      "val_loss": 0.318303
+    },
+    {
+      "stage": 5,
+      "horizon": 10,
+      "epoch": 2,
+      "global_step": 3276,
+      "train_loss": 0.30761,
+      "val_loss": 0.31848
+    },
+    {
+      "stage": 5,
+      "horizon": 10,
+      "epoch": 3,
+      "global_step": 3424,
+      "train_loss": 0.305379,
+      "val_loss": 0.316355
+    },
+    {
+      "stage": 5,
+      "horizon": 10,
+      "epoch": 4,
+      "global_step": 3572,
+      "train_loss": 0.30146,
+      "val_loss": 0.316217
+    },
+    {
+      "stage": 5,
+      "horizon": 10,
+      "epoch": 5,
+      "global_step": 3720,
+      "train_loss": 0.297834,
+      "val_loss": 0.311962
+    },
+    {
+      "stage": 5,
+      "horizon": 10,
+      "epoch": 6,
+      "global_step": 3868,
+      "train_loss": 0.294813,
+      "val_loss": 0.311165
+    }
+  ],
+  "manifest_path": "C:\\Users\\Vicky Patel\\Desktop\\1st Year\\DevForge\\artifacts\\candidates\\c2\\manifest.json",
+  "checkpoint_sha256": "f80c6357ecc4b351d2ee5ffc739f9c64dc24adad0b23eb6f468a302edf1da098",
+  "demo_input_path": "C:\\Users\\Vicky Patel\\Desktop\\1st Year\\DevForge\\demo_inputs\\sample_initial_state.json",
+  "gpu_name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "cuda_version": "12.6",
+  "torch_version": "2.14.1+cu126",
+  "provenance": {
+    "c2_config_sha256": "c13c4a78bdd1647b5e1dccd7828cd56de6f0b8f98a2ed8c9c08b9009eb25402c",
+    "train_py_sha256": "88ed3d3855bf7f5fddd07a5c2d9239dcb09ce98eaffb456903d749e64a26553c",
+    "losses_py_sha256": "81cb052f4fdb3a7aa6f4e999f30a6396a0f8fc971996ebeb47e2138ad81e7f08",
+    "h1_preserved_sha256": "b27bcf19ee324ed5ba478bf7b929b65ed6579d920f21cea508f47e5c91c7fc9a",
+    "c1_preserved_sha256": "2d0de7a9c20e0883b6eb1c9e25550c44e3900d8f7463dc38f3738272c140f61a",
+    "note": "C2 changes both channel_weights ([1.3,1.0,1.0,1.0,1.0,1.15]) and linear step_weighting plus h=8/10 budget; do not attribute gains to a single factor."
+  }
+}

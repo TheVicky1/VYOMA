@@ -1,0 +1,489 @@
+{
+  "config_and_training_audit": {
+    "C1": {
+      "config_path": "configs/ml/c1.yaml",
+      "config_sha256": "ca937076aa35a2bae061df10407a7d303a266f5bd9a9150864fca2ed9f4b1fc5",
+      "seed": 42,
+      "batch_size": 32,
+      "optimizer": {
+        "name": "AdamW",
+        "learning_rate": 0.001,
+        "weight_decay": 0.0001
+      },
+      "scheduler": {
+        "name": "CosineAnnealingLR",
+        "per_stage": true
+      },
+      "total_epochs": 22,
+      "curriculum": [
+        {
+          "horizon": 1,
+          "epochs": 6,
+          "lr_scale": 1.0
+        },
+        {
+          "horizon": 2,
+          "epochs": 4,
+          "lr_scale": 0.5
+        },
+        {
+          "horizon": 4,
+          "epochs": 4,
+          "lr_scale": 0.3
+        },
+        {
+          "horizon": 8,
+          "epochs": 4,
+          "lr_scale": 0.15
+        },
+        {
+          "horizon": 10,
+          "epochs": 4,
+          "lr_scale": 0.1
+        }
+      ],
+      "loss_weights": {
+        "state_mse": 1.0,
+        "tp_l1": 0.15,
+        "gradient_l1": 0.1,
+        "tp_var": 0.05
+      },
+      "step_weighting_effective": "uniform",
+      "channel_weights_effective": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "checkpoint_sha256": "2d0de7a9c20e0883b6eb1c9e25550c44e3900d8f7463dc38f3738272c140f61a",
+      "best_val_loss": 0.283234,
+      "elapsed_seconds": 298.69
+    },
+    "C2": {
+      "config_path": "configs/ml/c2.yaml",
+      "config_sha256": "c13c4a78bdd1647b5e1dccd7828cd56de6f0b8f98a2ed8c9c08b9009eb25402c",
+      "seed": 42,
+      "batch_size": 32,
+      "optimizer": {
+        "name": "AdamW",
+        "learning_rate": 0.001,
+        "weight_decay": 0.0001
+      },
+      "scheduler": {
+        "name": "CosineAnnealingLR",
+        "per_stage": true
+      },
+      "total_epochs": 26,
+      "curriculum": [
+        {
+          "horizon": 1,
+          "epochs": 6,
+          "lr_scale": 1.0
+        },
+        {
+          "horizon": 2,
+          "epochs": 4,
+          "lr_scale": 0.5
+        },
+        {
+          "horizon": 4,
+          "epochs": 4,
+          "lr_scale": 0.35
+        },
+        {
+          "horizon": 8,
+          "epochs": 6,
+          "lr_scale": 0.25
+        },
+        {
+          "horizon": 10,
+          "epochs": 6,
+          "lr_scale": 0.15
+        }
+      ],
+      "loss_weights": {
+        "state_mse": 1.0,
+        "tp_l1": 0.15,
+        "gradient_l1": 0.1,
+        "tp_var": 0.05,
+        "channel_weights": [
+          1.3,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.15
+        ],
+        "step_weighting": "linear"
+      },
+      "step_weighting_effective": "linear",
+      "channel_weights_effective": [
+        1.3,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.15
+      ],
+      "checkpoint_sha256": "f80c6357ecc4b351d2ee5ffc739f9c64dc24adad0b23eb6f468a302edf1da098",
+      "best_val_loss": 0.311165,
+      "elapsed_seconds": 414.22
+    },
+    "C3-A": {
+      "config_path": "configs/ml/c3a.yaml",
+      "config_sha256": "01e686674d64c6342f0c28cedc0b5d7ea2e48492d6439b31931cd94d6955d990",
+      "seed": 42,
+      "batch_size": 32,
+      "optimizer": {
+        "name": "AdamW",
+        "learning_rate": 0.001,
+        "weight_decay": 0.0001
+      },
+      "scheduler": {
+        "name": "CosineAnnealingLR",
+        "per_stage": true
+      },
+      "total_epochs": 30,
+      "curriculum": [
+        {
+          "horizon": 1,
+          "epochs": 6,
+          "lr_scale": 1.0
+        },
+        {
+          "horizon": 2,
+          "epochs": 4,
+          "lr_scale": 0.5
+        },
+        {
+          "horizon": 4,
+          "epochs": 4,
+          "lr_scale": 0.3
+        },
+        {
+          "horizon": 8,
+          "epochs": 8,
+          "lr_scale": 0.15
+        },
+        {
+          "horizon": 10,
+          "epochs": 8,
+          "lr_scale": 0.1
+        }
+      ],
+      "loss_weights": {
+        "state_mse": 1.0,
+        "tp_l1": 0.15,
+        "gradient_l1": 0.1,
+        "tp_var": 0.05,
+        "step_weighting": "uniform"
+      },
+      "step_weighting_effective": "uniform",
+      "channel_weights_effective": [
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "checkpoint_sha256": "502956977a1bce67be2c512b5886c8c907b439dd57f86cd0926345622a55dde8",
+      "best_val_loss": 0.280124,
+      "elapsed_seconds": 530.15
+    },
+    "C3-B": {
+      "config_path": "configs/ml/c3b.yaml",
+      "config_sha256": "2bbb985cc09d29cc4906ee16e5b00a0ea6b617fd3d8672486659b20c92b972d8",
+      "seed": 42,
+      "batch_size": 32,
+      "optimizer": {
+        "name": "AdamW",
+        "learning_rate": 0.001,
+        "weight_decay": 0.0001
+      },
+      "scheduler": {
+        "name": "CosineAnnealingLR",
+        "per_stage": true
+      },
+      "total_epochs": 22,
+      "curriculum": [
+        {
+          "horizon": 1,
+          "epochs": 6,
+          "lr_scale": 1.0
+        },
+        {
+          "horizon": 2,
+          "epochs": 4,
+          "lr_scale": 0.5
+        },
+        {
+          "horizon": 4,
+          "epochs": 4,
+          "lr_scale": 0.3
+        },
+        {
+          "horizon": 8,
+          "epochs": 4,
+          "lr_scale": 0.15
+        },
+        {
+          "horizon": 10,
+          "epochs": 4,
+          "lr_scale": 0.1
+        }
+      ],
+      "loss_weights": {
+        "state_mse": 1.0,
+        "tp_l1": 0.15,
+        "gradient_l1": 0.1,
+        "tp_var": 0.05,
+        "channel_weights": [
+          1.25,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "step_weighting": "uniform"
+      },
+      "step_weighting_effective": "uniform",
+      "channel_weights_effective": [
+        1.25,
+        1.0,
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "checkpoint_sha256": "48a8ec82c229e06dd768a9e80436cb503fde21fdd3d774fa45b72391ebcb4d5d",
+      "best_val_loss": 0.284152,
+      "elapsed_seconds": 325.68
+    }
+  },
+  "wind_dynamics_audit": {
+    "H1": {
+      "day_1": {
+        "u10_pert_remaining_frac": 0.986999,
+        "v10_pert_remaining_frac": 0.793412,
+        "wind_cosine_sim_mean": 0.966188,
+        "wind_sign_reversal_rate": 0.0
+      },
+      "day_2": {
+        "u10_pert_remaining_frac": 0.696697,
+        "v10_pert_remaining_frac": 0.498607,
+        "wind_cosine_sim_mean": 0.871347,
+        "wind_sign_reversal_rate": 0.0
+      },
+      "day_4": {
+        "u10_pert_remaining_frac": 0.440698,
+        "v10_pert_remaining_frac": 0.375428,
+        "wind_cosine_sim_mean": 0.775779,
+        "wind_sign_reversal_rate": 0.008357
+      },
+      "day_8": {
+        "u10_pert_remaining_frac": 0.258982,
+        "v10_pert_remaining_frac": 0.172934,
+        "wind_cosine_sim_mean": 0.513212,
+        "wind_sign_reversal_rate": 0.052925
+      },
+      "day_10": {
+        "u10_pert_remaining_frac": 0.192446,
+        "v10_pert_remaining_frac": 0.070689,
+        "wind_cosine_sim_mean": 0.379364,
+        "wind_sign_reversal_rate": 0.13649
+      }
+    },
+    "C1": {
+      "day_1": {
+        "u10_pert_remaining_frac": 0.934304,
+        "v10_pert_remaining_frac": 0.792558,
+        "wind_cosine_sim_mean": 0.958375,
+        "wind_sign_reversal_rate": 0.0
+      },
+      "day_2": {
+        "u10_pert_remaining_frac": 0.648329,
+        "v10_pert_remaining_frac": 0.515475,
+        "wind_cosine_sim_mean": 0.854905,
+        "wind_sign_reversal_rate": 0.0
+      },
+      "day_4": {
+        "u10_pert_remaining_frac": 0.381871,
+        "v10_pert_remaining_frac": 0.3293,
+        "wind_cosine_sim_mean": 0.730984,
+        "wind_sign_reversal_rate": 0.01532
+      },
+      "day_8": {
+        "u10_pert_remaining_frac": 0.166802,
+        "v10_pert_remaining_frac": 0.189179,
+        "wind_cosine_sim_mean": 0.504467,
+        "wind_sign_reversal_rate": 0.045961
+      },
+      "day_10": {
+        "u10_pert_remaining_frac": 0.103898,
+        "v10_pert_remaining_frac": 0.152209,
+        "wind_cosine_sim_mean": 0.399679,
+        "wind_sign_reversal_rate": 0.079387
+      }
+    },
+    "C2": {
+      "day_1": {
+        "u10_pert_remaining_frac": 0.898382,
+        "v10_pert_remaining_frac": 0.742651,
+        "wind_cosine_sim_mean": 0.954579,
+        "wind_sign_reversal_rate": 0.0
+      },
+      "day_2": {
+        "u10_pert_remaining_frac": 0.588258,
+        "v10_pert_remaining_frac": 0.432842,
+        "wind_cosine_sim_mean": 0.822667,
+        "wind_sign_reversal_rate": 0.0
+      },
+      "day_4": {
+        "u10_pert_remaining_frac": 0.336201,
+        "v10_pert_remaining_frac": 0.261688,
+        "wind_cosine_sim_mean": 0.698358,
+        "wind_sign_reversal_rate": 0.012535
+      },
+      "day_8": {
+        "u10_pert_remaining_frac": 0.156603,
+        "v10_pert_remaining_frac": 0.134577,
+        "wind_cosine_sim_mean": 0.469812,
+        "wind_sign_reversal_rate": 0.064067
+      },
+      "day_10": {
+        "u10_pert_remaining_frac": 0.108642,
+        "v10_pert_remaining_frac": 0.109997,
+        "wind_cosine_sim_mean": 0.365297,
+        "wind_sign_reversal_rate": 0.123955
+      }
+    },
+    "C3-A": {
+      "day_1": {
+        "u10_pert_remaining_frac": 0.936619,
+        "v10_pert_remaining_frac": 0.799725,
+        "wind_cosine_sim_mean": 0.956406,
+        "wind_sign_reversal_rate": 0.0
+      },
+      "day_2": {
+        "u10_pert_remaining_frac": 0.642712,
+        "v10_pert_remaining_frac": 0.507769,
+        "wind_cosine_sim_mean": 0.84123,
+        "wind_sign_reversal_rate": 0.0
+      },
+      "day_4": {
+        "u10_pert_remaining_frac": 0.395588,
+        "v10_pert_remaining_frac": 0.32433,
+        "wind_cosine_sim_mean": 0.745143,
+        "wind_sign_reversal_rate": 0.01532
+      },
+      "day_8": {
+        "u10_pert_remaining_frac": 0.179231,
+        "v10_pert_remaining_frac": 0.171096,
+        "wind_cosine_sim_mean": 0.505114,
+        "wind_sign_reversal_rate": 0.038997
+      },
+      "day_10": {
+        "u10_pert_remaining_frac": 0.12175,
+        "v10_pert_remaining_frac": 0.128365,
+        "wind_cosine_sim_mean": 0.397785,
+        "wind_sign_reversal_rate": 0.072423
+      }
+    },
+    "C3-B": {
+      "day_1": {
+        "u10_pert_remaining_frac": 0.9657,
+        "v10_pert_remaining_frac": 0.767676,
+        "wind_cosine_sim_mean": 0.956123,
+        "wind_sign_reversal_rate": 0.0
+      },
+      "day_2": {
+        "u10_pert_remaining_frac": 0.680046,
+        "v10_pert_remaining_frac": 0.470162,
+        "wind_cosine_sim_mean": 0.848399,
+        "wind_sign_reversal_rate": 0.0
+      },
+      "day_4": {
+        "u10_pert_remaining_frac": 0.373041,
+        "v10_pert_remaining_frac": 0.283964,
+        "wind_cosine_sim_mean": 0.710257,
+        "wind_sign_reversal_rate": 0.018106
+      },
+      "day_8": {
+        "u10_pert_remaining_frac": 0.17082,
+        "v10_pert_remaining_frac": 0.156807,
+        "wind_cosine_sim_mean": 0.501206,
+        "wind_sign_reversal_rate": 0.047354
+      },
+      "day_10": {
+        "u10_pert_remaining_frac": 0.110765,
+        "v10_pert_remaining_frac": 0.115441,
+        "wind_cosine_sim_mean": 0.386437,
+        "wind_sign_reversal_rate": 0.094708
+      }
+    }
+  },
+  "arabian_failure_decomposition": {
+    "H1": {
+      "n": 718,
+      "cond1_out_energy_grows_1p5x": 559,
+      "cond2_late_out_gt_2pct_peak": 111,
+      "no_teleport_pass": 718,
+      "propagates_pass": 111,
+      "localized_pass": 718,
+      "stable_pass": 714,
+      "physical_valid_pass": 718
+    },
+    "C1": {
+      "n": 718,
+      "cond1_out_energy_grows_1p5x": 469,
+      "cond2_late_out_gt_2pct_peak": 106,
+      "no_teleport_pass": 718,
+      "propagates_pass": 104,
+      "localized_pass": 718,
+      "stable_pass": 704,
+      "physical_valid_pass": 718
+    },
+    "C2": {
+      "n": 718,
+      "cond1_out_energy_grows_1p5x": 296,
+      "cond2_late_out_gt_2pct_peak": 34,
+      "no_teleport_pass": 718,
+      "propagates_pass": 34,
+      "localized_pass": 718,
+      "stable_pass": 694,
+      "physical_valid_pass": 718
+    },
+    "C3-A": {
+      "n": 718,
+      "cond1_out_energy_grows_1p5x": 357,
+      "cond2_late_out_gt_2pct_peak": 56,
+      "no_teleport_pass": 718,
+      "propagates_pass": 55,
+      "localized_pass": 718,
+      "stable_pass": 701,
+      "physical_valid_pass": 718
+    },
+    "C3-B": {
+      "n": 718,
+      "cond1_out_energy_grows_1p5x": 342,
+      "cond2_late_out_gt_2pct_peak": 56,
+      "no_teleport_pass": 718,
+      "propagates_pass": 54,
+      "localized_pass": 718,
+      "stable_pass": 701,
+      "physical_valid_pass": 718
+    }
+  },
+  "zero_shock_max_abs_diff": {
+    "H1": 0.0,
+    "C1": 0.0,
+    "C2": 0.0,
+    "C3-A": 0.0,
+    "C3-B": 0.0
+  },
+  "seasonal_records_count": 160
+}

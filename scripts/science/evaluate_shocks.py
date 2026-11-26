@@ -18,6 +18,7 @@ from evaluation.shocks import run_shock_benchmark  # noqa: E402
 def main() -> int:
     parser = argparse.ArgumentParser(description="Run Monsoon Twin V4-B shock causality evaluation")
     parser.add_argument("--split", choices=("train", "val", "test"), default="val")
+    parser.add_argument("--artifact-dir", type=str, default="artifacts")
     parser.add_argument("--max-windows", type=int, default=None)
     parser.add_argument("--stride", type=int, default=1)
     parser.add_argument("--allow-test", action="store_true")
@@ -32,7 +33,7 @@ def main() -> int:
 
     report = run_shock_benchmark(
         nc_path=nc_path,
-        artifact_dir=REPO_ROOT / "artifacts",
+        artifact_dir=REPO_ROOT / args.artifact_dir,
         splits_cfg=data_cfg["splits"],
         stats_path=stats_path,
         split_name=args.split,
