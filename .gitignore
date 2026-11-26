@@ -28,3 +28,10 @@ __pycache__/
 *.pyc
 .venv/
 venv/
+
+# Local verification/install caches (model artifacts and evidence stay visible)
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+.coverage
+htmlcov/

@@ -71,7 +71,11 @@ def calculate_regional_rainfall_impact(
     Returns:
         dict containing metrics, daily timeseries, and disclosures.
     """
-    assert rollout.ndim == 4, f"Expected 4D rollout [steps, 6, 32, 36], got {rollout.shape}"
+    rollout = np.asarray(rollout, dtype=np.float64)
+    if rollout.ndim != 4 or rollout.shape[1:] != (6,32,36) or not 1 <= len(rollout) <= 14 or not np.isfinite(rollout).all() or np.any(rollout[:,1] < 0):
+        raise ValueError("Invalid finite physical rollout")
+    if isinstance(user_heavy_threshold, bool) or not np.isfinite(user_heavy_threshold) or user_heavy_threshold < 0:
+        raise ValueError("Invalid rainfall threshold")
     steps = rollout.shape[0]
 
     # Precipitation: channel index 1 (mm/day)
@@ -83,7 +87,9 @@ def calculate_regional_rainfall_impact(
         # Default: All grid cells included equally
         region_mask = np.ones((NUM_LATS, NUM_LONS), dtype=np.float32)
     else:
-        assert region_mask.shape == (NUM_LATS, NUM_LONS)
+        region_mask = np.asarray(region_mask, dtype=np.float64)
+        if region_mask.shape != (NUM_LATS, NUM_LONS) or not np.isfinite(region_mask).all() or np.any(region_mask < 0) or np.any(region_mask > 1):
+            raise ValueError("Region mask must contain finite inclusion fractions 0..1")
 
     # 2D latitude weights expanded to (32, 36)
     w_2d = LAT_WEIGHTS[:, np.newaxis] * region_mask
@@ -100,7 +106,7 @@ def calculate_regional_rainfall_impact(
     daily_benchmark_fraction: list[float] = []
     daily_user_fraction: list[float] = []
 
-    active_indices = np.where(region_mask > 0.05)
+    active_indices = np.where(region_mask > 0)
     has_active_cells = len(active_indices[0]) > 0
 
     for t in range(steps):
@@ -111,7 +117,7 @@ def calculate_regional_rainfall_impact(
         w_mean_rain = float((tp_t * w_2d).sum() / total_weight)
         w_mean_t2m = float((t2m_t * w_2d).sum() / total_weight)
 
-        daily_mean_rain.append(round(w_mean_rain, 3))
+        daily_mean_rain.append(w_mean_rain)
         daily_mean_t2m_c.append(round(w_mean_t2m - 273.15, 2))
 
         # Selected cell distribution
@@ -134,15 +140,26 @@ def calculate_regional_rainfall_impact(
             daily_user_fraction.append(0.0)
 
     # Cumulative rainfall accumulation (sum over days in mm)
-    cumulative_mm = round(float(sum(daily_mean_rain)), 2)
-    max_daily_mm = round(float(max(daily_mean_rain)), 2)
+    cumulative_mm = float(sum(daily_mean_rain))
+    max_daily_mm = float(max(daily_mean_rain))
 
     # Event counts
     benchmark_heavy_days = sum(1 for r in daily_mean_rain if r > BENCHMARK_RAIN_THRESHOLD_MM)
     user_heavy_days = sum(1 for r in daily_mean_rain if r > user_heavy_threshold)
     dry_days = sum(1 for r in daily_mean_rain if r < DRY_DAY_THRESHOLD_MM)
 
+    def longest(values):
+        current=best=0
+        for value in values:
+            current=current+1 if value else 0
+            best=max(best,current)
+        return best
+
     return {
+        "longest_low_rain_streak_days":longest([x<DRY_DAY_THRESHOLD_MM for x in daily_mean_rain]),
+        "longest_heavy_rain_streak_days":longest([x>BENCHMARK_RAIN_THRESHOLD_MM for x in daily_mean_rain]),
+        "daily_mean_temperature_above_35C_days":sum(x>35 for x in daily_mean_t2m_c),
+        "temperature_exposure_disclaimer":"Regional daily-mean temperature threshold35C; not an official heatwave classification",
         "steps": steps,
         "total_area_weight": round(total_weight, 4),
         "cumulative_rainfall_mm": cumulative_mm,
@@ -165,7 +182,7 @@ def calculate_regional_rainfall_impact(
             "fraction_cells_exceeding_user": daily_user_fraction,
         },
         "disclosures": {
-            "area_weighting": "Cosine-latitude cell weighting across selected grid cells",
+            "area_weighting": "Cosine latitude times inclusion fraction; cell exceedance fractions count all cells with positive inclusion equally",
             "temperature_note": "Daily mean 2m temperature; NOT official maximum heatwave index",
             "resolution": "Coarse 1-degree resolution; cell means, not point station extremes",
         },
@@ -179,18 +196,21 @@ def compare_rainfall_impacts(
     """Compute difference indicators between alternate and prime rainfall impacts."""
     p_cum = prime_impact["cumulative_rainfall_mm"]
     a_cum = alt_impact["cumulative_rainfall_mm"]
-    diff_cum = round(a_cum - p_cum, 2)
-    pct_change = round((diff_cum / max(p_cum, 0.1)) * 100.0, 2)
+    diff_cum = a_cum - p_cum
+    pct_change = None if p_cum == 0 else diff_cum / p_cum * 100.0
 
     p_daily = prime_impact["timeseries"]["daily_mean_rainfall_mm_day"]
     a_daily = alt_impact["timeseries"]["daily_mean_rainfall_mm_day"]
-    diff_daily = [round(a - p, 3) for a, p in zip(a_daily, p_daily)]
+    if len(a_daily) != len(p_daily):
+        raise ValueError("Impact horizons differ")
+    diff_daily = [a-p for a,p in zip(a_daily,p_daily)]
 
     return {
         "prime_cumulative_mm": p_cum,
         "alternate_cumulative_mm": a_cum,
         "delta_cumulative_mm": diff_cum,
         "percentage_change": pct_change,
+        "percentage_change_reason": "zero baseline" if p_cum == 0 else None,
         "delta_heavy_days": alt_impact["benchmark_heavy_days"] - prime_impact["benchmark_heavy_days"],
         "delta_dry_days": alt_impact["dry_days"] - prime_impact["dry_days"],
         "daily_differences_mm_day": diff_daily,
@@ -210,6 +230,9 @@ def simulate_soil_water_proxy(
 
     Assumptions are explicitly exposed and transparent.
     """
+    params = [capacity_mm, initial_moisture_mm, daily_et_mm, *daily_rain_mm]
+    if any(isinstance(v, bool) or not np.isfinite(v) or v < 0 for v in params) or capacity_mm <= 0 or initial_moisture_mm > capacity_mm:
+        raise ValueError("Invalid soil water parameters")
     storage = initial_moisture_mm
     history_storage: list[float] = [round(storage, 2)]
     drainage_series: list[float] = []

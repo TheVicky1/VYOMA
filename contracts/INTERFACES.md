@@ -1,7 +1,7 @@
 # Monsoon Twin — Shared Interface Contracts
 
-> **Version:** 1.0.0 (Frozen at H0)  
-> **Status:** Active Contract  
+> **Version:** 1.1.0 (H0 revision; producer acknowledgement pending)
+> **Status:** Active Contract
 > **Authority:** `docs/monsoon-audit/Monsoon_PRD_v3.md` (Sections 16, 20, 22, 23, 28)
 
 ---
@@ -150,3 +150,38 @@ Owner: **Harshita**
 - **Daily regional mean rain:** $\bar{R}_t = \frac{\sum_{i,j} W_i \cdot \text{mask}_{i,j} \cdot \text{tp}_{t,i,j}}{\sum_{i,j} W_i \cdot \text{mask}_{i,j}}$ (mm/day).
 - **Cumulative rain:** $C = \sum_{t=0}^{\text{steps}-1} \bar{R}_t$ (mm).
 - **Heavy rain event threshold:** strict $\text{tp} > 10.0$ mm/day for benchmark layer.
+
+## 6 H0 validation and identity amendments
+
+- Output t2m bounds are **233.15 through 333.15 K inclusive**, rain >=0 and all values finite. Nonnegative tcwv is our additional product safeguard. `validate_rollout` rejects invalid results without modification. Wiring it into serving belongs to H1.
+- Arrays reject boolean/string/null leaves, wrong dimensions and nonfinite floats. Base64 shape dimensions must be JSON integers, not booleans or floats, with exact byte length. Request byte limits must be enforced before parsing in H1; tensor validation alone is not a transport memory limit.
+- Phase accepts exactly two finite real numeric values; no additional undocumented unit-norm gate is imposed on organizer inputs.
+- Context hash version 1.1.0 includes schema version, actual transform version, history identity, full precision phase, steps, model and grid identity in canonical sorted compact JSON. Do not round phase before hashing. Legacy callers default transform to v1 only for compatibility; H1 must pass actual metadata transform explicitly and invalidate old contexts.
+- Metadata schema requires exact coordinates, channels and canonical units. Scientific report nested metric details remain provisional pending Vicky acknowledgement; a syntactically valid report is not scientific verification. Undefined metrics use null with an accompanying reason; never NaN/Inf.
+- JSON Schema cannot by itself enforce response length equals the request horizon or all numerical finiteness across parsers. Runtime validation and cross-field tests remain required.
+- `contracts/ownership.json` covers all 63 IDs. U08 scientific ensemble methodology belongs to Vicky; Harshita owns any corresponding UI. Optional features must be deferred explicitly, not marked done without implementation.
+
+## 7 Phase boundary
+
+H0 verifies interface utilities, schemas, ownership and setup. It does not establish real engine integration, output enforcement by HTTP, forecast skill, replay completeness or runtime hardware compliance. H1 requires Vicky's scientific engine and verified local artifacts. No producer approval is implied by publishing this contract revision.
+
+## H1 server operational policy
+
+Official server admits one simulation at a time and returns503 for simultaneous overload; this does not affect the sequential organizer protocol. Request bodies are limited to8MiB including chunked uploads and read within5s. Response remains below80MiB. Invalid inputs422; oversized413; body timeout408; failed scientific output500 without repair. Production startup ignores MONSOON_DEV_MOCK; --dev-mock is explicit test-only mode. Genuine metadata model_hash must equal verified checkpoint_sha256. API inference_ms measures processing through output preparation, not network transfer.
+
+## Product context and revision protocol
+
+Initialization returns an HttpOnly SameSite Strict monsoon_context cookie and X-Context-ID response header. Product contexts capped8 with30min inactivity retention; DELETE /api/context releases one. Tokens are local bearer capabilities, not public authentication. Changed existing alternates require expected_revision; unchanged duplicates reuse validated output. Prime is immutable.16 retained runs/context; overload503 rather than unbounded queue. Export includes inputs; POST /api/scenarios/import accepts {"bundle": export}, validates compatibility/checksum and freshly runs Prime; alternate rerun is explicit. Product currently supports JSON inputs only.
+
+## Audit repair updates
+
+Replay exports1.1.0 use semantic numeric checksums (1 and1.0 equivalent; booleans distinct; signed zero normalized), avoiding browser reserialization mismatch. Legacy1.0.0 imports retain their original checksum rule. POST /api/interventions/preview returns actual delta and identity without mutation. POST /api/inputs/netcdf accepts base64 of a three-day official-grid file under8MiB with explicit units; no automatic regrid/conversion. GET /api/science-report selects validated checkpoint-linked recorded evidence. Product runtime Python>=3.11; tested3.12.
+
+## Product lifecycle completion
+
+- GET `/api/health` checks the live upstream identity; `ready`, `busy`, or HTTP503 `upstream_unavailable`. Loaded `/api/metadata` is explicitly not live readiness.
+- GET `/api/context` supplies current immutable context, physical history shape/units and retention limits.
+- GET `/api/runs/{run_id}` returns only the current context's retained run status. Missing/evicted/cross-context IDs return404.
+- POST `/api/scenarios/{id}/run` requires integer `expected_revision`; optional boolean `force` requests fresh inference. Otherwise a successful unchanged revision may be reused. Revision conflict409; inference failure502. A failed latest run makes comparison/impact unavailable until a new successful run; older output is never silently substituted.
+- GET `/api/science-report?kind=validation|shocks` selects schema-valid, count-consistent evidence matching the loaded checkpoint hash. Absent compatible evidence404; invalid kind422. Reports are recorded evidence, not live scoring.
+- Input replacement is atomic: successful initialization releases that browser's previous context; failed initialization preserves it. Other clients' contexts are never displaced to make room.

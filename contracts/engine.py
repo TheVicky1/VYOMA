@@ -8,6 +8,8 @@ from __future__ import annotations
 
 import base64
 import hashlib
+import json
+import numbers
 from typing import Any, Protocol, runtime_checkable
 import numpy as np
 
@@ -15,6 +17,7 @@ import numpy as np
 NUM_LATS: int = 32
 NUM_LONS: int = 36
 NUM_CHANNELS: int = 6
+GRID_SHAPE: tuple[int, int] = (NUM_LATS, NUM_LONS)
 CONTEXT_STEPS: int = 3
 MAX_STEPS: int = 14
 MIN_STEPS: int = 1
@@ -28,8 +31,8 @@ CHANNELS: list[str] = ["t2m", "tp", "u10", "v10", "msl", "tcwv"]
 UNITS: list[str] = ["K", "mm/day", "m/s", "m/s", "Pa", "kg/m^2"]
 
 # Bounds for sanity checks
-T2M_MIN_K: float = 180.0
-T2M_MAX_K: float = 350.0
+T2M_MIN_K: float = 233.15
+T2M_MAX_K: float = 333.15
 TP_MIN_MM: float = 0.0
 
 
@@ -62,6 +65,10 @@ class ClimateEngine(Protocol):
         ...
 
 
+# Protocol alias for tests and verification consumers
+ClimateEngineProtocol = ClimateEngine
+
+
 def canonical_tensor_hash(tensor: np.ndarray) -> str:
     """Compute deterministic SHA-256 hash of a contiguous float32 little-endian array."""
     arr = np.ascontiguousarray(tensor, dtype="<f4")
@@ -72,16 +79,26 @@ def canonical_tensor_hash(tensor: np.ndarray) -> str:
 
 
 def canonical_context_hash(
-    history_hash: str,
-    phase: list[float],
-    steps: int,
-    model_hash: str,
-    grid_hash: str,
+    history_hash: str, phase: list[float], steps: int,
+    model_hash: str, grid_hash: str, transform_version: str = "v1",
+    schema_version: str = "1.1.0",
 ) -> str:
-    """Compute unique identity hash for a simulation context."""
-    hasher = hashlib.sha256()
-    hasher.update(f"{history_hash}:{phase[0]:.8f}:{phase[1]:.8f}:{steps}:{model_hash}:{grid_hash}".encode("utf-8"))
-    return hasher.hexdigest()
+    """Versioned context identity; includes transforms and exact finite phase values.
+
+    Defaults preserve existing callers until H1 migrates metadata wiring.
+    Production callers must pass the actual transform_version explicitly.
+    """
+    payload = {
+        "schema_version": schema_version, "history_hash": history_hash,
+        "phase": validate_phase(phase), "steps": validate_steps(steps),
+        "model_hash": model_hash, "grid_hash": grid_hash,
+        "transform_version": transform_version,
+    }
+    for key in ("schema_version", "history_hash", "model_hash", "grid_hash", "transform_version"):
+        if not isinstance(payload[key], str) or not payload[key].strip():
+            raise ValueError(f"{key} must be a nonempty string")
+    encoded = json.dumps(payload, sort_keys=True, separators=(",", ":"), allow_nan=False)
+    return hashlib.sha256(encoded.encode("utf-8")).hexdigest()
 
 
 def compute_grid_hash() -> str:
@@ -97,7 +114,7 @@ def compute_grid_hash() -> str:
 GRID_HASH: str = compute_grid_hash()
 
 
-def decode_array(data: Any, expected_shape: tuple[int, ...]) -> np.ndarray:
+def decode_array(data: Any, expected_shape: tuple[int, ...], name: str = "array") -> np.ndarray:
     """Decode and validate a tensor from either a nested list or a dict with b64 and shape.
 
     Args:
@@ -116,6 +133,8 @@ def decode_array(data: Any, expected_shape: tuple[int, ...]) -> np.ndarray:
     if isinstance(data, dict):
         if "b64" not in data or "shape" not in data:
             raise ValueError("Encoded array dict must contain 'b64' and 'shape' keys")
+        if not isinstance(data["shape"], list) or any(type(v) is not int for v in data["shape"]):
+            raise ValueError("Encoded shape must be a list of integer dimensions")
         shape = tuple(data["shape"])
         if shape != expected_shape:
             raise ValueError(f"Decoded shape {shape} does not match expected shape {expected_shape}")
@@ -140,6 +159,15 @@ def decode_array(data: Any, expected_shape: tuple[int, ...]) -> np.ndarray:
 
         arr = np.frombuffer(raw_bytes, dtype="<f4").reshape(expected_shape).copy()
     elif isinstance(data, (list, tuple)):
+        def check_list(node, dims):
+            if dims:
+                if not isinstance(node, (list, tuple)) or len(node) != dims[0]:
+                    raise ValueError("Nested array dimensions do not match expected shape")
+                for child in node:
+                    check_list(child, dims[1:])
+            elif isinstance(node, (bool, np.bool_)) or not isinstance(node, numbers.Real):
+                raise ValueError("Array elements must be real numbers, not booleans or strings")
+        check_list(data, expected_shape)
         try:
             arr = np.asarray(data, dtype=np.float32)
         except (ValueError, TypeError) as e:
@@ -172,6 +200,8 @@ def validate_phase(phase: Any) -> list[float]:
     """Validate phase is a 2-element list of finite floats [sin, cos]."""
     if not isinstance(phase, (list, tuple)) or len(phase) != 2:
         raise ValueError(f"Phase must be a 2-element list [sin, cos], got {phase}")
+    if any(isinstance(v, (bool, np.bool_)) or not isinstance(v, numbers.Real) for v in phase):
+        raise ValueError("Phase values must be real numbers, not booleans or strings")
     try:
         sin_val, cos_val = float(phase[0]), float(phase[1])
     except (TypeError, ValueError) as e:
@@ -180,3 +210,26 @@ def validate_phase(phase: Any) -> list[float]:
     if not (np.isfinite(sin_val) and np.isfinite(cos_val)):
         raise ValueError("Phase values must be finite numbers")
     return [sin_val, cos_val]
+
+
+def validate_rollout(
+    rollout: np.ndarray,
+    steps: int | None = None,
+    expected_steps: int | None = None,
+) -> np.ndarray:
+    """Validate, never repair, engine output. HTTP wiring is an H1 task."""
+    actual_steps = steps if steps is not None else expected_steps
+    if actual_steps is None:
+        raise ValueError("Either 'steps' or 'expected_steps' must be provided")
+    expected = (validate_steps(actual_steps), NUM_CHANNELS, NUM_LATS, NUM_LONS)
+    if not isinstance(rollout, np.ndarray) or rollout.shape != expected:
+        raise ValueError(f"Engine output must be an ndarray with shape {expected}")
+    if rollout.dtype.kind != "f" or not np.isfinite(rollout).all():
+        raise ValueError("Engine output must contain finite floating point values")
+    if np.any(rollout[:, 1] < TP_MIN_MM):
+        raise ValueError("Engine output contains negative precipitation")
+    if np.any(rollout[:, 0] < T2M_MIN_K) or np.any(rollout[:, 0] > T2M_MAX_K):
+        raise ValueError("Engine output temperature outside [233.15, 333.15] K")
+    if np.any(rollout[:, 5] < 0):
+        raise ValueError("Engine output contains negative column water")
+    return rollout

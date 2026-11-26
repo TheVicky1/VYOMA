@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0.0",
+  "started_utc": "2026-11-26T17:27:00.510522+00:00",
+  "finished_utc": "2026-11-26T17:27:00.559239+00:00",
+  "mode": "final",
+  "source": null,
+  "model_hash": null,
+  "stages": [
+    {
+      "name": "acceptance_integrity",
+      "status": "failed",
+      "reason": "Final release requires a clean committed checkout"
+    }
+  ],
+  "local_acceptance_passed": false,
+  "final_release_accepted": false,
+  "status": "failed",
+  "exit_code": 1
+}

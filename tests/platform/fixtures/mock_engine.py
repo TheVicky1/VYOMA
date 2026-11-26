@@ -116,3 +116,8 @@ class DevMockClimateEngine(ClimateEngine):
             out[t] = current_state.copy()
 
         return out
+
+
+def load_engine(artifact_dir: str = "artifacts/mock", device: str = "cpu") -> DevMockClimateEngine:
+    """Convenience factory matching the engine protocol loading signature."""
+    return DevMockClimateEngine(artifact_dir=artifact_dir)

@@ -1,0 +1,5 @@
+# Development/release preparation only; never imported by inference.
+-r dev.txt
+pip-audit>=2.10
+reportlab>=4
+pypdf>=6

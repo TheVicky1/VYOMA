@@ -1,0 +1,11 @@
+{
+  "commit": "689c8798bbff7f318a1e74878a6985abc646080a",
+  "sha256": {
+    "__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "contract.py": "0a92394817c0a9750784e34ca628bd86cbf6d5e072eda8da7cb17b8f91dad938",
+    "client.py": "e56e221f4f4f4933a1186dd9aecef135ca64649eaac86a4e3b683c5f30861b36",
+    "scoring.py": "7302dcfcdc4bf137967209e5ac5aabb99e6600476d52e5db46c50be86a55ce92",
+    "schema_validator.py": "eba74441e4e52b502c5e01a0e7a110d72c558bd44bb751b6cf6e7902d224b152",
+    "repo_scan.py": "e2afa6191c8c2731cf5325c6a54a1dfc7ce5f885072d81045894630fde8fb626"
+  }
+}
