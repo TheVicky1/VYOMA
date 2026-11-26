@@ -116,6 +116,41 @@ def test_missing_artifact_raises_load_error(tmp_path: Path) -> None:
         load_engine(tmp_path, device="cpu")
 
 
+def test_crlf_line_ending_resilience_and_tamper_rejection(tmp_path: Path) -> None:
+    """Verify JSON artifact CRLF conversion is gracefully normalized while actual tampering is rejected."""
+    import shutil
+    art_dir = tmp_path / "artifacts"
+    art_dir.mkdir(parents=True)
+
+    # Copy genuine artifacts into temporary isolated directory
+    shutil.copyfile(ARTIFACT_DIR / "manifest.json", art_dir / "manifest.json")
+    shutil.copyfile(ARTIFACT_DIR / "static.npz", art_dir / "static.npz")
+    ckpt_dir = tmp_path / "checkpoints"
+    ckpt_dir.mkdir(parents=True)
+    shutil.copyfile(REPO_ROOT / "checkpoints" / "model.pt", ckpt_dir / "model.pt")
+
+    tf_path = art_dir / "transforms.json"
+    shutil.copyfile(ARTIFACT_DIR / "transforms.json", tf_path)
+
+    # 1. Inject CRLF into transforms.json (simulating Windows core.autocrlf checkout)
+    raw_lf = tf_path.read_bytes().replace(b"\r\n", b"\n")
+    raw_crlf = raw_lf.replace(b"\n", b"\r\n")
+    tf_path.write_bytes(raw_crlf)
+    assert b"\r\n" in tf_path.read_bytes()
+
+    # Engine must load smoothly despite CRLF line endings
+    engine = load_engine(art_dir, device="cpu")
+    assert isinstance(engine, ClimateEngine)
+
+    # 2. Tamper with transforms.json content (not just line endings)
+    tampered = tf_path.read_text(encoding="utf-8").replace("292.325291411694", "999.999999999999")
+    tf_path.write_text(tampered, encoding="utf-8")
+
+    # Must fail closed with ArtifactLoadError
+    with pytest.raises(ArtifactLoadError, match="SHA256 mismatch"):
+        load_engine(art_dir, device="cpu")
+
+
 def test_engine_import_closure_clean() -> None:
     code = (
         "import sys, inference.engine; "

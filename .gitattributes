@@ -1,3 +1,30 @@
+# Set default behavior to normalize line endings to LF across all operating systems
+* text=auto eol=lf
 
+# Explicit text files
+*.json text eol=lf
+*.py text eol=lf
+*.md text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+*.toml text eol=lf
+*.txt text eol=lf
+*.sh text eol=lf
+*.html text eol=lf
+*.css text eol=lf
+*.js text eol=lf
+*.svg text eol=lf
+
+# Binary files (do not normalize line endings)
 # PDF xref whitespace is structural; preserve generated briefs as binary.
 *.pdf binary
+*.pt binary
+*.npz binary
+*.nc binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.ico binary
+*.tar binary
+*.tar.gz binary
+*.zip binary

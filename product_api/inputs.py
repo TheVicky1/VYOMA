@@ -77,10 +77,10 @@ def load_netcdf_payload(encoded):
     raw=base64.b64decode(encoded,validate=True)
     if len(raw)>8*1024*1024 or not raw.startswith((b'CDF', b'\x89HDF\r\n\x1a\n')):
         raise ValueError('Expected NetCDF file under 8 MiB')
-    with tempfile.NamedTemporaryFile(suffix='.nc',dir='/tmp') as file:
-        file.write(raw)
-        file.flush()
-        with xr.open_dataset(file.name) as ds:
+    with tempfile.TemporaryDirectory() as td:
+        file_path = Path(td) / "upload.nc"
+        file_path.write_bytes(raw)
+        with xr.open_dataset(file_path) as ds:
             if ds.sizes.get('time')!=3 or tuple(ds['data'].dims)!=('time','channel','lat','lon'):
                 raise ValueError('Select exactly three consecutive days and official dimensions')
             if ds.channel.values.tolist()!=CHANNELS or not np.array_equal(ds.lat.values,LATITUDES) or not np.array_equal(ds.lon.values,LONGITUDES):

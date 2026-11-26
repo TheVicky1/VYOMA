@@ -35,3 +35,4 @@ venv/
 *.egg-info/
 .coverage
 htmlcov/
+audit_scratch/

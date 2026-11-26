@@ -1,8 +1,8 @@
 {
   "scope": "genuine CPU smoke only, not qualification or constrained sandbox evidence",
-  "python": "3.12.14",
-  "platform": "macOS-15.7.7-arm64-arm-64bit",
-  "torch": "2.15.0",
+  "python": "3.12.10",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "torch": "2.15.0+cpu",
   "numpy": "2.5.5",
   "threads": 4,
   "artifact_hashes": {
@@ -11,13 +11,13 @@
     "transforms": "85b557d835a77f8b6934e4c3ee412785ed3c1fe3362cca73c69a45fef41269af"
   },
   "metadata_schema": "pass",
-  "load_ms": 9.327500003564637,
-  "api_in_process_ms": 110.64712499501184,
+  "load_ms": 12.526400038041174,
+  "api_in_process_ms": 141.74110000021756,
   "api_engine_parity": true,
   "cases": [
     {
       "steps": 1,
-      "engine_ms": 6.366083005559631,
+      "engine_ms": 9.040100034326315,
       "shape": [
         1,
         6,
@@ -27,7 +27,7 @@
     },
     {
       "steps": 10,
-      "engine_ms": 44.6888750011567,
+      "engine_ms": 50.83140003262088,
       "shape": [
         10,
         6,
@@ -37,7 +37,7 @@
     },
     {
       "steps": 14,
-      "engine_ms": 62.67195799591718,
+      "engine_ms": 68.6728999717161,
       "shape": [
         14,
         6,

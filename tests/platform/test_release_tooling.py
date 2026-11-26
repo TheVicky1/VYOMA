@@ -43,10 +43,13 @@ def test_inventory_rejects_artifact_tampering_and_symlinks(bundle):
     checkpoint.write_bytes(checkpoint.read_bytes()+b'x')
     with pytest.raises(ValueError,match='identity mismatch'):
         inventory(bundle)
-    link=bundle/'escape'
-    link.symlink_to(ROOT/'serve.py')
-    with pytest.raises(ValueError,match='Symlink'):
-        file_record(bundle,'escape')
+    link = bundle / 'escape'
+    try:
+        link.symlink_to(ROOT / 'serve.py')
+    except OSError:
+        pytest.skip("Creating symlinks requires administrator privilege or Developer Mode on Windows")
+    with pytest.raises(ValueError, match='Symlink'):
+        file_record(bundle, 'escape')
     with pytest.raises(ValueError,match='relative'):
         file_record(bundle,'../outside')
 

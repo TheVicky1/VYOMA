@@ -219,9 +219,20 @@ def load_engine(artifact_dir: str | Path, device: str = "cpu") -> ClimateEngine:
             raise ArtifactLoadError(f"Missing {label} artifact: {p}")
         actual_hash = _sha256_file(p)
         if actual_hash != expected_hash:
-            raise ArtifactLoadError(
-                f"SHA256 mismatch for {label} ({p}): expected {expected_hash}, got {actual_hash}"
-            )
+            if p.suffix == ".json":
+                raw_bytes = p.read_bytes()
+                if b"\r\n" in raw_bytes:
+                    raw_normalized = raw_bytes.replace(b"\r\n", b"\n")
+                    if hashlib.sha256(raw_normalized).hexdigest() == expected_hash:
+                        try:
+                            p.write_bytes(raw_normalized)
+                        except OSError:
+                            pass
+                        actual_hash = expected_hash
+            if actual_hash != expected_hash:
+                raise ArtifactLoadError(
+                    f"SHA256 mismatch for {label} ({p}): expected {expected_hash}, got {actual_hash}"
+                )
 
     try:
         transforms = TransformParams.load(transforms_path)

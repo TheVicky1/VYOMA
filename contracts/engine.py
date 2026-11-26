@@ -180,6 +180,8 @@ def decode_array(data: Any, expected_shape: tuple[int, ...], name: str = "array"
 
     if not np.all(np.isfinite(arr)):
         raise ValueError("Array contains non-finite values (NaN or Inf)")
+    if np.any(np.abs(arr) > 1e7):
+        raise ValueError("Array contains values exceeding physical or numerical stability bounds (>1e7)")
 
     return np.ascontiguousarray(arr, dtype=np.float32)
 
@@ -209,6 +211,9 @@ def validate_phase(phase: Any) -> list[float]:
 
     if not (np.isfinite(sin_val) and np.isfinite(cos_val)):
         raise ValueError("Phase values must be finite numbers")
+    norm_sq = sin_val * sin_val + cos_val * cos_val
+    if abs(norm_sq - 1.0) > 0.1:
+        raise ValueError(f"Phase vector must lie on unit circle (sin^2 + cos^2 = 1), got norm^2 = {norm_sq:.4f}")
     return [sin_val, cos_val]
 
 
