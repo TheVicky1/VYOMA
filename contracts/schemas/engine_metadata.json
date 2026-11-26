@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "EngineMetadata",
+  "description": "Scientific engine runtime metadata specification.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "model_name",
+    "model_hash",
+    "transform_version",
+    "grid_hash",
+    "channels",
+    "units",
+    "latitudes",
+    "longitudes",
+    "context_steps",
+    "max_steps"
+  ],
+  "properties": {
+    "schema_version": { "type": "string" },
+    "model_name": { "type": "string" },
+    "model_hash": { "type": "string" },
+    "transform_version": { "type": "string" },
+    "grid_hash": { "type": "string" },
+    "channels": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "units": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "latitudes": {
+      "type": "array",
+      "items": { "type": "number" }
+    },
+    "longitudes": {
+      "type": "array",
+      "items": { "type": "number" }
+    },
+    "context_steps": { "type": "integer", "enum": [3] },
+    "max_steps": { "type": "integer", "enum": [14] }
+  },
+  "additionalProperties": true
+}

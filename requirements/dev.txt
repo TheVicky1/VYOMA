@@ -1,0 +1,5 @@
+# Development, Verification & Testing Dependencies
+-r platform.txt
+pytest>=7.4.0
+httpx>=0.24.0
+ruff>=0.1.0

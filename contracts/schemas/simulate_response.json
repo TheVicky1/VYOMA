@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SimulateResponse",
+  "description": "Response body for the official POST /simulate endpoint.",
+  "type": "object",
+  "required": ["rollout", "inference_ms"],
+  "properties": {
+    "rollout": {
+      "description": "Forecast rollout [steps, 6, 32, 36] in physical units.",
+      "type": "array",
+      "items": { "type": "array" }
+    },
+    "inference_ms": {
+      "description": "Time spent in model inference in milliseconds.",
+      "type": "number",
+      "minimum": 0
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ScientificReport",
+  "description": "Schema for reports/science/summary.json authored by Vicky.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "checkpoint_hash",
+    "dataset_split_hashes",
+    "evaluation_code_ref",
+    "per_lead_metrics",
+    "rain_contingency",
+    "shock_diagnostics",
+    "ablations",
+    "limitations"
+  ],
+  "properties": {
+    "schema_version": { "type": "string" },
+    "checkpoint_hash": { "type": "string" },
+    "dataset_split_hashes": { "type": "object" },
+    "evaluation_code_ref": { "type": "string" },
+    "per_lead_metrics": {
+      "type": "object",
+      "description": "Per-channel physical RMSE, skills, and variance ratios at leads 1, 4, 8, etc."
+    },
+    "rain_contingency": {
+      "type": "object",
+      "description": "Hits, misses, false alarms, and CSI for precipitation > 10mm/day."
+    },
+    "shock_diagnostics": {
+      "type": "object",
+      "description": "Normalized energy, localization near-fractions, propagation out-energy growth, and zero-shock drift."
+    },
+    "ablations": { "type": "array" },
+    "limitations": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  },
+  "additionalProperties": true
+}

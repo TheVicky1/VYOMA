@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ProductError",
+  "description": "Standard error payload format for platform and API errors.",
+  "type": "object",
+  "required": ["error", "detail"],
+  "properties": {
+    "error": { "type": "string" },
+    "detail": { "type": "string" },
+    "code": { "type": "string" },
+    "invalid_field": { "type": "string" }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SimulateRequest",
+  "description": "Request body for the official POST /simulate endpoint.",
+  "type": "object",
+  "required": ["init_states", "doy_sincos", "steps"],
+  "properties": {
+    "init_states": {
+      "description": "3-day history of 6 channels on the 32x36 grid. List array [3, 6, 32, 36] or encoded dict.",
+      "oneOf": [
+        {
+          "type": "array",
+          "items": { "type": "array" }
+        },
+        {
+          "type": "object",
+          "required": ["b64", "shape"],
+          "properties": {
+            "b64": { "type": "string" },
+            "shape": {
+              "type": "array",
+              "items": { "type": "integer" }
+            }
+          }
+        }
+      ]
+    },
+    "doy_sincos": {
+      "description": "Ordered pair [sin, cos] encoding the annual phase for the last observed day.",
+      "type": "array",
+      "items": { "type": "number" },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "steps": {
+      "description": "Number of forecast rollout steps (integer from 1 to 14).",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 14
+    },
+    "perturbation": {
+      "description": "Optional physical perturbation [6, 32, 36] to apply to the last observed day.",
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "array",
+          "items": { "type": "array" }
+        },
+        {
+          "type": "object",
+          "required": ["b64", "shape"],
+          "properties": {
+            "b64": { "type": "string" },
+            "shape": {
+              "type": "array",
+              "items": { "type": "integer" }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "additionalProperties": false
+}

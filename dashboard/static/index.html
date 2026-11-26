@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Monsoon Twin — Offline Interactive Dashboard</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card-bg: #1e293b;
+      --card-border: #334155;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --primary: #38bdf8;
+      --primary-hover: #0ea5e9;
+      --accent: #10b981;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 16px;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--card-border);
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 600;
+      background: #0284c7;
+      color: white;
+    }
+    .badge-offline { background: #059669; }
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+    }
+    .tab-btn {
+      background: var(--card-bg);
+      color: var(--text-muted);
+      border: 1px solid var(--card-border);
+      padding: 6px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #0f172a;
+      border-color: var(--primary);
+    }
+    .grid-container {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 1024px) {
+      .grid-container { grid-template-columns: 1fr; }
+    }
+    .panel {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .panel h3 {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      color: var(--primary);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .btn {
+      display: inline-block;
+      background: var(--primary);
+      color: #0f172a;
+      padding: 8px 12px;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 12px;
+      width: 100%;
+      text-align: center;
+      margin-top: 6px;
+      transition: background 0.2s;
+    }
+    .btn:hover { background: var(--primary-hover); }
+    .btn-secondary {
+      background: #334155;
+      color: var(--text);
+    }
+    .btn-secondary:hover { background: #475569; }
+    .form-group {
+      margin-bottom: 10px;
+    }
+    label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      text-transform: uppercase;
+    }
+    select, input {
+      width: 100%;
+      background: #0f172a;
+      border: 1px solid var(--card-border);
+      color: var(--text);
+      padding: 6px 10px;
+      border-radius: 4px;
+      font-size: 12px;
+    }
+    .map-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+    }
+    .map-card {
+      background: #0f172a;
+      border: 1px solid var(--card-border);
+      border-radius: 6px;
+      padding: 10px;
+      text-align: center;
+    }
+    .map-card h4 {
+      font-size: 12px;
+      margin-bottom: 8px;
+      color: var(--text-muted);
+    }
+    canvas {
+      width: 100%;
+      max-width: 320px;
+      height: 280px;
+      background: #000;
+      border: 1px solid #334155;
+      cursor: crosshair;
+      image-rendering: pixelated;
+    }
+    .slider-box {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .slider-box input[type="range"] {
+      flex: 1;
+    }
+    .status-pill {
+      font-size: 11px;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+    .status-success { background: #064e3b; color: #6ee7b7; }
+    .status-running { background: #78350f; color: #fde68a; }
+    .status-error { background: #7f1d1d; color: #fca5a5; }
+    .inspector-box {
+      font-size: 11px;
+      font-family: monospace;
+      background: #090d16;
+      padding: 8px;
+      border-radius: 4px;
+      border: 1px solid var(--card-border);
+      margin-top: 6px;
+      min-height: 50px;
+    }
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      padding: 4px 0;
+      border-bottom: 1px solid #1e293b;
+    }
+    .disclosure-banner {
+      background: #1e1b4b;
+      border: 1px solid #4338ca;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 11px;
+      color: #c7d2fe;
+      margin-bottom: 14px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div>
+      <h1 style="font-size: 18px; font-weight: 800;">Monsoon Twin — Offline Multiverse Dashboard</h1>
+      <p style="font-size: 12px; color: var(--text-muted);">
+        Interactive Counterfactual Weather Simulation & Regional Rainfall Explorer
+      </p>
+    </div>
+    <div style="display: flex; gap: 8px; align-items: center;">
+      <span class="badge badge-offline">100% OFFLINE</span>
+      <span class="badge" id="model-badge">Model: Loading...</span>
+    </div>
+  </header>
+
+  <div class="disclosure-banner">
+    <strong>Spatial & Scientific Resolution:</strong> Coarse 1.0° ERA5-WB2 reanalysis grid (32 latitudes × 36 longitudes: 6.5°N–37.5°N, 65.5°E–100.5°E). Cells describe regional daily means, not point station observations.
+  </div>
+
+  <div class="nav-tabs" style="margin-bottom: 14px;">
+    <button class="tab-btn active" onclick="switchTab('explorer')">Simulation & Maps</button>
+    <button class="tab-btn" onclick="switchTab('impact')">Rainfall Impact & Soil Proxy</button>
+    <button class="tab-btn" onclick="switchTab('observatory')">Scientific Observatory</button>
+  </div>
+
+  <div class="grid-container">
+    <!-- Left Sidebar: Controls -->
+    <div>
+      <div class="panel">
+        <h3>1. Observed Input Context</h3>
+        <button class="btn" onclick="loadDemo()">Load 2016 Monsoon Demo (P02)</button>
+        <div style="margin-top: 8px; font-size: 11px; color: var(--text-muted);" id="context-info">
+          No input initialized. Click button above to load demo sample.
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>2. Weather Layer & Unit</h3>
+        <div class="form-group">
+          <label for="channel-select">Variable</label>
+          <select id="channel-select" onchange="renderActiveMaps()">
+            <option value="1">Total Precipitation (tp) [mm/day]</option>
+            <option value="0">2m Temperature (t2m) [°C]</option>
+            <option value="2">10m Eastward Wind (u10) [m/s]</option>
+            <option value="3">10m Northward Wind (v10) [m/s]</option>
+            <option value="4">Mean Sea Level Pressure (msl) [hPa]</option>
+            <option value="5">Total Column Water Vapour (tcwv) [kg/m²]</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>3. Counterfactual Intervention</h3>
+        <div class="form-group">
+          <label for="preset-select">Official Presets</label>
+          <select id="preset-select">
+            <option value="bay_warm_ocean">Bay of Bengal (Warm Ocean: +3K 2m Temp, +15% TCWV)</option>
+            <option value="arabian_monsoon_stall">Arabian Sea (Monsoon Stall: -40% Winds)</option>
+            <option value="null">Null Shock (Zero Intervention Equivalence)</option>
+            <option value="custom">Custom Rectangle Box</option>
+          </select>
+        </div>
+        <button class="btn" onclick="applyIntervention()">Apply & Simulate Alternate</button>
+      </div>
+
+      <div class="panel">
+        <h3>4. Cell Inspector</h3>
+        <div class="inspector-box" id="inspector-output">
+          Hover over any map cell to inspect coordinates and physical values.
+        </div>
+        <button class="btn btn-secondary" onclick="exportReplay()">Export Replay Bundle (U07)</button>
+      </div>
+    </div>
+
+    <!-- Main Content Area -->
+    <div>
+      <!-- TAB 1: Maps & Explorer -->
+      <div id="tab-explorer">
+        <div class="slider-box">
+          <strong style="font-size: 13px;">Forecast Lead Day:</strong>
+          <input type="range" id="day-slider" min="1" max="10" value="1" oninput="onDaySliderChange(this.value)">
+          <span style="font-weight: 700; color: var(--primary);" id="day-label">Day 1</span>
+        </div>
+
+        <div class="map-grid">
+          <div class="map-card">
+            <h4>Prime World (Baseline Forecast)</h4>
+            <canvas id="canvas-prime" width="36" height="32" onmousemove="inspectCell(event, 'prime')"></canvas>
+            <div id="prime-stat" style="font-size: 11px; color: var(--text-muted); margin-top: 4px;">Min: - | Max: -</div>
+          </div>
+
+          <div class="map-card">
+            <h4>Alternate World (Perturbed)</h4>
+            <canvas id="canvas-alt" width="36" height="32" onmousemove="inspectCell(event, 'alt')"></canvas>
+            <div id="alt-stat" style="font-size: 11px; color: var(--text-muted); margin-top: 4px;">Min: - | Max: -</div>
+          </div>
+
+          <div class="map-card">
+            <h4>Difference (Alternate − Prime)</h4>
+            <canvas id="canvas-diff" width="36" height="32" onmousemove="inspectCell(event, 'diff')"></canvas>
+            <div id="diff-stat" style="font-size: 11px; color: var(--text-muted); margin-top: 4px;">Net Change: -</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: Rainfall Impact & Soil Proxy -->
+      <div id="tab-impact" style="display: none;">
+        <div class="panel">
+          <h3>Regional Rainfall Stress & Accumulation (I01, I02)</h3>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 14px;">
+            <div style="background: #0f172a; padding: 10px; border-radius: 6px; border: 1px solid var(--card-border);">
+              <label>Prime Cumulative Rain</label>
+              <div style="font-size: 20px; font-weight: 800; color: var(--primary);" id="impact-p-cum">- mm</div>
+            </div>
+            <div style="background: #0f172a; padding: 10px; border-radius: 6px; border: 1px solid var(--card-border);">
+              <label>Alternate Cumulative Rain</label>
+              <div style="font-size: 20px; font-weight: 800; color: var(--accent);" id="impact-a-cum">- mm</div>
+            </div>
+            <div style="background: #0f172a; padding: 10px; border-radius: 6px; border: 1px solid var(--card-border);">
+              <label>Net Delta (% Change)</label>
+              <div style="font-size: 20px; font-weight: 800; color: var(--warning);" id="impact-diff">-</div>
+            </div>
+            <div style="background: #0f172a; padding: 10px; border-radius: 6px; border: 1px solid var(--card-border);">
+              <label>Heavy Rain Days (&gt;10 mm)</label>
+              <div style="font-size: 20px; font-weight: 800;" id="impact-heavy">- vs -</div>
+            </div>
+          </div>
+
+          <div style="margin-top: 14px;">
+            <h4>Daily Regional Mean Rainfall (mm/day)</h4>
+            <div id="impact-timeseries-table" style="margin-top: 8px; font-size: 12px;"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>Soil Water Proxy Model (I03)</h3>
+          <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 8px;">
+            Mass balance bucket: $S_{t+1} = \text{clip}(S_t + \text{Rain}_t - \text{ET}_t, 0, \text{Capacity})$. Initial 50mm, Capacity 150mm, ET 4mm/day.
+          </p>
+          <div id="soil-proxy-output" style="font-size: 12px; font-family: monospace; background: #090d16; padding: 8px; border-radius: 4px;">
+            Run simulation to inspect soil moisture trajectory.
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: Scientific Observatory -->
+      <div id="tab-observatory" style="display: none;">
+        <div class="panel">
+          <h3>Scientific Benchmark Evaluation (U08)</h3>
+          <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px;">
+            Offline validation metrics generated by Vicky's evaluation pipeline (reports/science/summary.json). Distinct from live scenario sensitivity.
+          </p>
+          <div class="stat-row"><strong>Model Architecture:</strong> <span>Compact Residual CNN (CPU Optimized)</span></div>
+          <div class="stat-row"><strong>Grid Dimensions:</strong> <span>32 Latitudes × 36 Longitudes</span></div>
+          <div class="stat-row"><strong>Evaluation Targets:</strong> <span>Leads 1, 4, 8 days</span></div>
+          <div class="stat-row"><strong>Rainfall Event Score:</strong> <span>Critical Success Index (CSI &gt; 10 mm/day)</span></div>
+          <div class="stat-row"><strong>Perturbation Stability:</strong> <span>Bounded $|z| \le 5.0$, Teleport &lt; 0.05</span></div>
+          <div class="stat-row"><strong>Zero-Shock Check:</strong> <span>Tolerance $\le 0.001$</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // State
+    let activeRolloutPrime = null;
+    let activeRolloutAlt = null;
+    let currentDay = 0; // 0-indexed (day 1 = 0)
+    let currentSteps = 10;
+    const API_BASE = window.location.origin;
+
+    async function loadMetadata() {
+      try {
+        const res = await fetch(`${API_BASE}/api/metadata`);
+        if (res.ok) {
+          const data = await res.json();
+          document.getElementById('model-badge').innerText = `Model: ${data.model.model_name}`;
+        }
+      } catch (e) {
+        console.warn('Metadata fetch failed, using local offline defaults', e);
+      }
+    }
+
+    async function loadDemo() {
+      document.getElementById('context-info').innerText = 'Simulating Prime baseline...';
+      try {
+        const res = await fetch(`${API_BASE}/api/inputs/demo`, { method: 'POST' });
+        if (!res.ok) throw new Error(await res.text());
+        const data = await res.json();
+        activeRolloutPrime = data.prime_run.rollout;
+        currentSteps = activeRolloutPrime.length;
+        document.getElementById('day-slider').max = currentSteps;
+        document.getElementById('context-info').innerHTML = `
+          <span class="status-pill status-success">Ready</span> 2016 Monsoon (${data.demo_meta.dates[0]} to ${data.demo_meta.dates[2]})
+        `;
+        renderActiveMaps();
+        loadImpact();
+      } catch (e) {
+        document.getElementById('context-info').innerHTML = `<span class="status-pill status-error">Error</span> ${e.message}`;
+      }
+    }
+
+    async function applyIntervention() {
+      if (!activeRolloutPrime) {
+        alert('Please load demo input or upload an input first!');
+        return;
+      }
+      const preset = document.getElementById('preset-select').value;
+      try {
+        const res = await fetch(`${API_BASE}/api/scenarios`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            scenario_id: 'alt_current',
+            name: 'Alternate Intervention',
+            preset_type: preset
+          })
+        });
+        if (!res.ok) throw new Error(await res.text());
+        const data = await res.json();
+        activeRolloutAlt = data.run.rollout;
+        renderActiveMaps();
+        loadImpact();
+      } catch (e) {
+        alert(`Failed to apply intervention: ${e.message}`);
+      }
+    }
+
+    async function loadImpact() {
+      if (!activeRolloutPrime) return;
+      try {
+        const res = await fetch(`${API_BASE}/api/impact/rainfall`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            scenario_id: activeRolloutAlt ? 'alt_current' : 'prime',
+            compare_with_prime: activeRolloutAlt ? true : false
+          })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          document.getElementById('impact-p-cum').innerText = `${data.impact.cumulative_rainfall_mm} mm`;
+          if (data.comparison) {
+            document.getElementById('impact-a-cum').innerText = `${data.comparison.alternate_cumulative_mm} mm`;
+            document.getElementById('impact-diff').innerText = `${data.comparison.delta_cumulative_mm > 0 ? '+' : ''}${data.comparison.delta_cumulative_mm} mm (${data.comparison.percentage_change}%)`;
+          } else {
+            document.getElementById('impact-a-cum').innerText = '-';
+            document.getElementById('impact-diff').innerText = 'Baseline';
+          }
+          document.getElementById('impact-heavy').innerText = `${data.impact.benchmark_heavy_days} days`;
+
+          // Timeseries table
+          const rain = data.impact.timeseries.daily_mean_rainfall_mm_day;
+          let tableHtml = '<div style="display:flex; gap:6px; flex-wrap:wrap;">';
+          rain.forEach((v, idx) => {
+            tableHtml += `<div style="background:#0f172a; padding:4px 8px; border-radius:4px; border:1px solid #334155;">Day ${idx+1}: <strong>${v} mm</strong></div>`;
+          });
+          tableHtml += '</div>';
+          document.getElementById('impact-timeseries-table').innerHTML = tableHtml;
+
+          // Soil proxy
+          const soil = data.impact.soil_water_proxy;
+          if (soil) {
+            document.getElementById('soil-proxy-output').innerText = 
+              `Initial Moisture: ${soil.assumptions.initial_moisture_mm}mm | Capacity: ${soil.assumptions.capacity_mm}mm | Final Moisture: ${soil.final_moisture_mm}mm\nDaily Soil Series (mm): [${soil.soil_moisture_series_mm.join(', ')}]`;
+          }
+        }
+      } catch (e) {
+        console.warn('Impact fetch failed', e);
+      }
+    }
+
+    function onDaySliderChange(val) {
+      currentDay = parseInt(val, 10) - 1;
+      document.getElementById('day-label').innerText = `Day ${val}`;
+      renderActiveMaps();
+    }
+
+    function renderActiveMaps() {
+      const channel = parseInt(document.getElementById('channel-select').value, 10);
+      if (activeRolloutPrime) {
+        renderCanvas('canvas-prime', activeRolloutPrime[currentDay][channel], channel, 'prime-stat');
+      }
+      if (activeRolloutAlt) {
+        renderCanvas('canvas-alt', activeRolloutAlt[currentDay][channel], channel, 'alt-stat');
+      }
+      if (activeRolloutPrime && activeRolloutAlt) {
+        const diff = subtractMatrices(activeRolloutAlt[currentDay][channel], activeRolloutPrime[currentDay][channel]);
+        renderDiffCanvas('canvas-diff', diff, 'diff-stat');
+      }
+    }
+
+    function subtractMatrices(a, b) {
+      return a.map((row, r) => row.map((val, c) => val - b[r][c]));
+    }
+
+    // Canvas Raster Rendering with North-up Orientation (Row 31 is North -> row 0 in canvas)
+    function renderCanvas(canvasId, matrix, channelIdx, statId) {
+      const canvas = document.getElementById(canvasId);
+      const ctx = canvas.getContext('2d');
+      const imgData = ctx.createImageData(36, 32);
+
+      let min = Infinity, max = -Infinity;
+      for (let r = 0; r < 32; r++) {
+        for (let c = 0; c < 36; c++) {
+          let v = matrix[r][c];
+          if (channelIdx === 0) v -= 273.15; // K -> C
+          if (channelIdx === 4) v /= 100.0;  // Pa -> hPa
+          if (v < min) min = v;
+          if (v > max) max = v;
+        }
+      }
+
+      document.getElementById(statId).innerText = `Min: ${min.toFixed(1)} | Max: ${max.toFixed(1)}`;
+      const range = Math.max(max - min, 1e-4);
+
+      for (let r = 0; r < 32; r++) {
+        const renderRow = 31 - r; // North up!
+        for (let c = 0; c < 36; c++) {
+          let v = matrix[r][c];
+          if (channelIdx === 0) v -= 273.15;
+          if (channelIdx === 4) v /= 100.0;
+          const norm = (v - min) / range;
+          const idx = (renderRow * 36 + c) * 4;
+
+          // Color palette (blue-green-red)
+          imgData.data[idx] = Math.floor(norm * 255);
+          imgData.data[idx + 1] = Math.floor((1.0 - Math.abs(norm - 0.5) * 2.0) * 200);
+          imgData.data[idx + 2] = Math.floor((1.0 - norm) * 255);
+          imgData.data[idx + 3] = 255;
+        }
+      }
+      ctx.putImageData(imgData, 0, 0);
+    }
+
+    function renderDiffCanvas(canvasId, diffMatrix, statId) {
+      const canvas = document.getElementById(canvasId);
+      const ctx = canvas.getContext('2d');
+      const imgData = ctx.createImageData(36, 32);
+
+      let maxAbs = 0.0;
+      for (let r = 0; r < 32; r++) {
+        for (let c = 0; c < 36; c++) {
+          const absV = Math.abs(diffMatrix[r][c]);
+          if (absV > maxAbs) maxAbs = absV;
+        }
+      }
+      document.getElementById(statId).innerText = `Max |Δ|: ${maxAbs.toFixed(2)}`;
+      const scale = Math.max(maxAbs, 1e-4);
+
+      for (let r = 0; r < 32; r++) {
+        const renderRow = 31 - r;
+        for (let c = 0; c < 36; c++) {
+          const v = diffMatrix[r][c];
+          const idx = (renderRow * 36 + c) * 4;
+          if (v > 0) {
+            // Red positive
+            imgData.data[idx] = Math.min(255, Math.floor((v / scale) * 255));
+            imgData.data[idx + 1] = 40;
+            imgData.data[idx + 2] = 40;
+          } else if (v < 0) {
+            // Blue negative
+            imgData.data[idx] = 40;
+            imgData.data[idx + 1] = 40;
+            imgData.data[idx + 2] = Math.min(255, Math.floor((Math.abs(v) / scale) * 255));
+          } else {
+            imgData.data[idx] = 20;
+            imgData.data[idx + 1] = 20;
+            imgData.data[idx + 2] = 20;
+          }
+          imgData.data[idx + 3] = 255;
+        }
+      }
+      ctx.putImageData(imgData, 0, 0);
+    }
+
+    function inspectCell(evt, world) {
+      const rect = evt.target.getBoundingClientRect();
+      const x = evt.clientX - rect.left;
+      const y = evt.clientY - rect.top;
+      const c = Math.floor((x / rect.width) * 36);
+      const renderRow = Math.floor((y / rect.height) * 32);
+      const r = 31 - renderRow; // Invert to south-to-north row
+
+      if (r >= 0 && r < 32 && c >= 0 && c < 36) {
+        const lat = 6.5 + r;
+        const lon = 65.5 + c;
+        const channel = parseInt(document.getElementById('channel-select').value, 10);
+        let valP = activeRolloutPrime ? activeRolloutPrime[currentDay][channel][r][c].toFixed(2) : '-';
+        let valA = activeRolloutAlt ? activeRolloutAlt[currentDay][channel][r][c].toFixed(2) : '-';
+        document.getElementById('inspector-output').innerHTML = `
+          <strong>Coord:</strong> ${lat.toFixed(1)}°N, ${lon.toFixed(1)}°E [row ${r}, col ${c}]<br>
+          <strong>Prime:</strong> ${valP} | <strong>Alternate:</strong> ${valA}
+        `;
+      }
+    }
+
+    async function exportReplay() {
+      try {
+        const res = await fetch(`${API_BASE}/api/scenarios/export`, { method: 'POST' });
+        if (!res.ok) throw new Error(await res.text());
+        const data = await res.json();
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `monsoon_scenario_bundle_${data.bundle_hash.slice(0, 8)}.json`;
+        a.click();
+      } catch (e) {
+        alert(`Export failed: ${e.message}`);
+      }
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      event.target.classList.add('active');
+      document.getElementById('tab-explorer').style.display = tabId === 'explorer' ? 'block' : 'none';
+      document.getElementById('tab-impact').style.display = tabId === 'impact' ? 'block' : 'none';
+      document.getElementById('tab-observatory').style.display = tabId === 'observatory' ? 'block' : 'none';
+    }
+
+    // Init
+    window.addEventListener('DOMContentLoaded', loadMetadata);
+  </script>
+</body>
+</html>
