@@ -1,0 +1,95 @@
+{
+  "checkpoint_sha256": "b27bcf19ee324ed5ba478bf7b929b65ed6579d920f21cea508f47e5c91c7fc9a",
+  "dataset_sha256": "f37bdbd0bd44e6fe951adf36c9a08620075f9d17de391b04c97d61f06797903b",
+  "findings": [
+    {
+      "id": "F01",
+      "classification": "CONFIRMED_DEFECT",
+      "title": "float32 vs float64 cold-temperature clamp triggers PhysicalStabilityError",
+      "locations": ["inference/transforms.py:119", "inference/validation.py:86"],
+      "evidence": "test_investigation.py::test_adversarial_engine_inputs_and_artifacts failed at rollout step 8 with: PhysicalStabilityError: Temperature out of bounds [233.15, 333.15]: [233.14999389648438, 329.840087890625].",
+      "reproduction": "..\\monsoon-venv\\Scripts\\python.exe -m pytest tests\\science\\test_investigation.py -v",
+      "impact": "Any rollout where t2m hits the lower physical clamp (233.15 K) in float32 crashes with PhysicalStabilityError instead of returning valid bounded output.",
+      "recommended_correction": "In validate_physical_output, compare against np.float32(T2M_MIN_K) - 1e-4 or cast bounds to float32 before clipping/checking (e.g. np.nextafter(np.float32(233.15), np.float32(234.0)) when clamping).",
+      "changes_inference_contract": false
+    },
+    {
+      "id": "F02",
+      "classification": "CONFIRMED_DEFECT",
+      "title": "artifacts/manifest.json metadata keys do not match Harshita's frozen engine_metadata.json schema",
+      "locations": ["artifacts/manifest.json:1-133", "training/train.py:173-194"],
+      "evidence": "contracts/schemas/engine_metadata.json (PR #11) requires model_hash, latitudes, longitudes, context_steps, max_steps, whereas artifacts/manifest.json currently emits checkpoint_sha256, lat, lon, context_days, supported_horizon.",
+      "reproduction": "Compare keys of artifacts/manifest.json against contracts/schemas/engine_metadata.json.",
+      "impact": "Platform metadata schema validation against ClimateEngine.metadata() will fail on missing required keys until aligned.",
+      "recommended_correction": "Include model_hash, latitudes, longitudes, context_steps, and max_steps in manifest.json / ClimateEngine.metadata().",
+      "changes_inference_contract": false
+    },
+    {
+      "id": "F03",
+      "classification": "SCIENTIFIC_WEAKNESS",
+      "title": "Precipitation spatial variance collapses below 0.40 threshold at Day 2-8",
+      "locations": ["training/losses.py:19-31", "inference/transforms.py:113-117"],
+      "evidence": "Measured mean tp variance_ratio across 6 diverse cases: Day 1=0.4499, Day 2=0.2424, Day 4=0.2100, Day 8=0.3507, Day 10=0.4215, Day 14=0.3141 (all Day 2-8 values below 0.40).",
+      "reproduction": "..\\monsoon-venv\\Scripts\\python.exe scripts\\science\\investigate_model.py",
+      "impact": "Reduces anti-blur score on tp and under-represents localized heavy rainfall intensity.",
+      "recommended_correction": "Experiment with physical-space rainfall loss + spatial variance/gradient term on tp in a separate V4/H2 experiment.",
+      "changes_inference_contract": false
+    },
+    {
+      "id": "F04",
+      "classification": "SCIENTIFIC_WEAKNESS",
+      "title": "Multi-day drift beyond Day 4 (not yet trained at horizons 8 and 10)",
+      "locations": ["configs/ml/training.yaml:8-15", "training/train.py:153"],
+      "evidence": "H1 checkpoint was trained only up to horizon=4 (8 epochs). On 6 diverse cases, Day 8 t2m RMSE (2.0106 K) is worse than Persistence (1.9037 K) and Train Climatology (1.6962 K); Day 4 t2m (1.7077 K) beats Persistence (1.8940 K) but trails Climatology (1.4614 K).",
+      "reproduction": "See reports/science/v35_metrics.json aggregate_by_lead.",
+      "impact": "Unlikely to achieve competitive Day 4/8 skill against stronger of persistence/climatology without longer-horizon rollout curriculum.",
+      "recommended_correction": "Train a separate candidate checkpoint with h=1->2->4->8->10 curriculum and select checkpoint using held-out Day 1/4/8 skill.",
+      "changes_inference_contract": false
+    },
+    {
+      "id": "F05",
+      "classification": "POTENTIAL_RISK",
+      "title": "validate_history does not validate physical bounds on input history_physical",
+      "locations": ["inference/validation.py:53-61"],
+      "evidence": "validate_history checks shape and finiteness only; negative tp in caller input is silently clipped to 0.0 inside normalize_dynamic_np.",
+      "reproduction": "Inspect inference/validation.py lines 53-61.",
+      "impact": "Invalid negative rainfall inputs are not rejected at the engine boundary.",
+      "recommended_correction": "Decide with contracts owner whether negative input tp should raise ScientificInputError or remain clipped.",
+      "changes_inference_contract": false
+    },
+    {
+      "id": "F06",
+      "classification": "POTENTIAL_RISK",
+      "title": "Boundary error growth at domain edges over 14-day rollouts",
+      "locations": ["models/transition.py:18-60"],
+      "evidence": "Measured t2m edge RMSE vs interior RMSE grows from 1.0839 vs 1.0043 K (Day 1) to 3.0448 vs 2.3754 K (Day 14).",
+      "reproduction": "See reports/science/v35_metrics.json aggregate_by_lead.",
+      "impact": "Replicate padding introduces boundary drift over long rollouts when lateral inflow is absent.",
+      "recommended_correction": "Monitor edge vs interior error in V4; consider mild boundary loss weighting or seasonal boundary conditioning if needed.",
+      "changes_inference_contract": false
+    },
+    {
+      "id": "F07",
+      "classification": "VERIFIED_CORRECT",
+      "title": "Training-only normalization, phase recurrence, determinism, and CPU latency",
+      "locations": ["inference/transforms.py", "inference/engine.py", "inference/rollout.py"],
+      "evidence": "transforms.json matches 2005-2017 train-only stats; phase recurrence matches 2*pi/365; Prime==Zero==Prime; cold load 27.3 ms, 10-step median 31.6 ms (p95 36.5 ms), <1.8 MB tracemalloc peak.",
+      "reproduction": "..\\monsoon-venv\\Scripts\\python.exe -m pytest tests\\science\\test_engine.py -v",
+      "impact": "Core deterministic CPU inference pipeline meets timing and isolation requirements.",
+      "recommended_correction": "None required.",
+      "changes_inference_contract": false
+    },
+    {
+      "id": "F08",
+      "classification": "NOT_YET_VERIFIED",
+      "title": "Official Bay/Arabian shock causality metrics and full 2020-2021 test split evaluation",
+      "locations": ["evaluation/"],
+      "evidence": "V4 evaluation package has not been executed yet per V3.5 investigation scope.",
+      "reproduction": "Pending V4 qualification.",
+      "impact": "Shock localization, outward propagation, and unseen 2020-2021 test skill remain unmeasured.",
+      "recommended_correction": "Proceed to V4 after resolving F01 and F02.",
+      "changes_inference_contract": false
+    }
+  ]
+}
+

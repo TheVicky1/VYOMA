@@ -1,0 +1,288 @@
+{
+  "files": {
+    "nc_path": "C:\\Users\\Vicky Patel\\Desktop\\1st Year\\monsoon-data\\v1.0.0\\india_climate_train.nc",
+    "nc_bytes": 122831709,
+    "nc_sha256": "f37bdbd0bd44e6fe951adf36c9a08620075f9d17de391b04c97d61f06797903b",
+    "stats_path": "C:\\Users\\Vicky Patel\\Desktop\\1st Year\\monsoon-data\\v1.0.0\\stats.json",
+    "stats_bytes": 355,
+    "stats_sha256": "f00103a38a93dcbaea4e4bd31da3db6862812cd2807bd2224c51264054e014a7"
+  },
+  "dimensions": {
+    "time": 6209,
+    "channel": 6,
+    "lat": 32,
+    "lon": 36,
+    "static_channel": 2
+  },
+  "data_vars": {
+    "data": {
+      "dims": [
+        "time",
+        "channel",
+        "lat",
+        "lon"
+      ],
+      "shape": [
+        6209,
+        6,
+        32,
+        36
+      ],
+      "dtype": "float32",
+      "attrs": {
+        "units": "t2m K | tp mm/day | u10 m/s | v10 m/s | msl Pa | tcwv kg/m2"
+      }
+    },
+    "static": {
+      "dims": [
+        "static_channel",
+        "lat",
+        "lon"
+      ],
+      "shape": [
+        2,
+        32,
+        36
+      ],
+      "dtype": "float32",
+      "attrs": {}
+    }
+  },
+  "coords": {
+    "time": {
+      "dims": [
+        "time"
+      ],
+      "shape": [
+        6209
+      ],
+      "dtype": "datetime64[ns]",
+      "attrs": {}
+    },
+    "channel": {
+      "dims": [
+        "channel"
+      ],
+      "shape": [
+        6
+      ],
+      "dtype": "<U4",
+      "attrs": {}
+    },
+    "lat": {
+      "dims": [
+        "lat"
+      ],
+      "shape": [
+        32
+      ],
+      "dtype": "float64",
+      "attrs": {}
+    },
+    "lon": {
+      "dims": [
+        "lon"
+      ],
+      "shape": [
+        36
+      ],
+      "dtype": "float64",
+      "attrs": {}
+    },
+    "static_channel": {
+      "dims": [
+        "static_channel"
+      ],
+      "shape": [
+        2
+      ],
+      "dtype": "<U13",
+      "attrs": {}
+    }
+  },
+  "time_coverage": {
+    "count": 6209,
+    "start": "2005-01-01",
+    "end": "2021-12-31",
+    "duplicate_count": 0,
+    "missing_count": 0,
+    "missing_dates_sample": [],
+    "monotonic_increasing": true
+  },
+  "grid": {
+    "lat_min": 6.5,
+    "lat_max": 37.5,
+    "lon_min": 65.5,
+    "lon_max": 100.5
+  },
+  "channels": [
+    "t2m",
+    "tp",
+    "u10",
+    "v10",
+    "msl",
+    "tcwv"
+  ],
+  "static_channels": [
+    "land_sea_mask",
+    "orography_m"
+  ],
+  "finiteness": {
+    "dynamic_nan_count": 0,
+    "dynamic_inf_count": 0,
+    "static_nan_count": 0,
+    "static_inf_count": 0
+  },
+  "derived_dynamic_stats": {
+    "t2m": {
+      "min": 236.32745361328125,
+      "max": 314.9015197753906,
+      "mean": 292.3569042244282,
+      "std": 13.463642476577295
+    },
+    "tp": {
+      "min": 0.0,
+      "max": 249.77359008789062,
+      "mean": 3.6180693233823376,
+      "std": 7.553341030081304
+    },
+    "u10": {
+      "min": -16.620710372924805,
+      "max": 17.753673553466797,
+      "mean": 0.8876516347240007,
+      "std": 2.8989804076768526
+    },
+    "v10": {
+      "min": -16.999216079711914,
+      "max": 17.692066192626953,
+      "mean": 0.19133196995393287,
+      "std": 2.4269529325441748
+    },
+    "msl": {
+      "min": 97877.7734375,
+      "max": 105115.921875,
+      "mean": 101122.3219254988,
+      "std": 619.0192404888172
+    },
+    "tcwv": {
+      "min": 0.1691610962152481,
+      "max": 79.5449447631836,
+      "mean": 30.033538481372773,
+      "std": 20.49436363069323
+    }
+  },
+  "derived_static_stats": {
+    "land_sea_mask": {
+      "min": 0.0,
+      "max": 1.0,
+      "mean": 0.6343510447514713,
+      "std": 0.4477582919958998
+    },
+    "orography_m": {
+      "min": -0.15628477931022644,
+      "max": 5283.93701171875,
+      "mean": 1215.9554842158448,
+      "std": 1763.9840517346968
+    }
+  },
+  "supplied_stats_json": {
+    "channels": [
+      "t2m",
+      "tp",
+      "u10",
+      "v10",
+      "msl",
+      "tcwv"
+    ],
+    "mean": [
+      292.3567810058594,
+      3.618067502975464,
+      0.8876520991325378,
+      0.19133219122886658,
+      101122.078125,
+      30.033491134643555
+    ],
+    "std": [
+      13.46363353729248,
+      7.553342342376709,
+      2.8989806175231934,
+      2.4269521236419678,
+      619.0198364257812,
+      20.49437141418457
+    ]
+  },
+  "checks": {
+    "nc_sha256_match": true,
+    "stats_sha256_match": true,
+    "data_dims_match": true,
+    "static_dims_match": true,
+    "grid_shape_match": true,
+    "lat_exact_match": true,
+    "lon_exact_match": true,
+    "lat_south_to_north": true,
+    "lon_west_to_east": true,
+    "channel_order_match": true,
+    "static_order_match": true,
+    "all_finite_dynamic": true,
+    "all_finite_static": true,
+    "no_duplicate_dates": true,
+    "no_missing_dates": true,
+    "monotonic_dates": true,
+    "tp_nonnegative": true,
+    "t2m_in_valid_bounds": true,
+    "tcwv_nonnegative": true,
+    "stats_channels_match": true,
+    "stats_mean_close": true,
+    "stats_std_close": true
+  },
+  "splits": {
+    "train": {
+      "start": "2005-01-01",
+      "end": "2017-12-31",
+      "day_count": 4748,
+      "windows_h10": 4736,
+      "windows_h14": 4732
+    },
+    "val": {
+      "start": "2018-01-01",
+      "end": "2019-12-31",
+      "day_count": 730,
+      "windows_h10": 718,
+      "windows_h14": 714
+    },
+    "test": {
+      "start": "2020-01-01",
+      "end": "2021-12-31",
+      "day_count": 731,
+      "windows_h10": 719,
+      "windows_h14": 715
+    }
+  },
+  "train_only_stats": {
+    "channels": [
+      "t2m",
+      "tp",
+      "u10",
+      "v10",
+      "msl",
+      "tcwv"
+    ],
+    "train_sample_count": 4748,
+    "mean": [
+      292.325291411694,
+      3.610572354271266,
+      0.9191082997915084,
+      0.1937443418874819,
+      101111.73662259549,
+      29.8563797214637
+    ],
+    "std": [
+      13.449123861380297,
+      7.5325218403593555,
+      2.896387976416855,
+      2.4359092268397653,
+      617.4280309889263,
+      20.409097401189115
+    ]
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "best_val_loss": 0.219294,
+  "history": [
+    {
+      "stage": 1,
+      "horizon": 1,
+      "epoch": 1,
+      "train_loss": 0.191125,
+      "val_loss": 0.163638
+    },
+    {
+      "stage": 1,
+      "horizon": 1,
+      "epoch": 2,
+      "train_loss": 0.143868,
+      "val_loss": 0.140579
+    },
+    {
+      "stage": 1,
+      "horizon": 1,
+      "epoch": 3,
+      "train_loss": 0.134336,
+      "val_loss": 0.135414
+    },
+    {
+      "stage": 1,
+      "horizon": 1,
+      "epoch": 4,
+      "train_loss": 0.128415,
+      "val_loss": 0.134365
+    },
+    {
+      "stage": 2,
+      "horizon": 2,
+      "epoch": 1,
+      "train_loss": 0.17334,
+      "val_loss": 0.176351
+    },
+    {
+      "stage": 2,
+      "horizon": 2,
+      "epoch": 2,
+      "train_loss": 0.167314,
+      "val_loss": 0.170997
+    },
+    {
+      "stage": 3,
+      "horizon": 4,
+      "epoch": 1,
+      "train_loss": 0.219676,
+      "val_loss": 0.219294
+    },
+    {
+      "stage": 3,
+      "horizon": 4,
+      "epoch": 2,
+      "train_loss": 0.214607,
+      "val_loss": 0.222513
+    }
+  ],
+  "manifest_path": "C:\\Users\\Vicky Patel\\Desktop\\1st Year\\DevForge\\artifacts\\manifest.json",
+  "checkpoint_sha256": "b27bcf19ee324ed5ba478bf7b929b65ed6579d920f21cea508f47e5c91c7fc9a",
+  "demo_input_path": "C:\\Users\\Vicky Patel\\Desktop\\1st Year\\DevForge\\demo_inputs\\sample_initial_state.json"
+}
