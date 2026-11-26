@@ -1,0 +1,5 @@
+# Platform & Serving Dependencies (Zero training / plotting libraries)
+fastapi>=0.100.0
+uvicorn[standard]>=0.22.0
+numpy>=1.24.0
+pyyaml>=6.0

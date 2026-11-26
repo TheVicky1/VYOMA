@@ -1,0 +1,34 @@
+# Product & Architecture Decisions
+
+> **Maintained by:** Harshita  
+> **Status:** Active Decision Log
+
+---
+
+## 1. Frozen Interface & Contract Decisions (H0)
+
+1. **Strict Engine Signature:**
+   - Frozen as: `rollout(history_physical, phase, steps, delta_physical=None) -> np.ndarray`.
+   - History tensor: `[3, 6, 32, 36]`, `float32`, physical units, oldest first.
+   - Perturbation tensor: `[6, 32, 36]`, `float32` or `None`. Applied only by the engine directly to the final day of history.
+   - Returned tensor: `[steps, 6, 32, 36]`, `float32`, physical units.
+2. **Official Server (`serve.py`) Purity:**
+   - The benchmark server runs standalone (`python serve.py --port 8000`), binds `0.0.0.0`, and does not import frontend, database, training, or plotting libraries.
+   - It exposes only `POST /health` and `POST /simulate`.
+   - It supports both canonical nested lists and base64 payloads with explicit shape (`{"b64": "...", "shape": [...]}`).
+3. **Product Adapter Architecture:**
+   - The product adapter (`product_api`) runs as a distinct service (or helper) that communicates with the official server at `http://127.0.0.1:8000/simulate`.
+   - No second model is loaded into memory.
+   - Product uploads, scenario configs, and regional impact math remain strictly isolated from benchmark execution.
+4. **Development Mock Policy:**
+   - Before Vicky provides the trained model weights at H1, a clearly labeled `DevMockClimateEngine` is provided in `tests/platform/fixtures/mock_engine.py` for unit and end-to-end testing.
+   - In production mode, `serve.py` will fail startup immediately if model checkpoints are absent. The dev mock is never active by default.
+
+---
+
+## 2. Unresolved Organizer Questions & Answers
+
+1. **Question:** Are boolean values for `steps` valid in `/simulate`?  
+   **Resolution:** No. Python's `isinstance(True, int)` is true, but bool is rejected as HTTP 422 to prevent contract ambiguity.
+2. **Question:** Should we ever return partial steps if execution is interrupted?  
+   **Resolution:** No. Either the complete requested steps are returned with HTTP 200, or an HTTP 422/500 error is returned. Never return a partial rollout.
