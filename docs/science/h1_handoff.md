@@ -13,7 +13,7 @@
 | **Active H1 Checkpoint** (C3-A) | `checkpoints/model.pt` | `502956977a1bce67be2c512b5886c8c907b439dd57f86cd0926345622a55dde8` |
 | **Manifest** | `artifacts/manifest.json` | Portable `"checkpoint_path": "../checkpoints/model.pt"` |
 | **Static Fields** | `artifacts/static.npz` | `fa31be8cea8b8dd3a6fa4ce7a680ce75efbee5b57c23c1375ef285cc519031bd` |
-| **Transforms** | `artifacts/transforms.json` | `32b4b6fd5c09d96639e00ede1ea9537f6caf8da2b4cb6f7eca70602fb4d3fe68` |
+| **Transforms** | `artifacts/transforms.json` | `85b557d835a77f8b6934e4c3ee412785ed3c1fe3362cca73c69a45fef41269af` |
 | **Grid Hash** | `artifacts/manifest.json` (`grid_hash`) | `5842784dddf73ef669c0ba2e3947bf9bb5842015a9585871546e92127a40d39e` |
 | **Preserved H0 Baseline** | `checkpoints/candidates/h0_baseline/model.pt` | `b27bcf19ee324ed5ba478bf7b929b65ed6579d920f21cea508f47e5c91c7fc9a` |
 | **Preserved C3-A Source** | `checkpoints/candidates/c3/c3a/model.pt` | `502956977a1bce67be2c512b5886c8c907b439dd57f86cd0926345622a55dde8` |
