@@ -15,7 +15,13 @@ OUT.mkdir(parents=True, exist_ok=True)
 
 
 def main():
-    result = {'platform': platform.platform(), 'passed': False, 'scope': 'Linux runtime and contract rehearsal; not forecast qualification'}
+    result = {
+        'platform': platform.platform(),
+        'machine': platform.machine(),
+        'python_version': platform.python_version(),
+        'passed': False,
+        'scope': 'Linux runtime and contract rehearsal; not forecast qualification',
+    }
     env = dict(os.environ, PYTHONPATH='/sub:/opt/official')
     server = None
     try:
