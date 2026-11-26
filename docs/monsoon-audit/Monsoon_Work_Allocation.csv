@@ -1,0 +1,64 @@
+Feature ID,Feature,Owner,Handoff or boundary
+G01,Build original work during the hackathon,A,A creates event repository; B records authorship in B paths.
+G02,Establish the authoritative kit,A,A pins kit and verifies assets; B consumes frozen contract.
+G03,Package the complete submission,A,A assembles final submission; B supplies product bundle and manifest.
+G04,Document design and failure modes,A,A owns final PDF/page one; B authors page two and screenshots.
+D01,Audit the provided data,A,Implement and test in exclusive owned paths; provide evidence against final commit.
+D02,Preserve grid and channel alignment,A,A owns scientific alignment tests; B owns north up rendering tests.
+D03,Use leakage free chronological splits,A,Implement and test in exclusive owned paths; provide evidence against final commit.
+D04,Create consecutive daily windows,A,Implement and test in exclusive owned paths; provide evidence against final commit.
+D05,Keep transformations reversible,A,Implement and test in exclusive owned paths; provide evidence against final commit.
+D06,Handle missingness explicitly,A,Implement and test in exclusive owned paths; provide evidence against final commit.
+D07,Condition on geography and season,A,Implement and test in exclusive owned paths; provide evidence against final commit.
+D08,Balance rare and ordinary weather,A,Implement and test in exclusive owned paths; provide evidence against final commit.
+M01,Build a genuine learned transition model,A,Implement and test in exclusive owned paths; provide evidence against final commit.
+M02,Perform free running rollouts,A,Implement and test in exclusive owned paths; provide evidence against final commit.
+M03,Train for compounding error,A,Implement and test in exclusive owned paths; provide evidence against final commit.
+M04,Treat rainfall separately where useful,A,Implement and test in exclusive owned paths; provide evidence against final commit.
+M05,Prevent collapse into smooth averages,A,Implement and test in exclusive owned paths; provide evidence against final commit.
+M06,Keep trajectories physically bounded,A,Implement and test in exclusive owned paths; provide evidence against final commit.
+M07,Model cross variable relationships,A,Implement and test in exclusive owned paths; provide evidence against final commit.
+M08,Use an architecture suited to CPU limits,A,Implement and test in exclusive owned paths; provide evidence against final commit.
+M09,Make physics claims defensible,A,Implement and test in exclusive owned paths; provide evidence against final commit.
+S01,Apply the initial intervention correctly,A,Implement and test in exclusive owned paths; provide evidence against final commit.
+S02,Guarantee zero shock equivalence,A,Implement and test in exclusive owned paths; provide evidence against final commit.
+S03,Accept arbitrary valid shocks,A,A accepts arbitrary tensors; B implements editor construction.
+S04,Measure initial locality and evolving propagation,A,Implement and test in exclusive owned paths; provide evidence against final commit.
+S05,Test sensitivity and out of distribution shocks,A,Implement and test in exclusive owned paths; provide evidence against final commit.
+S06,Describe counterfactual limits honestly,A,A approves scientific wording; B displays approved limits.
+A01,Match the official HTTP contract,A,Implement and test in exclusive owned paths; provide evidence against final commit.
+A02,Start offline and load once,A,Implement and test in exclusive owned paths; provide evidence against final commit.
+A03,Meet the complete request deadline,A,Implement and test in exclusive owned paths; provide evidence against final commit.
+A04,Run from a read only repository,A,Implement and test in exclusive owned paths; provide evidence against final commit.
+A05,Isolate requests and validate inputs,A,Implement and test in exclusive owned paths; provide evidence against final commit.
+A06,Report timing and failures honestly,A,Implement and test in exclusive owned paths; provide evidence against final commit.
+U01,Drive the dashboard from the real simulator,B,B must use A official simulate endpoint; no independent forecast code.
+U02,Compare both worlds at the same time,B,Implement and test in exclusive owned paths; provide evidence against final commit.
+U03,Provide a usable intervention editor,B,Implement and test in exclusive owned paths; provide evidence against final commit.
+U04,Expose all six weather layers,B,Implement and test in exclusive owned paths; provide evidence against final commit.
+U05,Work completely offline,B,Implement and test in exclusive owned paths; provide evidence against final commit.
+U06,Respect the actual spatial resolution,B,Implement and test in exclusive owned paths; provide evidence against final commit.
+U07,Export reproducible scenarios,B,Implement and test in exclusive owned paths; provide evidence against final commit.
+U08,Add uncertainty only with evidence,A,A owns optional ensemble/calibration and decision; B only displays approved outputs.
+I01,Deliver one complete rainfall impact workflow,B,Implement and test in exclusive owned paths; provide evidence against final commit.
+I02,Keep impact claims within available data,B,B documents metric assumptions; A reviews scientific claims.
+I03,Use optional soil water proxies transparently,B,B optional bucket proxy with explicit parameters; A reviews claim scope.
+V01,Build a trustworthy local benchmark,A,Implement and test in exclusive owned paths; provide evidence against final commit.
+V02,Keep evidence for architectural additions,A,Implement and test in exclusive owned paths; provide evidence against final commit.
+T01,Validate the complete array path,A,A owns disk through API test; B supplies API through map evidence.
+T02,Verify all horizon boundaries,A,Implement and test in exclusive owned paths; provide evidence against final commit.
+T03,Test exact official shocks,A,Implement and test in exclusive owned paths; provide evidence against final commit.
+T04,Verify score boundaries,A,Implement and test in exclusive owned paths; provide evidence against final commit.
+T05,Prove real zero shock equality,A,Implement and test in exclusive owned paths; provide evidence against final commit.
+T06,Test real propagation without artifacts,A,Implement and test in exclusive owned paths; provide evidence against final commit.
+T07,Rehearse final runtime,A,A tests official sandbox; B supplies offline full product rehearsal.
+T08,Test live UI failure and provenance,B,Implement and test in exclusive owned paths; provide evidence against final commit.
+T09,Check data partition integrity,A,Implement and test in exclusive owned paths; provide evidence against final commit.
+T10,Audit packaging and scanner behavior,A,Implement and test in exclusive owned paths; provide evidence against final commit.
+P01,Provide a validated input initialization workflow,B,Implement and test in exclusive owned paths; provide evidence against final commit.
+P02,Include a minimal demonstration input,B,B packages three input days; A supplies verified provenance and data extraction.
+P03,Manage independent alternate scenarios,B,Implement and test in exclusive owned paths; provide evidence against final commit.
+P04,Define scenario lifecycle and resource limits,B,Implement and test in exclusive owned paths; provide evidence against final commit.
+P05,Separate the product adapter from the benchmark server,B,Implement and test in exclusive owned paths; provide evidence against final commit.
+P06,Coordinate implementation through stable contracts,B,B maintains product integration tracker; A owns shared contract and root CI.
+P07,Extend impact indicators only when they add supported value,B,Implement and test in exclusive owned paths; provide evidence against final commit.
