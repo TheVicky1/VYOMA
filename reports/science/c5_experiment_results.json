@@ -1,0 +1,39 @@
+{
+  "schema_version": "1.0.0",
+  "decision": "D_blocked",
+  "repository": {
+    "branch": "feat/vicky-science",
+    "commit": "666ccae2b202b20a65af20a99a56c509783b4609"
+  },
+  "baseline": {
+    "checkpoint_sha256": "502956977a1bce67be2c512b5886c8c907b439dd57f86cd0926345622a55dde8",
+    "static_sha256": "fa31be8cea8b8dd3a6fa4ce7a680ce75efbee5b57c23c1375ef285cc519031bd",
+    "transforms_sha256": "85b557d835a77f8b6934e4c3ee412785ed3c1fe3362cca73c69a45fef41269af",
+    "forecast_points": 9.635414322449487,
+    "mean_skill": 0.03797293741504676
+  },
+  "experiment": {
+    "candidate_id": "c5a_retry",
+    "config": "configs/ml/c5a_retry.yaml",
+    "hypothesis": "A modest t2m channel weight of 1.10 improves long-horizon temperature skill relative to C3-A without broad regressions.",
+    "single_factor_change": "channel_weights [1.10, 1, 1, 1, 1, 1] instead of uniform weights",
+    "seed": 42,
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "torch": "2.14.1+cu126",
+    "execution_state": "interrupted_before_final_export",
+    "completed_stage": "horizon_1_only",
+    "completed_stage_final_validation_loss": 0.1298,
+    "checkpoint_exported": false,
+    "manifest_exported": false
+  },
+  "evaluation": {
+    "official_protocol_used": false,
+    "reason": "No final candidate artifact exists; evaluating a partial resume checkpoint would violate candidate-management conventions.",
+    "sealed_test_used": false
+  },
+  "acceptance": {
+    "result": "not_evaluated",
+    "reason": "Persistent GPU execution is unavailable in this environment."
+  }
+}
+

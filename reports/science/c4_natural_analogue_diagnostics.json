@@ -1,0 +1,279 @@
+{
+  "schema_version": "1.0.0",
+  "purpose": "Read-only natural-analogue feasibility diagnostic; not counterfactual identification.",
+  "provenance": {
+    "dataset_sha256": "f37bdbd0bd44e6fe951adf36c9a08620075f9d17de391b04c97d61f06797903b",
+    "data_config_sha256": "30b0ce481488fe901ddd3dc627540de13aafa57ac1ee22d8329d74f3826d3680",
+    "script_sha256": "912999531f814d42bebe3cc5688307bb85049b30cbc2babc16f4dd2b68c0cea1",
+    "source_split": "train_only_2005_2017",
+    "seed": 42
+  },
+  "date_coverage": {
+    "unique_training_dates": 4747,
+    "first_state_date": "2005-01-01",
+    "last_state_date": "2017-12-30",
+    "query_years": [
+      2016,
+      2017
+    ],
+    "temporal_dependence_note": "Daily states are autocorrelated; queries are reported by year and are not independent events."
+  },
+  "matching_rules": {
+    "representation": "observed final-day regional mean and standard deviation, globally and over official Arabian/Bay masks",
+    "normalization": "donor-only z-score; all donors precede held-out query years",
+    "outcome": "observed one-day regional mean change",
+    "outcome_blind_selection": true,
+    "self_match": "impossible: donors are 2005-2015, queries are 2016-2017",
+    "future_features": false,
+    "sealed_validation_or_test_used": false
+  },
+  "negative_controls": {
+    "random_season": "season-matched random donors; tests whether nearest-state matching adds information",
+    "wind_mismatch": "season-matched donors with most different Arabian background wind; tests wind-regime relevance",
+    "persistence": "zero next-day change",
+    "climatology": "season-matched donor mean response"
+  },
+  "experiments": [
+    {
+      "query_count": 730,
+      "donor_count": 4017,
+      "query_years": [
+        2016,
+        2017
+      ],
+      "season_window_days": 31,
+      "k": 1,
+      "normalized_response_rmse": {
+        "nearest": 1.2404968738555908,
+        "random_season": 1.4116262197494507,
+        "wind_mismatch": 1.6103031635284424,
+        "persistence": 0.9912533164024353,
+        "climatology": 0.9845733642578125
+      },
+      "relative_to_persistence": {
+        "nearest": 1.2514428484917834,
+        "random_season": 1.4240822163124545,
+        "wind_mismatch": 1.6245122582517357,
+        "persistence": 1.0,
+        "climatology": 0.9932611048718945
+      },
+      "mean_nearest_distance": 0.3974574255820823,
+      "distance_p90": 0.5277346372604372,
+      "mean_unique_neighbors": 1.0,
+      "year_mse": {
+        "2016": 1830.6117989587003,
+        "2017": 2114.8507133787807
+      },
+      "channels": [
+        "t2m",
+        "tp",
+        "u10",
+        "v10",
+        "msl",
+        "tcwv"
+      ],
+      "response_layout": "mean next-day delta for each channel over [global, Arabian, Bay] regions"
+    },
+    {
+      "query_count": 730,
+      "donor_count": 4017,
+      "query_years": [
+        2016,
+        2017
+      ],
+      "season_window_days": 61,
+      "k": 1,
+      "normalized_response_rmse": {
+        "nearest": 1.2502135038375854,
+        "random_season": 1.4161134958267212,
+        "wind_mismatch": 1.5608493089675903,
+        "persistence": 0.9912533164024353,
+        "climatology": 0.9853591918945312
+      },
+      "relative_to_persistence": {
+        "nearest": 1.2612452166868875,
+        "random_season": 1.4286090874996866,
+        "wind_mismatch": 1.5746220296466649,
+        "persistence": 1.0,
+        "climatology": 0.9940538665441285
+      },
+      "mean_nearest_distance": 0.3956067218560062,
+      "distance_p90": 0.5191818714141846,
+      "mean_unique_neighbors": 1.0,
+      "year_mse": {
+        "2016": 1828.4089766955767,
+        "2017": 2101.798199040549
+      },
+      "channels": [
+        "t2m",
+        "tp",
+        "u10",
+        "v10",
+        "msl",
+        "tcwv"
+      ],
+      "response_layout": "mean next-day delta for each channel over [global, Arabian, Bay] regions"
+    },
+    {
+      "query_count": 730,
+      "donor_count": 4017,
+      "query_years": [
+        2016,
+        2017
+      ],
+      "season_window_days": 31,
+      "k": 5,
+      "normalized_response_rmse": {
+        "nearest": 0.9787817001342773,
+        "random_season": 1.082665205001831,
+        "wind_mismatch": 1.2122048139572144,
+        "persistence": 0.9912533164024353,
+        "climatology": 0.9845733642578125
+      },
+      "relative_to_persistence": {
+        "nearest": 0.9874183358968005,
+        "random_season": 1.0922184945934483,
+        "wind_mismatch": 1.2229011433290133,
+        "persistence": 1.0,
+        "climatology": 0.9932611048718945
+      },
+      "mean_nearest_distance": 0.43748868005732966,
+      "distance_p90": 0.5938331782817841,
+      "mean_unique_neighbors": 5.0,
+      "year_mse": {
+        "2016": 1184.783904487318,
+        "2017": 1230.7118396890032
+      },
+      "channels": [
+        "t2m",
+        "tp",
+        "u10",
+        "v10",
+        "msl",
+        "tcwv"
+      ],
+      "response_layout": "mean next-day delta for each channel over [global, Arabian, Bay] regions"
+    },
+    {
+      "query_count": 730,
+      "donor_count": 4017,
+      "query_years": [
+        2016,
+        2017
+      ],
+      "season_window_days": 61,
+      "k": 5,
+      "normalized_response_rmse": {
+        "nearest": 0.9800792932510376,
+        "random_season": 1.0789953470230103,
+        "wind_mismatch": 1.211576223373413,
+        "persistence": 0.9912533164024353,
+        "climatology": 0.9853591918945312
+      },
+      "relative_to_persistence": {
+        "nearest": 0.98872737879763,
+        "random_season": 1.088516254290092,
+        "wind_mismatch": 1.2222670061479317,
+        "persistence": 1.0,
+        "climatology": 0.9940538665441285
+      },
+      "mean_nearest_distance": 0.43417490455385754,
+      "distance_p90": 0.5873751997947694,
+      "mean_unique_neighbors": 5.0,
+      "year_mse": {
+        "2016": 1204.8512478500115,
+        "2017": 1238.549558369668
+      },
+      "channels": [
+        "t2m",
+        "tp",
+        "u10",
+        "v10",
+        "msl",
+        "tcwv"
+      ],
+      "response_layout": "mean next-day delta for each channel over [global, Arabian, Bay] regions"
+    },
+    {
+      "query_count": 730,
+      "donor_count": 4017,
+      "query_years": [
+        2016,
+        2017
+      ],
+      "season_window_days": 31,
+      "k": 10,
+      "normalized_response_rmse": {
+        "nearest": 0.9450773000717163,
+        "random_season": 1.0354481935501099,
+        "wind_mismatch": 1.1401458978652954,
+        "persistence": 0.9912533164024353,
+        "climatology": 0.9845733642578125
+      },
+      "relative_to_persistence": {
+        "nearest": 0.9534165328209887,
+        "random_season": 1.0445848466949612,
+        "wind_mismatch": 1.1502063892237326,
+        "persistence": 1.0,
+        "climatology": 0.9932611048718945
+      },
+      "mean_nearest_distance": 0.4629198534439688,
+      "distance_p90": 0.6223677992820741,
+      "mean_unique_neighbors": 10.0,
+      "year_mse": {
+        "2016": 1085.6126061241484,
+        "2017": 1130.57367005191
+      },
+      "channels": [
+        "t2m",
+        "tp",
+        "u10",
+        "v10",
+        "msl",
+        "tcwv"
+      ],
+      "response_layout": "mean next-day delta for each channel over [global, Arabian, Bay] regions"
+    },
+    {
+      "query_count": 730,
+      "donor_count": 4017,
+      "query_years": [
+        2016,
+        2017
+      ],
+      "season_window_days": 61,
+      "k": 10,
+      "normalized_response_rmse": {
+        "nearest": 0.9455679059028625,
+        "random_season": 1.0320707559585571,
+        "wind_mismatch": 1.1608514785766602,
+        "persistence": 0.9912533164024353,
+        "climatology": 0.9853591918945312
+      },
+      "relative_to_persistence": {
+        "nearest": 0.9539114676908429,
+        "random_season": 1.0411776070563485,
+        "wind_mismatch": 1.171094673145457,
+        "persistence": 1.0,
+        "climatology": 0.9940538665441285
+      },
+      "mean_nearest_distance": 0.4587398060380596,
+      "distance_p90": 0.6136567056179046,
+      "mean_unique_neighbors": 10.0,
+      "year_mse": {
+        "2016": 1110.6339417207437,
+        "2017": 1108.119411775044
+      },
+      "channels": [
+        "t2m",
+        "tp",
+        "u10",
+        "v10",
+        "msl",
+        "tcwv"
+      ],
+      "response_layout": "mean next-day delta for each channel over [global, Arabian, Bay] regions"
+    }
+  ],
+  "identifiability_limit": "Observed transitions condition on naturally co-occurring changes and unobserved forcings; they do not identify the causal effect of an imposed local perturbation."
+}

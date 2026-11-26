@@ -1,0 +1,107 @@
+{
+  "provenance": {
+    "c3a_sha256": "502956977a1bce67be2c512b5886c8c907b439dd57f86cd0926345622a55dde8",
+    "c5a_sha256": "35d2a35c0b98f0c53d884546d975616ccc7c1f47929391a16d3b3684f48e51e9",
+    "n_val_windows": 718,
+    "elapsed_seconds": 154.48
+  },
+  "group_a_26_gained_arabian": {
+    "count": 26,
+    "seasons": {
+      "JJAS": 21,
+      "non_JJAS": 5
+    },
+    "years": {
+      "2018": 18,
+      "2019": 8
+    },
+    "wind_dirs": {
+      "SW_monsoon": 23,
+      "NE_winter": 0,
+      "transitional": 3
+    },
+    "arabian_init_mean_wspd": 7.3553,
+    "bay_init_mean_t2m": 301.2441,
+    "bay_init_mean_tcwv": 57.7371,
+    "c3a_mean_max_z": 1.8657,
+    "c5a_mean_max_z": 2.0281,
+    "c3a_mean_day1_e": 228.9223,
+    "c5a_mean_day1_e": 207.657,
+    "c3a_mean_day4_e": 106.471,
+    "c5a_mean_day4_e": 88.4272,
+    "c3a_mean_day8_e": 83.4068,
+    "c5a_mean_day8_e": 91.057,
+    "c3a_mean_late_out": 3.6155,
+    "c5a_mean_late_out": 4.9636,
+    "c3a_cond1_pass": 24,
+    "c5a_cond1_pass": 26,
+    "c3a_cond2_pass": 0,
+    "c5a_cond2_pass": 26
+  },
+  "group_b_14_lost_bay_stability": {
+    "count": 14,
+    "seasons": {
+      "JJAS": 9,
+      "non_JJAS": 5
+    },
+    "years": {
+      "2018": 9,
+      "2019": 5
+    },
+    "wind_dirs": {
+      "SW_monsoon": 8,
+      "NE_winter": 0,
+      "transitional": 6
+    },
+    "arabian_init_mean_wspd": 6.5733,
+    "bay_init_mean_t2m": 301.4264,
+    "bay_init_mean_tcwv": 59.7818,
+    "c3a_mean_max_z": 3.773,
+    "c5a_mean_max_z": 5.8507,
+    "c3a_mean_day1_e": 129.7322,
+    "c5a_mean_day1_e": 196.1807,
+    "c3a_mean_day4_e": 208.4312,
+    "c5a_mean_day4_e": 309.2119,
+    "c3a_mean_day8_e": 80.8522,
+    "c5a_mean_day8_e": 132.1512,
+    "c3a_mean_late_out": 11.803,
+    "c5a_mean_late_out": 15.5757,
+    "c3a_cond1_pass": 14,
+    "c5a_cond1_pass": 13,
+    "c3a_cond2_pass": 13,
+    "c5a_cond2_pass": 11
+  },
+  "group_d_10_lost_arabian": {
+    "count": 10,
+    "seasons": {
+      "JJAS": 10,
+      "non_JJAS": 0
+    },
+    "years": {
+      "2018": 6,
+      "2019": 4
+    },
+    "wind_dirs": {
+      "SW_monsoon": 8,
+      "NE_winter": 0,
+      "transitional": 2
+    },
+    "arabian_init_mean_wspd": 8.7854,
+    "bay_init_mean_t2m": 301.0995,
+    "bay_init_mean_tcwv": 59.4901,
+    "c3a_mean_max_z": 2.0018,
+    "c5a_mean_max_z": 2.2442,
+    "c3a_mean_day1_e": 298.0665,
+    "c5a_mean_day1_e": 282.3279,
+    "c3a_mean_day4_e": 179.6801,
+    "c5a_mean_day4_e": 122.7456,
+    "c3a_mean_day8_e": 107.5363,
+    "c5a_mean_day8_e": 79.0428,
+    "c3a_mean_late_out": 6.757,
+    "c5a_mean_late_out": 5.1237,
+    "c3a_cond1_pass": 10,
+    "c5a_cond1_pass": 8,
+    "c3a_cond2_pass": 10,
+    "c5a_cond2_pass": 1
+  }
+}

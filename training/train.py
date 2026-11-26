@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 import hashlib
 import json
 from pathlib import Path
@@ -17,9 +18,105 @@ import xarray as xr
 from data_tools.audit import EXPECTED_CHANNELS, EXPECTED_LAT, EXPECTED_LON, EXPECTED_STATIC
 from data_tools.splits import assign_split_indices, build_consecutive_windows, parse_split_specs
 from inference.transforms import fit_transform_params, normalize_static_np
+from models.multiscale import MultiScaleBranchResCNN
 from models.transition import MonsoonResCNN
 from training.dataset import MonsoonWindowDataset
 from training.losses import compute_step_loss
+
+
+_APPROVED_C6A_ARCH: dict[str, int] = {
+    "in_history_days": 3,
+    "dynamic_channels": 6,
+    "static_channels": 2,
+    "hidden_channels": 48,
+    "num_blocks": 4,
+    "local_dilation": 1,
+    "large_dilation": 3,
+}
+_APPROVED_C6A_PARAMS = 179_286
+
+
+def _require_arch_int(arch: Mapping[str, Any], key: str, *, min_value: int = 1) -> int:
+    if key not in arch:
+        raise ValueError(f"Training architecture missing required field: {key}")
+    val = arch[key]
+    if isinstance(val, bool) or not isinstance(val, int):
+        raise ValueError(
+            f"Training architecture field {key!r} must be an integer, got {type(val).__name__}"
+        )
+    if val < min_value:
+        raise ValueError(f"Training architecture field {key!r} must be >= {min_value}, got {val}")
+    return val
+
+
+def build_training_model(model_cfg: Mapping[str, Any]) -> torch.nn.Module:
+    """Strictly instantiate and validate the training model from model_cfg."""
+    if not isinstance(model_cfg, Mapping) or "architecture" not in model_cfg:
+        raise ValueError("model_cfg must be a mapping containing an 'architecture' section")
+    arch = model_cfg["architecture"]
+    if not isinstance(arch, Mapping):
+        raise ValueError(f"model_cfg['architecture'] must be a mapping, got {type(arch).__name__}")
+
+    name = arch.get("name")
+    if not isinstance(name, str) or not name.strip():
+        raise ValueError(f"architecture.name must be a non-empty string, got {name!r}")
+
+    if name == "MonsoonResCNN":
+        for forbidden in ("local_dilation", "large_dilation"):
+            if forbidden in arch:
+                raise ValueError(
+                    f"MonsoonResCNN does not accept C6-A field {forbidden!r}; "
+                    "use name='MultiScaleBranchResCNN' for C6-A"
+                )
+        model = MonsoonResCNN(
+            history_days=_require_arch_int(arch, "in_history_days"),
+            dynamic_channels=_require_arch_int(arch, "dynamic_channels"),
+            static_channels=_require_arch_int(arch, "static_channels"),
+            hidden_channels=_require_arch_int(arch, "hidden_channels"),
+            num_blocks=_require_arch_int(arch, "num_blocks"),
+        )
+        if type(model) is not MonsoonResCNN:
+            raise RuntimeError("Architecture mismatch: expected MonsoonResCNN")
+        return model
+
+    if name == "MultiScaleBranchResCNN":
+        parsed = {k: _require_arch_int(arch, k) for k in _APPROVED_C6A_ARCH}
+        for key, expected in _APPROVED_C6A_ARCH.items():
+            if parsed[key] != expected:
+                raise ValueError(
+                    f"Unsupported MultiScaleBranchResCNN {key}={parsed[key]}; "
+                    f"approved C6-A configuration requires {expected}"
+                )
+        if "phase_dims" in arch and arch["phase_dims"] != 2:
+            raise ValueError(f"MultiScaleBranchResCNN requires phase_dims=2, got {arch['phase_dims']!r}")
+        if "kernel_size" in arch and arch["kernel_size"] != 3:
+            raise ValueError(f"MultiScaleBranchResCNN requires kernel_size=3, got {arch['kernel_size']!r}")
+        if "padding_mode" in arch and arch["padding_mode"] != "replicate":
+            raise ValueError(
+                f"MultiScaleBranchResCNN requires padding_mode='replicate', got {arch['padding_mode']!r}"
+            )
+        if "predict_residual" in arch and arch["predict_residual"] is not True:
+            raise ValueError(
+                f"MultiScaleBranchResCNN requires predict_residual=True, got {arch['predict_residual']!r}"
+            )
+
+        model = MultiScaleBranchResCNN(
+            history_days=parsed["in_history_days"],
+            dynamic_channels=parsed["dynamic_channels"],
+            static_channels=parsed["static_channels"],
+            hidden_channels=parsed["hidden_channels"],
+            num_blocks=parsed["num_blocks"],
+            local_dilation=parsed["local_dilation"],
+            large_dilation=parsed["large_dilation"],
+        )
+        param_count = sum(p.numel() for p in model.parameters())
+        if type(model) is not MultiScaleBranchResCNN or param_count != _APPROVED_C6A_PARAMS:
+            raise RuntimeError(
+                f"C6-A validation failed: type={type(model).__name__}, params={param_count}"
+            )
+        return model
+
+    raise ValueError(f"Unsupported training architecture name: {name!r}")
 
 
 def _sha256_file(path: Path) -> str:
@@ -49,6 +146,9 @@ def save_training_checkpoint(
     global_step: int,
     best_val_loss: float,
     metadata: dict[str, Any] | None = None,
+    best_state: dict[str, torch.Tensor] | None = None,
+    history_log: list[dict[str, Any]] | None = None,
+    dl_gen_state: torch.Tensor | None = None,
 ) -> None:
     """Persist full resumable training state (model, optimizer, scheduler, RNGs, provenance)."""
     path = Path(path)
@@ -64,6 +164,10 @@ def save_training_checkpoint(
         "rng_python": random.getstate(),
         "rng_numpy": np.random.get_state(),
         "rng_torch": torch.get_rng_state(),
+        "rng_cuda": torch.cuda.get_rng_state_all() if torch.cuda.is_available() else None,
+        "best_state": best_state,
+        "history_log": history_log,
+        "dl_gen_state": dl_gen_state,
         "metadata": metadata or {},
     }
     torch.save(payload, path)
@@ -75,10 +179,37 @@ def load_training_checkpoint(
     optimizer: torch.optim.Optimizer | None = None,
     scheduler: torch.optim.lr_scheduler.LRScheduler | None = None,
     restore_rng: bool = True,
+    require_optimizer: bool = False,
+    require_scheduler: bool = False,
 ) -> dict[str, Any]:
     """Restore model, optimizer, scheduler, and RNG states from a training checkpoint."""
     ckpt = torch.load(path, map_location="cpu", weights_only=False)
-    model.load_state_dict(ckpt["model_state_dict"])
+    if not isinstance(ckpt, Mapping) or "model_state_dict" not in ckpt:
+        raise ValueError(f"Corrupt training checkpoint (missing model_state_dict): {path}")
+
+    meta = ckpt.get("metadata") or {}
+    if not isinstance(meta, Mapping):
+        raise ValueError(f"Corrupt training checkpoint metadata in {path}")
+    ckpt_arch = meta.get("architecture_name")
+    if ckpt_arch is not None and ckpt_arch != type(model).__name__:
+        raise ValueError(
+            f"Checkpoint architecture mismatch: checkpoint has {ckpt_arch!r}, "
+            f"target model is {type(model).__name__!r}"
+        )
+    ckpt_params = meta.get("parameter_count")
+    actual_params = sum(p.numel() for p in model.parameters())
+    if ckpt_params is not None and int(ckpt_params) != actual_params:
+        raise ValueError(
+            f"Checkpoint parameter count mismatch: checkpoint has {ckpt_params}, "
+            f"target model has {actual_params}"
+        )
+
+    if (require_optimizer or optimizer is not None) and not ckpt.get("optimizer_state_dict"):
+        raise ValueError(f"Training checkpoint missing required optimizer_state_dict: {path}")
+    if (require_scheduler or scheduler is not None) and ckpt.get("scheduler_state_dict") is None:
+        raise ValueError(f"Training checkpoint missing required scheduler_state_dict: {path}")
+
+    model.load_state_dict(ckpt["model_state_dict"], strict=True)
     if optimizer is not None and "optimizer_state_dict" in ckpt:
         optimizer.load_state_dict(ckpt["optimizer_state_dict"])
     if scheduler is not None and ckpt.get("scheduler_state_dict") is not None:
@@ -90,11 +221,13 @@ def load_training_checkpoint(
             np.random.set_state(ckpt["rng_numpy"])
         if "rng_torch" in ckpt:
             torch.set_rng_state(ckpt["rng_torch"])
-    return ckpt
+        if ckpt.get("rng_cuda") is not None and torch.cuda.is_available():
+            torch.cuda.set_rng_state_all(ckpt["rng_cuda"])
+    return dict(ckpt)
 
 
 def _run_epoch(
-    model: MonsoonResCNN,
+    model: torch.nn.Module,
     loader: DataLoader,
     static_tensor: torch.Tensor,
     horizon: int,
@@ -201,27 +334,61 @@ def train_and_export(
     artifacts_out_dir: Path | None = None,
     export_demo: bool = True,
     device: str = "cpu",
+    resume_checkpoint_path: Path | None = None,
 ) -> dict[str, Any]:
-    """Train MonsoonResCNN on 2005-2017, select by 2018-2019 val loss, and export candidate artifacts."""
+    """Train configured model on 2005-2017, select by 2018-2019 val loss, and export candidate artifacts."""
     import time as _time
 
     t_start = _time.perf_counter()
     seed = int(train_cfg["seed"])
     set_deterministic_seed(seed)
+    model = build_training_model(model_cfg).to(device)
+    arch = model_cfg["architecture"]
+
+    if arch["name"] != "MonsoonResCNN":
+        if checkpoint_out_dir is None or artifacts_out_dir is None:
+            raise ValueError(
+                f"Non-baseline architecture {arch['name']!r} requires explicit "
+                "checkpoint_out_dir and artifacts_out_dir to protect default C3-A paths"
+            )
+        protected_dirs = {
+            (repo_root / "checkpoints").resolve(),
+            (repo_root / "artifacts").resolve(),
+            (repo_root / "checkpoints" / "candidates" / "c3" / "c3a").resolve(),
+            (repo_root / "artifacts" / "candidates" / "c3" / "c3a").resolve(),
+            (repo_root / "checkpoints" / "candidates" / "c5" / "c5a_retry").resolve(),
+            (repo_root / "artifacts" / "candidates" / "c5" / "c5a_retry").resolve(),
+        }
+        if Path(checkpoint_out_dir).resolve() in protected_dirs or Path(artifacts_out_dir).resolve() in protected_dirs:
+            raise ValueError(
+                f"Output directory collides with protected C3-A/C5-A path: "
+                f"ckpt={checkpoint_out_dir}, art={artifacts_out_dir}"
+            )
 
     ds_cfg = data_cfg["dataset"]
     sp_cfg = data_cfg["splits"]
-    arch = model_cfg["architecture"]
     loss_cfg = train_cfg["loss_weights"]
 
     nc_path = (repo_root / ds_cfg["external_data_dir"] / ds_cfg["nc_filename"]).resolve()
     with xr.open_dataset(nc_path) as ds:
-        data_phys = np.asarray(ds["data"].values, dtype=np.float32)
+        # Read time metadata first, then materialize only approved training and
+        # validation samples.  The sealed test period must never enter memory.
+        all_dates = pd.to_datetime(ds["time"].values).normalize()
+        specs = parse_split_specs(sp_cfg)
+        approved_mask = (
+            ((all_dates >= specs["train"].start) & (all_dates <= specs["train"].end))
+            | ((all_dates >= specs["val"].start) & (all_dates <= specs["val"].end))
+        )
+        approved_indices = np.flatnonzero(approved_mask)
+        if len(approved_indices) == 0:
+            raise ValueError("No approved train/validation samples found in dataset")
+        data_phys = np.asarray(ds["data"].isel(time=approved_indices).values, dtype=np.float32)
         static_phys = np.asarray(ds["static"].values, dtype=np.float32)
-        dates = pd.to_datetime(ds["time"].values).normalize()
+        dates = all_dates[approved_indices]
 
-    specs = parse_split_specs(sp_cfg)
     split_indices = assign_split_indices(dates, specs)
+    if len(split_indices["test"]) != 0:
+        raise AssertionError("Sealed test samples reached the training data path")
     history_days = int(sp_cfg["history_days"])
 
     # Fit normalization strictly on training split (2005-2017)
@@ -232,14 +399,6 @@ def train_and_export(
         static_channels=EXPECTED_STATIC,
     )
     static_norm = torch.from_numpy(normalize_static_np(static_phys, transform_params)).to(device)
-
-    model = MonsoonResCNN(
-        history_days=int(arch["in_history_days"]),
-        dynamic_channels=int(arch["dynamic_channels"]),
-        static_channels=int(arch["static_channels"]),
-        hidden_channels=int(arch["hidden_channels"]),
-        num_blocks=int(arch["num_blocks"]),
-    ).to(device)
 
     base_lr = float(train_cfg.get("learning_rate") or train_cfg["optimizer"]["learning_rate"])
     weight_decay = float(train_cfg.get("weight_decay") or train_cfg["optimizer"]["weight_decay"])
@@ -253,13 +412,52 @@ def train_and_export(
     best_state: dict[str, torch.Tensor] | None = None
     history_log: list[dict[str, Any]] = []
     global_step = 0
+    start_stage_idx = 0
+    start_epoch_in_stage = 1
+    mid_stage_resume_ckpt: dict[str, Any] | None = None
+
+    if resume_checkpoint_path is not None:
+        resume_p = Path(resume_checkpoint_path)
+        if not resume_p.is_file():
+            raise FileNotFoundError(f"Resume checkpoint not found: {resume_p}")
+        resumed_ckpt = load_training_checkpoint(
+            resume_p,
+            model=model,
+            optimizer=None,
+            scheduler=None,
+            restore_rng=True,
+            require_optimizer=True,
+            require_scheduler=True,
+        )
+        resumed_stage = int(resumed_ckpt["stage_idx"])
+        resumed_epoch = int(resumed_ckpt["epoch"])
+        if not (0 <= resumed_stage < len(stages)):
+            raise ValueError(f"Invalid resumed stage_idx={resumed_stage} for {len(stages)} stages")
+        stage_total_epochs = int(stages[resumed_stage]["epochs"])
+        if not (0 <= resumed_epoch <= stage_total_epochs):
+            raise ValueError(
+                f"Invalid resumed epoch={resumed_epoch} for stage {resumed_stage} "
+                f"(expected 0..{stage_total_epochs})"
+            )
+        global_step = int(resumed_ckpt["global_step"])
+        best_val_loss = float(resumed_ckpt.get("best_val_loss", float("inf")))
+        best_state = resumed_ckpt.get("best_state")
+        history_log = list(resumed_ckpt.get("history_log") or [])
+        if resumed_epoch >= stage_total_epochs:
+            start_stage_idx = resumed_stage + 1
+            start_epoch_in_stage = 1
+        else:
+            start_stage_idx = resumed_stage
+            start_epoch_in_stage = resumed_epoch + 1
+            mid_stage_resume_ckpt = resumed_ckpt
 
     ckpt_dir = Path(checkpoint_out_dir) if checkpoint_out_dir else (repo_root / "checkpoints")
     art_dir = Path(artifacts_out_dir) if artifacts_out_dir else (repo_root / "artifacts")
     ckpt_dir.mkdir(parents=True, exist_ok=True)
     art_dir.mkdir(parents=True, exist_ok=True)
 
-    for stage_idx, stage in enumerate(stages):
+    for stage_idx in range(start_stage_idx, len(stages)):
+        stage = stages[stage_idx]
         horizon = int(stage["horizon"])
         epochs = int(stage["epochs"])
         lr = base_lr * float(stage["lr_scale"])
@@ -277,8 +475,17 @@ def train_and_export(
         optimizer = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=weight_decay)
         scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=max(epochs, 1))
 
+        epoch_begin = 1
+        if mid_stage_resume_ckpt is not None and stage_idx == start_stage_idx:
+            optimizer.load_state_dict(mid_stage_resume_ckpt["optimizer_state_dict"])
+            scheduler.load_state_dict(mid_stage_resume_ckpt["scheduler_state_dict"])
+            if mid_stage_resume_ckpt.get("dl_gen_state") is not None:
+                dl_gen.set_state(mid_stage_resume_ckpt["dl_gen_state"])
+            epoch_begin = start_epoch_in_stage
+            mid_stage_resume_ckpt = None
+
         stage_best = float("inf")
-        for epoch in range(1, epochs + 1):
+        for epoch in range(epoch_begin, epochs + 1):
             current_lr = float(optimizer.param_groups[0]["lr"])
             tr_loss, global_step, tr_diag = _run_epoch(
                 model,
@@ -334,6 +541,27 @@ def train_and_export(
                 best_val_loss = va_loss
                 best_state = {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}
 
+            save_training_checkpoint(
+                ckpt_dir / "resume_latest.pt",
+                model=model,
+                optimizer=optimizer,
+                scheduler=scheduler,
+                stage_idx=stage_idx,
+                epoch=epoch,
+                global_step=global_step,
+                best_val_loss=best_val_loss,
+                best_state=best_state,
+                history_log=history_log,
+                dl_gen_state=dl_gen.get_state(),
+                metadata={
+                    "horizon": horizon,
+                    "seed": seed,
+                    "architecture_name": type(model).__name__,
+                    "architecture": dict(arch),
+                    "parameter_count": sum(p.numel() for p in model.parameters()),
+                },
+            )
+
         save_training_checkpoint(
             ckpt_dir / f"resume_stage{stage_idx + 1}_h{horizon}.pt",
             model=model,
@@ -343,7 +571,16 @@ def train_and_export(
             epoch=epochs,
             global_step=global_step,
             best_val_loss=best_val_loss,
-            metadata={"horizon": horizon, "seed": seed},
+            best_state=best_state,
+            history_log=history_log,
+            dl_gen_state=dl_gen.get_state(),
+            metadata={
+                "horizon": horizon,
+                "seed": seed,
+                "architecture_name": type(model).__name__,
+                "architecture": dict(arch),
+                "parameter_count": sum(p.numel() for p in model.parameters()),
+            },
         )
 
     if best_state is None:

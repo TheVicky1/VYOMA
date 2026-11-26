@@ -18,10 +18,10 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from data_tools.splits import assign_split_indices, parse_split_specs  # noqa: E402
-from training.train import train_and_export  # noqa: E402
+from training.train import build_training_model, train_and_export  # noqa: E402
 
 FROZEN_HASHES = {
-    "H1": ("checkpoints/model.pt", "b27bcf19ee324ed5ba478bf7b929b65ed6579d920f21cea508f47e5c91c7fc9a"),
+    "H1": ("checkpoints/model.pt", "502956977a1bce67be2c512b5886c8c907b439dd57f86cd0926345622a55dde8"),
     "C1": ("checkpoints/candidates/c1/model.pt", "2d0de7a9c20e0883b6eb1c9e25550c44e3900d8f7463dc38f3738272c140f61a"),
     "C2": ("checkpoints/candidates/c2/model.pt", "f80c6357ecc4b351d2ee5ffc739f9c64dc24adad0b23eb6f468a302edf1da098"),
 }
@@ -34,6 +34,11 @@ def _sha256(path: Path) -> str:
 def main() -> int:
     parser = argparse.ArgumentParser(description="Run V4-C3 GPU training with strict preflight checks")
     parser.add_argument("--config", required=True, help="Path to C3 YAML config (e.g., configs/ml/c3a.yaml)")
+    parser.add_argument(
+        "--preflight-only",
+        action="store_true",
+        help="Verify GPU, protected hashes, architecture, and output paths without opening data or training.",
+    )
     args = parser.parse_args()
 
     if not torch.cuda.is_available():
@@ -67,8 +72,17 @@ def main() -> int:
     if (ckpt_dir / "model.pt").exists():
         raise RuntimeError(f"Refusing to overwrite existing checkpoint at {ckpt_dir / 'model.pt'}")
 
-    data_cfg = yaml.safe_load((REPO_ROOT / c3_cfg["data_config"]).read_text(encoding="utf-8"))
     model_cfg = yaml.safe_load((REPO_ROOT / c3_cfg["model_config"]).read_text(encoding="utf-8"))
+    model = build_training_model(model_cfg)
+    parameter_count = sum(p.numel() for p in model.parameters())
+    print(f"Architecture verified: {type(model).__name__} | parameters={parameter_count}")
+    print(f"Output paths verified: checkpoint={ckpt_dir} | artifacts={art_dir}")
+
+    if args.preflight_only:
+        print("Preflight complete; no dataset opened and no training started.")
+        return 0
+
+    data_cfg = yaml.safe_load((REPO_ROOT / c3_cfg["data_config"]).read_text(encoding="utf-8"))
 
     # Verify train/val/test separation before training
     ds_cfg = data_cfg["dataset"]

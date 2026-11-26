@@ -1,0 +1,50 @@
+{
+  "note": "All dynamic diagnostics below are UNTRAINED random-init verification metrics.",
+  "baseline": {
+    "class_name": "MonsoonResCNN",
+    "trainable_params": 179286,
+    "conv2d_layers": 10,
+    "theoretical_rf": "21x21 (radius 10)",
+    "empirical_untrained_rf": {
+      "grid_size": "45x45",
+      "center": [
+        22,
+        22
+      ],
+      "max_nonzero_chebyshev_radius": 10,
+      "effective_rf_diameter": 21,
+      "zero_beyond_radius": true
+    },
+    "untrained_diagnostics": {
+      "untrained_border_rms": 0.9624032974243164,
+      "untrained_interior_rms": 0.9512410163879395,
+      "untrained_border_interior_ratio": 1.01173444042368,
+      "untrained_hf_total_energy_ratio": 1.1984848908695722
+    }
+  },
+  "candidate_c6a": {
+    "class_name": "MultiScaleBranchResCNN",
+    "trainable_params": 179286,
+    "param_overhead_pct": 0.0,
+    "conv2d_layers": 14,
+    "theoretical_rf_large_path": "37x37 (radius 18)",
+    "theoretical_rf_local_path": "21x21 (radius 10)",
+    "empirical_untrained_rf": {
+      "grid_size": "45x45",
+      "center": [
+        22,
+        22
+      ],
+      "max_nonzero_chebyshev_radius": 18,
+      "effective_rf_diameter": 37,
+      "zero_beyond_radius": true
+    },
+    "untrained_diagnostics": {
+      "untrained_border_rms": 0.47630998492240906,
+      "untrained_interior_rms": 0.46642327308654785,
+      "untrained_border_interior_ratio": 1.0211968664629767,
+      "untrained_hf_total_energy_ratio": 2.1098485298646423
+    },
+    "c3a_checkpoint_strict_load_error": "Error(s) in loading state_dict for MultiScaleBranchResCNN:"
+  }
+}

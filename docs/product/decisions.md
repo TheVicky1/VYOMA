@@ -32,3 +32,9 @@
    **Resolution:** No. Python's `isinstance(True, int)` is true, but bool is rejected as HTTP 422 to prevent contract ambiguity.
 2. **Question:** Should we ever return partial steps if execution is interrupted?  
    **Resolution:** No. Either the complete requested steps are returned with HTTP 200, or an HTTP 422/500 error is returned. Never return a partial rollout.
+
+---
+
+## 3. Model Research Freeze (C6-A)
+
+**Decision:** Retain C3-A (`MonsoonResCNN`, SHA-256 `502956977a1bce67be2c512b5886c8c907b439dd57f86cd0926345622a55dde8`) as production. C5-A and C6-A are completed, non-promoted research candidates. C6-A improved forecast and Arabian-propagation diagnostics but failed the predeclared Bay warm-ocean stability gate (617/718 passed-all versus C3-A's 703/718). Further model training requires explicit authorization and a measurable complete-system failure. See `reports/science/final_model_research_audit.md`.
