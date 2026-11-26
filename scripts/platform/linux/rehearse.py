@@ -27,7 +27,8 @@ def main():
     server = None
     stage = 'preflight'
     try:
-        sys.path.insert(0,'/sub/scripts/platform')
+        sys.path.insert(0, '/sub')
+        sys.path.insert(0, '/sub/scripts/platform')
         from release_manifest import generate, verify
         from check_official import verify_sources
         verify_sources('/opt/official')
@@ -49,7 +50,27 @@ def main():
             (OUT / f'{label}.txt').write_text(cp.stdout + cp.stderr)
             if cp.returncode:
                 raise RuntimeError(f'{label} failed')
-        # Verify the repo really is unwritable to our non-root uid.
+        # Verify non-root UID, writable /tmp, read-only rootfs, read-only /sub, and blocked external network.
+        uid = os.getuid()
+        result['uid'] = uid
+        if uid != 10001:
+            raise RuntimeError(f'Expected non-root UID 10001, got {uid}')
+        result['non_root_execution'] = 'PASS'
+
+        tmp_probe = OUT / '.tmp-write-probe'
+        tmp_probe.write_text('ok')
+        tmp_probe.unlink()
+        result['tmp_writable'] = 'PASS'
+
+        try:
+            with open('/opt/.rootfs-write-probe', 'w') as f:
+                f.write('unexpected')
+        except OSError:
+            result['rootfs_read_only'] = 'PASS'
+        else:
+            os.unlink('/opt/.rootfs-write-probe')
+            raise RuntimeError('Root filesystem is writable; expected --read-only')
+
         try:
             with open('/sub/.rehearsal-write-probe', 'w') as f:
                 f.write('unexpected writable mount')
@@ -58,6 +79,15 @@ def main():
         else:
             os.unlink('/sub/.rehearsal-write-probe')
             raise RuntimeError('Repository is writable; use the documented read-only mount')
+
+        import socket
+        try:
+            sock = socket.create_connection(('1.1.1.1', 80), timeout=1.0)
+            sock.close()
+        except OSError:
+            result['external_network_blocked'] = 'PASS'
+        else:
+            raise RuntimeError('External network access succeeded; expected --network none')
         result['cpu_quota'] = read_cgroup('cpu.max')
         if result['cpu_quota']=='unavailable':
             result['cpu_quota']=read_cgroup('cpu/cpu.cfs_quota_us')+' '+read_cgroup('cpu/cpu.cfs_period_us')
