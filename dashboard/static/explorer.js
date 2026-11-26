@@ -13,6 +13,10 @@ let alternateRuns={},revisions={},scenarioConfigs={},currentContext=null;
 let geography=null,geoError=false,activeView='explore',mapWorld='prime',lastImpact=null;
 let selectedRegion={row:16,col:14,name:'Central India',location:'central'};
 let sharedScale=[0,1],playback=null;
+let terrainSurface=null,climateSurface=null,satelliteSurface=null,surroundingSurface=null;
+const mapCamera={zoom:1,lon:83,lat:22};
+let mapDrag=null,suppressMapClick=false;
+const geometryCache=new WeakMap();
 const number=id=>Number($(id).value);
 const selectedId=()=>$('alternate-slot').value;
 const displayValue=(v,ch,delta=false)=>ch===0&&!delta?v-273.15:ch===4?v/100:v;
@@ -29,6 +33,7 @@ function updateControls(){
   $('run-help').textContent=!activeRolloutPrime?'Load weather first.':activeRolloutAlt?'Result saved. Run again to update.':'Ready to run.';
   $('compare-prompt').hidden=!!activeRolloutAlt;
   $('impact-empty').hidden=!!lastImpact;
+  updateZoomControls();
   document.body.classList.toggle('working',busy);
   $('main-content').setAttribute('aria-busy',String(busy));
 }
@@ -125,19 +130,19 @@ function regionDescription(){const b=regionBounds();return `${b.lat_min.toFixed(
 function updateRegionLabels(){
   const lat=6.5+selectedRegion.row,lon=65.5+selectedRegion.col,b=regionBounds();
   $('region-name').textContent=selectedRegion.name;$('impact-region-name').textContent=selectedRegion.name;$('region-coordinates').textContent=`Grid centre ${lat.toFixed(1)}°N, ${lon.toFixed(1)}°E`;
-  $('region-footprint').textContent=`${(b.lat_max-b.lat_min)*(b.lon_max-b.lon_min)} model cells · ${regionDescription()}. Not an administrative boundary.`;
+  $('region-footprint').textContent=`${(b.lat_max-b.lat_min)*(b.lon_max-b.lon_min)} model cells · ${regionDescription()}. Not a city or state boundary.`;
   $('location-select').value=selectedRegion.location??'custom';
 }
 async function selectRegion(lat,lon,name,location){
   if(busy)return;
   selectedRegion={row:Math.max(0,Math.min(31,Math.floor(lat-6))),col:Math.max(0,Math.min(35,Math.floor(lon-65))),name:name??'Selected map region',location:location??'custom'};
-  clearImpact();updateRegionLabels();renderActiveMaps();
+  keepSelectedVisible();clearImpact();updateRegionLabels();renderActiveMaps();
   if(activeRolloutPrime)await runOperation(async()=>{await loadImpact();statusText(`Regional impact ready · ${selectedRegion.name} · ${regionDescription()}.`);},'Calculating rainfall for your selected model cells…');
   else statusText('Region selected. Load weather to calculate its rainfall.');
 }
 function chooseLocation(key){const place=LOCATIONS[key];if(place)selectRegion(place.lat,place.lon,place.name,key);}
 function resizeRegion(){if(busy)return;clearImpact();updateRegionLabels();renderActiveMaps();if(activeRolloutPrime)runOperation(async()=>{await loadImpact();statusText('Regional area updated. Forecasts are unchanged; rainfall was reaggregated.');});}
-function refreshPointValues(){const r=selectedRegion.row,c=selectedRegion.col;if(!activeRolloutPrime){$('region-day-weather').textContent='The selected day’s grid-cell values will appear here.';return;}const world=activeRolloutAlt??activeRolloutPrime;const label=activeRolloutAlt?'What-if':'Original';$('region-day-weather').textContent=`Day ${currentDay+1} · ${label} at centre cell: ${world[currentDay][1][r][c].toFixed(2)} mm rain/day · ${displayValue(world[currentDay][0][r][c],0).toFixed(1)}°C. Regional totals use all selected cells.`;}
+function refreshPointValues(){const r=selectedRegion.row,c=selectedRegion.col;if(!activeRolloutPrime){$('region-day-weather').textContent='Load weather to see daily values.';return;}const world=activeRolloutAlt??activeRolloutPrime;const label=activeRolloutAlt?'What-if':'Original';$('region-day-weather').textContent=`Day ${currentDay+1} · ${label}: ${world[currentDay][1][r][c].toFixed(2)} mm/day rain · ${displayValue(world[currentDay][0][r][c],0).toFixed(1)}°C.`;}
 async function loadImpact(){
   if(!activeRolloutPrime)return;
   const body={scenario_id:activeRolloutAlt?selectedId():'prime',compare_with_prime:!!activeRolloutAlt,region_bounds:regionBounds()};
@@ -150,7 +155,7 @@ async function loadImpact(){
   $('impact-diff').textContent=comparison?signed(comparison.delta_cumulative_mm)+' mm':'—';
   $('impact-percent').textContent=comparison?(comparison.percentage_change===null?'Percentage undefined: original rainfall is zero.':signed(comparison.percentage_change)+'% versus original'):'Run a what-if to compare';
   $('region-prime-rain').replaceChildren(document.createTextNode(p.toFixed(1)));const unit=document.createElement('small');unit.textContent=' mm';$('region-prime-rain').append(unit);
-  $('region-period').textContent=`Across ${currentSteps} forecast days · regional mean`;
+  $('region-period').textContent=`${currentSteps}-day total · area average`;
   $('region-change').textContent=comparison?signed(comparison.delta_cumulative_mm)+' mm'+(comparison.percentage_change===null?'':` (${signed(comparison.percentage_change)}%)`):'Run a what-if to compare';
   $('impact-description').textContent=`${regionDescription()} · ${currentSteps} forecast days · latitude-weighted selected-cell mean. Original shown in teal; what-if in amber.`;
   $('impact-heavy').textContent=`${data.impact.benchmark_heavy_days} heavy-rain days ${comparison?'in the what-if':'in the original'} (regional daily mean above 10 mm/day).`;
@@ -194,15 +199,15 @@ function renderSoilProxy(container,proxy){
 }
 function drawRainChart(){
   const canvas=$('rain-chart'),ctx=canvas.getContext('2d');const width=Math.max(280,Math.round(canvas.getBoundingClientRect().width||1000)),height=240,dpr=Math.min(2,window.devicePixelRatio||1);canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,width,height);
-  if(!lastImpact){ctx.font='13px sans-serif';ctx.fillStyle='#72869C';ctx.fillText('Load weather to see the daily rainfall curve.',42,80);return;}
+  if(!lastImpact){ctx.font='13px sans-serif';ctx.fillStyle='#3b5d72';ctx.fillText('Load weather to see the daily rainfall curve.',42,80);return;}
   const c=lastImpact.comparison,alt=lastImpact.impact.timeseries.daily_mean_rainfall_mm_day,prime=c?alt.map((v,i)=>v-c.daily_differences_mm_day[i]):alt;
   const max=Math.max(1,...prime,...(c?alt:[]))*1.12,left=42,right=width-12,top=18,bottom=height-32;
   ctx.font='11px sans-serif';ctx.textAlign='right';
-  for(let i=0;i<=4;i++){const y=bottom-(bottom-top)*i/4;ctx.strokeStyle='rgba(148,180,210,0.12)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(right,y);ctx.stroke();ctx.fillStyle='#72869C';ctx.fillText((max*i/4).toFixed(1),left-8,y+4);}
+  for(let i=0;i<=4;i++){const y=bottom-(bottom-top)*i/4;ctx.strokeStyle='rgba(148,180,210,0.12)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(right,y);ctx.stroke();ctx.fillStyle='#3b5d72';ctx.fillText((max*i/4).toFixed(1),left-8,y+4);}
   const x=i=>left+(right-left)*(prime.length===1?.5:i/(prime.length-1));
   [prime,c?alt:null].forEach((values,index)=>{
     if(!values)return;
-    const color=index?'#F59E0B':'#38BDF8';
+    const color=index?'#936125':'#236a91';
     const fillGrad=ctx.createLinearGradient(0,top,0,bottom);
     fillGrad.addColorStop(0,index?'rgba(245,158,11,0.2)':'rgba(56,189,248,0.2)');
     fillGrad.addColorStop(1,'transparent');
@@ -215,14 +220,34 @@ function drawRainChart(){
     ctx.stroke();
     values.forEach((v,i)=>{const y=bottom-v/max*(bottom-top);ctx.beginPath();ctx.arc(x(i),y,3.5,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#05070B';ctx.lineWidth=1.5;ctx.stroke();});
   });
-  ctx.textAlign='center';ctx.fillStyle='#72869C';const stride=Math.max(1,Math.ceil(prime.length/Math.max(2,Math.floor(width/65))));prime.forEach((v,i)=>{if(i%stride===0||i===prime.length-1)ctx.fillText('Day '+(i+1),x(i),height-10);});
+  ctx.textAlign='center';ctx.fillStyle='#3b5d72';const stride=Math.max(1,Math.ceil(prime.length/Math.max(2,Math.floor(width/65))));prime.forEach((v,i)=>{if(i%stride===0||i===prime.length-1)ctx.fillText('Day '+(i+1),x(i),height-10);});
 }
 
-function projection(canvas){return {x:lon=>(lon-65)/36*canvas.width,y:lat=>(38-lat)/32*canvas.height};}
-function traceGeometry(ctx,geometry,project){
-  const polygons=geometry.type==='Polygon'?[geometry.coordinates]:geometry.type==='MultiPolygon'?geometry.coordinates:[];
-  ctx.beginPath();for(const polygon of polygons)for(const ring of polygon){ring.forEach(([lon,lat],i)=>i?ctx.lineTo(project.x(lon),project.y(lat)):ctx.moveTo(project.x(lon),project.y(lat)));ctx.closePath();}
+function mapViewport(canvas){
+  if(canvas.id!=='canvas-main')return {west:65,east:101,south:6,north:38};
+  const aspect=canvas.width/canvas.height,latSpan=Math.max(32,36/aspect)/mapCamera.zoom,lonSpan=latSpan*aspect;
+  return {west:mapCamera.lon-lonSpan/2,east:mapCamera.lon+lonSpan/2,south:mapCamera.lat-latSpan/2,north:mapCamera.lat+latSpan/2};
 }
+function projection(canvas){const b=mapViewport(canvas);return {x:lon=>(lon-b.west)/(b.east-b.west)*canvas.width,y:lat=>(b.north-lat)/(b.north-b.south)*canvas.height};}
+function drawSurface(ctx,image,project,bounds){ctx.drawImage(image,project.x(bounds[0]),project.y(bounds[3]),project.x(bounds[2])-project.x(bounds[0]),project.y(bounds[1])-project.y(bounds[3]));}
+function updateZoomControls(){
+  $('map-zoom-in').disabled=busy||mapCamera.zoom>=8;$('map-zoom-out').disabled=busy||mapCamera.zoom<=1;
+  $('map-zoom-level').textContent=mapCamera.zoom.toFixed(1)+'×';
+  $('canvas-main').style.touchAction=mapCamera.zoom>1?'none':'pan-y';
+  $('canvas-main').classList.toggle('zoomed',mapCamera.zoom>1);
+}
+function keepSelectedVisible(){
+  if(mapCamera.zoom<=1)return;const b=mapViewport($('canvas-main')),lon=65.5+selectedRegion.col,lat=6.5+selectedRegion.row;
+  if(lon<b.west||lon>b.east||lat<b.south||lat>b.north){mapCamera.lon=lon;mapCamera.lat=lat;constrainCamera();}
+}
+function constrainCamera(){
+  const b=mapViewport($('canvas-main')),dx=(b.east-b.west)/2,dy=(b.north-b.south)/2;
+  mapCamera.lon=dx<38?Math.max(45+dx,Math.min(121-dx,mapCamera.lon)):83;
+  mapCamera.lat=dy<22.5?Math.max(dy,Math.min(45-dy,mapCamera.lat)):22.5;
+}
+function zoomMap(factor){if(busy||!Number.isFinite(factor)||factor<=0)return;mapCamera.zoom=Math.max(1,Math.min(8,mapCamera.zoom*factor));if(mapCamera.zoom===1){mapCamera.lon=83;mapCamera.lat=22;}else constrainCamera();$('map-tooltip').hidden=true;renderActiveMaps();}
+function fitIndia(){mapCamera.zoom=1;mapCamera.lon=83;mapCamera.lat=22;$('map-tooltip').hidden=true;renderActiveMaps();}
+
 function colorAt(t,delta,ch){
   const palettes=delta?['#38bdf8','#091322','#f59e0b']:ch===0?['#1e3a8a','#0d9488','#d97706','#dc2626']:ch===4?['#0d2238','#3b82f6','#93c5fd']:['#0a2540','#175a7a','#22a0a0','#48ca90','#f6e05e'];
   t=Math.max(0,Math.min(1,t));const n=t*(palettes.length-1),i=Math.min(palettes.length-2,Math.floor(n)),f=n-i;
@@ -230,14 +255,44 @@ function colorAt(t,delta,ch){
 }
 function absoluteScale(ch){let min=Infinity,max=-Infinity;for(const world of [activeRolloutPrime,activeRolloutAlt])if(world)for(const row of world[currentDay][ch])for(const value of row){const v=displayValue(value,ch);min=Math.min(min,v);max=Math.max(max,v);}return Number.isFinite(min)?[min,max]:[0,1];}
 function deltaScale(ch){if(!activeRolloutPrime||!activeRolloutAlt)return 0;let max=0;for(let r=0;r<32;r++)for(let c=0;c<36;c++)max=Math.max(max,Math.abs(displayValue(activeRolloutAlt[currentDay][ch][r][c]-activeRolloutPrime[currentDay][ch][r][c],ch,true)));return max;}
+function referencePaths(canvas){
+  const cached=geometryCache.get(canvas);
+  if(cached?.width===canvas.width&&cached?.height===canvas.height&&cached?.geography===geography&&cached?.camera===JSON.stringify(mapViewport(canvas)))return cached.paths;
+  const project=projection(canvas),paths=(geography?.features??[]).map(feature=>{
+    const path=new Path2D(),geometry=feature.geometry,polygons=geometry.type==='Polygon'?[geometry.coordinates]:geometry.type==='MultiPolygon'?geometry.coordinates:[];
+    for(const polygon of polygons)for(const ring of polygon){ring.forEach(([lon,lat],i)=>i?path.lineTo(project.x(lon),project.y(lat)):path.moveTo(project.x(lon),project.y(lat)));path.closePath();}
+    return {path,india:feature.properties.code==='IND'};
+  });
+  geometryCache.set(canvas,{width:canvas.width,height:canvas.height,geography,paths,camera:JSON.stringify(mapViewport(canvas))});return paths;
+}
+function sizeMap(canvas){
+  if(canvas.id==='canvas-main'){
+    const parent=canvas.parentElement.getBoundingClientRect();if(parent.width<1||parent.height<1)return;
+    canvas.style.width=parent.width+'px';canvas.style.height=parent.height+'px';
+  }
+  const rect=canvas.getBoundingClientRect();if(rect.width<1)return;
+  const width=Math.max(720,Math.min(2880,Math.round(rect.width*Math.min(2,window.devicePixelRatio||1))));
+  const height=Math.round(canvas.id==='canvas-main'?width*rect.height/rect.width:width*32/36);
+  if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height;}
+}
 function paintMap(canvas,world,options={}){
-  const ctx=canvas.getContext('2d'),project=projection(canvas),ch=Number($('channel-select').value),scale=sharedScale,delta=options.delta;
+  sizeMap(canvas);
+  const ctx=canvas.getContext('2d'),project=projection(canvas),ch=Number($('channel-select').value),scale=sharedScale,delta=options.delta,paths=referencePaths(canvas);
   ctx.clearRect(0,0,canvas.width,canvas.height);
   ctx.fillStyle='#08101C';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.save();ctx.beginPath();ctx.rect(0,0,canvas.width,canvas.height);ctx.clip();
-  if(geography)for(const feature of geography.features){traceGeometry(ctx,feature.geometry,project);ctx.fillStyle=feature.properties.code==='IND'?'#162335':'#111A28';ctx.fill('evenodd');}
-  if(world){const maxDelta=deltaScale(ch);ctx.globalAlpha=delta?.85:.82;for(let r=0;r<32;r++)for(let c=0;c<36;c++){const value=delta?displayValue(activeRolloutAlt[currentDay][ch][r][c]-activeRolloutPrime[currentDay][ch][r][c],ch,true):displayValue(world[currentDay][ch][r][c],ch);const t=delta?(maxDelta===0?.5:.5+value/(2*maxDelta)):(value-scale[0])/Math.max(1e-10,scale[1]-scale[0]);ctx.fillStyle=colorAt(t,delta,ch);ctx.fillRect(project.x(65+c),project.y(7+r),canvas.width/36+.25,canvas.height/32+.25);}ctx.globalAlpha=1;}
+  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+  if(surroundingSurface)drawSurface(ctx,surroundingSurface,project,[45,0,121,45]);
+  if(satelliteSurface&&$('surface-select').value!=='terrain'){drawSurface(ctx,satelliteSurface,project,[65,6,101,38]);}
+  else if(terrainSurface){
+    const land=new Path2D();for(const {path} of paths)land.addPath(path);
+    ctx.save();if(paths.length)ctx.clip(land,'evenodd');ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';drawSurface(ctx,terrainSurface,project,[65,6,101,38]);ctx.restore();
+  }
+  else for(const {path,india} of paths){ctx.fillStyle=india?'#162335':'#111A28';ctx.fill(path,'evenodd');}
+  if($('surface-select').value==='climate'&&climateSurface){ctx.globalAlpha=.78;ctx.imageSmoothingEnabled=false;drawSurface(ctx,climateSurface,project,[65,6,101,38]);ctx.globalAlpha=1;}
+
+  if(world){const maxDelta=deltaScale(ch);ctx.globalAlpha=Number($('weather-opacity').value)/100;for(let r=0;r<32;r++)for(let c=0;c<36;c++){const value=delta?displayValue(activeRolloutAlt[currentDay][ch][r][c]-activeRolloutPrime[currentDay][ch][r][c],ch,true):displayValue(world[currentDay][ch][r][c],ch);const t=delta?(maxDelta===0?.5:.5+value/(2*maxDelta)):(value-scale[0])/Math.max(1e-10,scale[1]-scale[0]);ctx.fillStyle=colorAt(t,delta,ch);ctx.fillRect(project.x(65+c),project.y(7+r),project.x(66+c)-project.x(65+c)+.25,project.y(6+r)-project.y(7+r)+.25);}ctx.globalAlpha=1;}
   ctx.strokeStyle='rgba(121,189,232,0.08)';ctx.lineWidth=.7;for(let lon=65;lon<=101;lon+=5){ctx.beginPath();ctx.moveTo(project.x(lon),0);ctx.lineTo(project.x(lon),canvas.height);ctx.stroke();}for(let lat=10;lat<=35;lat+=5){ctx.beginPath();ctx.moveTo(0,project.y(lat));ctx.lineTo(canvas.width,project.y(lat));ctx.stroke();}
-  if(geography)for(const feature of geography.features){traceGeometry(ctx,feature.geometry,project);ctx.strokeStyle=feature.properties.code==='IND'?'#5D8CB8':'#2C3E52';ctx.lineWidth=feature.properties.code==='IND'?1.8:.9;ctx.stroke();}
+  for(const {path,india} of paths){ctx.strokeStyle=india?'rgba(236,246,255,.85)':'rgba(222,235,245,.35)';ctx.lineWidth=india?1.2:.65;ctx.stroke(path);}
   const textScale=canvas.width/(canvas.getBoundingClientRect().width||600)*(canvas.id==='canvas-main'?1:.72);
   const label=(text,lon,lat,size,color='#C2D6EC')=>{ctx.font=`600 ${size*textScale}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=3.5;ctx.strokeStyle='rgba(5,7,11,0.88)';ctx.strokeText(text,project.x(lon),project.y(lat));ctx.fillStyle=color;ctx.fillText(text,project.x(lon),project.y(lat));};
   label('I N D I A',79,23,18,'#E2EDF8');label('PAKISTAN',69,29,10.5,'#8EA2B8');label('NEPAL',84,29,9.5,'#8EA2B8');label('BANGLADESH',91.7,24,9,'#8EA2B8');label('SRI LANKA',82,7.5,9.5,'#8EA2B8');label('ARABIAN SEA',68.5,15.5,11.5,'#4E7294');label('BAY OF BENGAL',88.5,15,11.5,'#4E7294');
@@ -251,6 +306,12 @@ function paintMap(canvas,world,options={}){
 }
 function updateWorldButtons(){document.querySelectorAll('[data-world]').forEach(button=>{const active=button.dataset.world===mapWorld;button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));});}
 function renderActiveMaps(){
+  updateZoomControls();
+  const surface=$('surface-select').value,climate=surface==='climate';
+  $('weather-opacity-value').value=$('weather-opacity').value+'%';
+  $('climate-key').hidden=!climate;
+  $('surface-note').textContent=climate?(climateSurface?'Climate zones · 1991–2020 averages (Beck et al.). Not forecast changes.':'Climate reference unavailable. Surface remains visible.'):surface==='satellite'?(satelliteSurface?'NASA Blue Marble · static composite, not live imagery. Forecast grid: 1°.':'Satellite reference unavailable or loading. Terrain / outlines remain usable.'):(terrainSurface?'Natural Earth terrain · static reference. Forecast grid: 1°.':'Terrain reference unavailable or loading. Outlines remain usable.');
+  $('surface-attribution').textContent=climate?'NASA · Natural Earth · Beck et al. (2023), CC BY 4.0':surface==='satellite'&&satelliteSurface?'NASA Earth Observatory · Blue Marble':'Natural Earth · shaded relief';
   const ch=Number($('channel-select').value);sharedScale=absoluteScale(ch);
   const selected=mapWorld==='prime'?activeRolloutPrime:activeRolloutAlt;
   paintMap($('canvas-main'),selected,{delta:mapWorld==='difference'&&!!activeRolloutAlt});
@@ -271,8 +332,9 @@ function onDaySliderChange(value){if(!activeRolloutPrime)return;currentDay=Math.
 function stopPlayback(){if(playback!==null)clearInterval(playback);playback=null;document.querySelectorAll('[data-play-forecast]').forEach(button=>{button.textContent='▶ Play';button.setAttribute('aria-label','Play forecast');button.setAttribute('aria-pressed','false');});}
 function togglePlayback(){if(!activeRolloutPrime||busy)return;if(playback!==null){stopPlayback();return;}if(currentDay>=currentSteps-1)onDaySliderChange(1);document.querySelectorAll('[data-play-forecast]').forEach(button=>{button.textContent='Ⅱ Pause';button.setAttribute('aria-label','Pause forecast');button.setAttribute('aria-pressed','true');});playback=setInterval(()=>{if(currentDay>=currentSteps-1){stopPlayback();return;}onDaySliderChange(currentDay+2);},900);}
 function stepDay(delta){if(activeRolloutPrime)onDaySliderChange(currentDay+1+delta);}
-function canvasPoint(event){const rect=$('canvas-main').getBoundingClientRect();return {lon:65+(event.clientX-rect.left)/rect.width*36,lat:38-(event.clientY-rect.top)/rect.height*32};}
-function mapHover(event){const point=canvasPoint(event),row=Math.max(0,Math.min(31,Math.floor(point.lat-6))),col=Math.max(0,Math.min(35,Math.floor(point.lon-65)));const tip=$('map-tooltip'),canvas=$('canvas-main'),rect=canvas.getBoundingClientRect(),parent=canvas.parentElement.getBoundingClientRect();const ch=Number($('channel-select').value);const world=mapWorld==='prime'?activeRolloutPrime:activeRolloutAlt;let text=`${(6.5+row).toFixed(1)}°N, ${(65.5+col).toFixed(1)}°E`;
+function canvasPoint(event){const canvas=$('canvas-main'),rect=canvas.getBoundingClientRect(),b=mapViewport(canvas);return {lon:b.west+(event.clientX-rect.left)/rect.width*(b.east-b.west),lat:b.north-(event.clientY-rect.top)/rect.height*(b.north-b.south)};}
+const insideForecast=point=>point.lon>=65&&point.lon<101&&point.lat>=6&&point.lat<38;
+function mapHover(event){if(mapDrag?.moved)return;const point=canvasPoint(event);if(!insideForecast(point)){$('map-tooltip').hidden=true;return;}const row=Math.max(0,Math.min(31,Math.floor(point.lat-6))),col=Math.max(0,Math.min(35,Math.floor(point.lon-65)));const tip=$('map-tooltip'),canvas=$('canvas-main'),rect=canvas.getBoundingClientRect(),parent=canvas.parentElement.getBoundingClientRect();const ch=Number($('channel-select').value);const world=mapWorld==='prime'?activeRolloutPrime:activeRolloutAlt;let text=`${(6.5+row).toFixed(1)}°N, ${(65.5+col).toFixed(1)}°E`;
   if(world){const value=mapWorld==='difference'?displayValue(activeRolloutAlt[currentDay][ch][row][col]-activeRolloutPrime[currentDay][ch][row][col],ch,true):displayValue(world[currentDay][ch][row][col],ch);text+=`\n${mapWorld==='difference'?'Change':layerNames[ch]}: ${formatMagnitude(value)} ${unitLabels[ch]}`;}
   text+='\nClick to inspect this region';tip.textContent=text;tip.hidden=false;tip.style.left=Math.max(5,Math.min(parent.width-210,event.clientX-parent.left+14))+'px';tip.style.top=Math.max(5,Math.min(parent.height-76,event.clientY-parent.top+14))+'px';}
 
@@ -294,6 +356,20 @@ async function loadMetadata(){
     const shocks=await fetch(API_BASE+'/api/science-report?kind=shocks',{cache:'no-store'});const shockDetails=document.createElement('details');appendText(shockDetails,'summary','Recorded shock diagnostics · same checkpoint');if(shocks.ok){const data=await shocks.json();appendText(shockDetails,'pre',JSON.stringify(compact({source:data.source,diagnostics:data.report.shock_diagnostics,limitations:data.report.limitations}),null,2));}else appendText(shockDetails,'p','No compatible recorded shock report is available. This is not a passed shock benchmark.');panel.append(shockDetails);
   }catch(error){appendText(panel,'p',error.message,'muted');}
 }
+async function loadSurfaces(){
+  const load=async url=>{const image=new Image();image.src=url;await image.decode();return image;};
+  await Promise.allSettled([
+    load('/static/data/india-surroundings.webp').then(image=>{surroundingSurface=image;renderActiveMaps();}).catch(()=>renderActiveMaps()),
+    load('/static/data/india-satellite.webp').then(image=>{satelliteSurface=image;renderActiveMaps();}).catch(()=>renderActiveMaps()),
+    load('/static/data/india-relief.webp').then(image=>{terrainSurface=image;renderActiveMaps();}).catch(()=>renderActiveMaps()),
+    load('/static/data/india-climate-classes.png').then(image=>{
+      const canvas=document.createElement('canvas');canvas.width=image.naturalWidth;canvas.height=image.naturalHeight;
+      const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(image,0,0);const pixels=ctx.getImageData(0,0,canvas.width,canvas.height),colors=[[55,185,153],[224,184,106],[155,206,117],[156,175,240],[231,239,245]];
+      for(let i=0;i<pixels.data.length;i+=4){const code=pixels.data[i];if(code<1||code>30){pixels.data[i+3]=0;continue;}const color=colors[code<=3?0:code<=7?1:code<=16?2:code<=28?3:4];pixels.data[i]=color[0];pixels.data[i+1]=color[1];pixels.data[i+2]=color[2];pixels.data[i+3]=255;}
+      ctx.putImageData(pixels,0,0);climateSurface=canvas;renderActiveMaps();
+    }).catch(()=>{if($('surface-select').value==='climate')renderActiveMaps();})
+  ]);
+}
 async function loadGeography(){try{const response=await fetch('/static/data/region-outline.geojson');if(!response.ok)throw Error('No geographic outline');geography=await response.json();}catch{geoError=true;}renderActiveMaps();}
 function openSetup(){$('setup-dialog-body').append($('setup-sidebar'));$('setup-dialog').showModal();}
 window.addEventListener('DOMContentLoaded',()=>{
@@ -303,11 +379,16 @@ window.addEventListener('DOMContentLoaded',()=>{
   document.querySelectorAll('[data-world]').forEach(button=>button.addEventListener('click',()=>{mapWorld=button.dataset.world;updateWorldButtons();renderActiveMaps();}));
   document.querySelectorAll('[data-dialog]').forEach(button=>button.addEventListener('click',()=>$(button.dataset.dialog).showModal()));
   document.querySelectorAll('[data-close-dialog]').forEach(button=>button.addEventListener('click',()=>button.closest('dialog').close()));
-  $('canvas-main').addEventListener('click',event=>{$('map-tooltip').hidden=true;const point=canvasPoint(event);selectRegion(point.lat,point.lon);});
+  $('canvas-main').addEventListener('click',event=>{if(suppressMapClick){suppressMapClick=false;return;}$('map-tooltip').hidden=true;const point=canvasPoint(event);if(!insideForecast(point)){statusText('Outside the forecast area. Select a region between 65–101°E and 6–38°N.');return;}selectRegion(point.lat,point.lon);});
+  const mapCanvas=$('canvas-main');
+  mapCanvas.addEventListener('pointerdown',event=>{suppressMapClick=false;if(busy||mapCamera.zoom<=1||event.button!==0||!event.isPrimary)return;suppressMapClick=false;mapDrag={id:event.pointerId,x:event.clientX,y:event.clientY,lon:mapCamera.lon,lat:mapCamera.lat,bounds:mapViewport(mapCanvas),moved:false};mapCanvas.setPointerCapture(event.pointerId);});
+  mapCanvas.addEventListener('pointermove',event=>{if(!mapDrag||event.pointerId!==mapDrag.id)return;const dx=event.clientX-mapDrag.x,dy=event.clientY-mapDrag.y;if(!mapDrag.moved&&Math.hypot(dx,dy)<5)return;mapDrag.moved=true;$('map-tooltip').hidden=true;const rect=mapCanvas.getBoundingClientRect(),b=mapDrag.bounds;mapCamera.lon=mapDrag.lon-dx/rect.width*(b.east-b.west);mapCamera.lat=mapDrag.lat+dy/rect.height*(b.north-b.south);constrainCamera();paintMap(mapCanvas,mapWorld==='prime'?activeRolloutPrime:activeRolloutAlt,{delta:mapWorld==='difference'&&!!activeRolloutAlt});});
+  const endDrag=event=>{if(!mapDrag||event.pointerId!==mapDrag.id)return;suppressMapClick=mapDrag.moved;mapDrag=null;if(mapCanvas.hasPointerCapture(event.pointerId))mapCanvas.releasePointerCapture(event.pointerId);};
+  mapCanvas.addEventListener('pointerup',endDrag);mapCanvas.addEventListener('pointercancel',endDrag);mapCanvas.addEventListener('lostpointercapture',endDrag);
   $('canvas-main').addEventListener('mousemove',mapHover);$('canvas-main').addEventListener('mouseleave',()=>$('map-tooltip').hidden=true);
-  $('canvas-main').addEventListener('keydown',event=>{const directions={ArrowUp:[1,0],ArrowDown:[-1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]};if(directions[event.key]){event.preventDefault();if(busy)return;const [dr,dc]=directions[event.key];selectedRegion={row:Math.max(0,Math.min(31,selectedRegion.row+dr)),col:Math.max(0,Math.min(35,selectedRegion.col+dc)),name:'Keyboard-selected region',location:'custom'};updateRegionLabels();clearImpact();renderActiveMaps();statusText('Region moved. Press Enter to calculate its impact.');}else if(event.key==='Enter'){event.preventDefault();selectRegion(6.5+selectedRegion.row,65.5+selectedRegion.col,selectedRegion.name,'custom');}});
+  $('canvas-main').addEventListener('keydown',event=>{const directions={ArrowUp:[1,0],ArrowDown:[-1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]};if(directions[event.key]){event.preventDefault();if(busy)return;const [dr,dc]=directions[event.key];selectedRegion={row:Math.max(0,Math.min(31,selectedRegion.row+dr)),col:Math.max(0,Math.min(35,selectedRegion.col+dc)),name:'Keyboard-selected region',location:'custom'};keepSelectedVisible();updateRegionLabels();clearImpact();renderActiveMaps();statusText('Region moved. Press Enter to calculate its impact.');}else if(event.key==='Enter'){event.preventDefault();selectRegion(6.5+selectedRegion.row,65.5+selectedRegion.col,selectedRegion.name,'custom');}});
   $('horizon').addEventListener('change',()=>{if(activeRolloutPrime&&number('horizon')!==currentSteps)statusText(`Forecast length changed to ${number('horizon')} days. Reload the sample or your data to apply it.`);});
   let resizeTimer;window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>{renderActiveMaps();if(activeView==='impact')drawRainChart();},100);});
-  updateRegionLabels();updateControls();renderActiveMaps();drawRainChart();loadGeography();loadMetadata();
+  updateRegionLabels();updateControls();renderActiveMaps();drawRainChart();loadGeography();loadSurfaces();loadMetadata();
   setInterval(()=>{if(!document.hidden)engineStatus();},15000);
 });

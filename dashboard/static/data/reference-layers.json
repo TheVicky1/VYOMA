@@ -1,0 +1,103 @@
+{
+  "bounds": [
+    65,
+    6,
+    101,
+    38
+  ],
+  "crs": "EPSG:4326",
+  "north_up": true,
+  "purpose": "Static geographic reference only; not model inputs or forecasts",
+  "assets": {
+    "india-relief.webp": {
+      "source": "https://naturalearth.s3.amazonaws.com/10m_raster/HYP_HR_SR.zip",
+      "source_archive_sha256": "aa3d148d98849fb96b80264812eae170494ceeff69243036c464c54fc2978f13",
+      "version": "3.2.0",
+      "license": "Public domain",
+      "source_pixel_degrees": [
+        0.01666666666667,
+        0.01666666666667
+      ],
+      "pixels": [
+        2160,
+        1920
+      ],
+      "sha256": "aba619d1eba7ff310e3c8a1cd47e9eee92e3010ba638242838275c117beb3ca8"
+    },
+    "india-climate-classes.png": {
+      "source": "https://ndownloader.figshare.com/files/61012822",
+      "source_archive_sha256": "bb84453d4541f1a0bc5a804ead83f483c19ce70f16a5197f6d3a7b6a63e65562",
+      "period": "1991\u20132020",
+      "license": "CC BY 4.0",
+      "citation": "Beck et al. (2023), doi:10.1038/s41597-023-02549-6; corrected January 2026 archive",
+      "source_pixel_degrees": [
+        0.008333333333333333,
+        0.008333333333333333
+      ],
+      "pixels": [
+        4320,
+        3840
+      ],
+      "class_values": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        11,
+        12,
+        13,
+        14,
+        15,
+        17,
+        18,
+        19,
+        21,
+        22,
+        23,
+        25,
+        26,
+        27,
+        29,
+        30
+      ],
+      "sha256": "9496662ca07643b8e12bb46afd1020a4a73fedb85457709679999e415e70cbc3"
+    },
+    "india-satellite.webp": {
+      "source": "https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=BlueMarble_ShadedRelief_Bathymetry&STYLES=&FORMAT=image/jpeg&CRS=EPSG:4326&BBOX=6,65,38,101&WIDTH=2160&HEIGHT=1920",
+      "source_sha256": "ba89c25268aa2b487f13ed553bb422703c118d58a82f35f6db698418db543448",
+      "pixels": [
+        2160,
+        1920
+      ],
+      "credit": "NASA Earth Observatory, via NASA GIBS",
+      "purpose": "Static Blue Marble composite, not live satellite weather",
+      "sha256": "6977322faf2ddf1ef083ab255adb04d1ed4bf42a4a2211549fa24fb3318ddc49"
+    },
+    "region-outline.geojson": {
+      "sha256": "acedaa9e245920353d2a8fe8fc42f34773a62e75800b37278d9c99fd491003ed"
+    },
+    "india-surroundings.webp": {
+      "bounds": [
+        45,
+        0,
+        121,
+        45
+      ],
+      "pixels": [
+        3420,
+        2025
+      ],
+      "credit": "NASA Earth Observatory, via NASA GIBS",
+      "purpose": "Static background beyond the model domain; no forecast data outside model grid",
+      "source": "https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=BlueMarble_ShadedRelief_Bathymetry&STYLES=&FORMAT=image/jpeg&CRS=EPSG:4326&BBOX=0,45,45,121&WIDTH=3420&HEIGHT=2025",
+      "source_sha256": "e8f5d54290e9c68e7eaeef621861c37d540e4b1959e9d265748700c84f7a1dba",
+      "sha256": "ba7c7f48c2f872b70c2cfbe45d95f3f1be08099b3b699ecc9bcaa990792b3f95"
+    }
+  }
+}

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#05070B">
+  <meta name="theme-color" content="#a5bfd0">
   <title>VYOMA · Atmospheric Digital Twin &amp; Monsoon Explorer</title>
   <link rel="stylesheet" href="/static/explorer.css">
   <script src="/static/explorer.js" defer></script>
@@ -78,33 +78,36 @@
             <label class="sr-only" for="channel-select">Weather layer</label>
             <select id="channel-select" onchange="renderActiveMaps()"><option value="1">Rainfall · mm/day</option><option value="0">Temperature · °C</option><option value="2">Eastward wind · m/s</option><option value="3">Northward wind · m/s</option><option value="4">Pressure · hPa</option><option value="5">Column moisture · kg/m²</option></select>
             <label class="inline-check"><input id="wind-overlay" type="checkbox" onchange="renderActiveMaps()"> Wind vectors</label>
-            <span class="resolution-chip">1° model grid · daily means</span>
+            <label class="sr-only" for="surface-select">Map surface</label><select id="surface-select" onchange="renderActiveMaps()" aria-describedby="surface-note"><option value="satellite">Satellite surface</option><option value="terrain">Terrain relief</option><option value="climate">Climate zones</option></select>
+            <label class="weather-opacity" for="weather-opacity">Weather <input id="weather-opacity" type="range" min="0" max="100" value="60" oninput="renderActiveMaps()"><output id="weather-opacity-value" for="weather-opacity">60%</output></label>
           </div>
           <div class="map-wrap">
             <canvas id="canvas-main" width="900" height="800" tabindex="0" role="img" aria-label="Interactive weather map of India. Click to select a regional box, or use arrow keys and Enter." aria-describedby="map-help"></canvas>
             <div id="map-empty" class="map-empty"><span class="empty-icon" aria-hidden="true">◉</span><strong>India is ready to explore.</strong><span>Load a sample forecast above to bring the weather into view.</span></div>
             <div id="map-tooltip" class="map-tooltip" hidden></div>
-            <div class="map-attribution">Natural Earth · geographic reference</div>
+            <div class="map-zoom-controls" role="group" aria-label="Map zoom"><button id="map-zoom-in" onclick="zoomMap(1.5)" aria-label="Zoom in">+</button><output id="map-zoom-level" aria-live="polite">1.0×</output><button id="map-zoom-out" onclick="zoomMap(1/1.5)" aria-label="Zoom out">−</button><button class="fit-india" onclick="fitIndia()" aria-label="Fit India to map">Fit India</button></div>
+            <div class="map-attribution" id="surface-attribution">NASA Earth Observatory · Blue Marble</div>
           </div>
           <div class="map-footer"><span id="map-help">Click anywhere to inspect a model-grid region.</span></div>
+          <div class="surface-reference"><span id="surface-note">Static surface reference. Weather stays on the 1° model grid.</span><div id="climate-key" hidden><span><i style="background:#37b999"></i>Tropical</span><span><i style="background:#e0b86a"></i>Dry</span><span><i style="background:#9bce75"></i>Temperate</span><span><i style="background:#9caff0"></i>Continental</span><span><i style="background:#e7eff5"></i>Polar / alpine</span></div></div>
           <div id="map-legend" class="legend"><div class="legend-gradient"></div><div class="legend-labels"><span id="legend-low">—</span><span id="legend-title">Load weather to show the scale</span><span id="legend-high">—</span></div></div>
         </section>
         <aside class="region-rail" aria-label="Selected region summary">
           <section class="card region-card">
-            <div class="section-kicker"><span class="selection-dot"></span> Selected Region</div>
+            <div class="region-location"><div class="section-kicker"><span class="selection-dot"></span> Your region</div>
             <h2 id="region-name">Central India</h2>
             <p id="region-coordinates" class="muted small">22.5°N, 79.5°E</p>
-            <label for="location-select">Jump to location</label>
+            <label for="location-select">Choose a location</label>
             <select id="location-select" onchange="chooseLocation(this.value)"><option value="central">Central India</option><option value="mumbai">Mumbai region</option><option value="delhi">Delhi region</option><option value="kolkata">Kolkata region</option><option value="chennai">Chennai region</option><option value="bengaluru">Bengaluru region</option><option value="guwahati">Guwahati region</option><option value="custom" disabled>Map selection</option></select>
-            <label for="region-size">Region Size</label>
-            <select id="region-size" onchange="resizeRegion()"><option value="1">1 model cell · local grid value</option><option value="3" selected>3 × 3 cells · regional view</option><option value="5">5 × 5 cells · wider view</option></select>
+            <label for="region-size">Area size</label>
+            <select id="region-size" onchange="resizeRegion()"><option value="1">Small · 1 × 1 cell</option><option value="3" selected>Medium · 3 × 3 cells</option><option value="5">Large · 5 × 5 cells</option></select>
             <p id="region-footprint" class="micro">Nine coarse grid cells, not a city boundary.</p>
-            <div class="region-metric"><span>Baseline Accumulated Rain</span><strong id="region-prime-rain">—<small> mm</small></strong><span id="region-period" class="micro">Load a forecast to calculate</span></div>
-            <div class="region-change"><span>Scenario Change</span><strong id="region-change">No scenario yet</strong></div>
-            <div id="region-day-weather" class="micro">The selected day's local values will appear here.</div>
+            </div><div class="region-metric"><span>Original rainfall</span><strong id="region-prime-rain">—<small> mm</small></strong><span id="region-period" class="micro">Load a forecast to calculate</span></div>
+            <div class="region-change"><span>What-if difference</span><strong id="region-change">No scenario yet</strong></div>
+            <div class="region-day"><h3>Selected day · centre cell</h3><div id="region-day-weather" class="micro">Load weather to see daily values.</div></div>
             <button class="button secondary full" onclick="switchView('impact')">View regional impact <span aria-hidden="true">↗</span></button>
           </section>
-          <div class="region-disclosure"><strong>Regional insight</strong><p>1° cells include land &amp; ocean. Daily means, not street-level warnings.</p></div>
+          <div class="region-disclosure"><strong>About this area</strong><p>Each cell spans about 100 km and may include land and sea. These are daily averages, not local weather warnings.</p></div>
         </aside>
       </div>
       <div class="timeline card">
@@ -156,11 +159,11 @@
       <div class="view-heading"><div><h2 id="evidence-heading">Model Validation &amp; Evidence</h2><p class="muted">Recorded benchmark validation on held-out test partitions. Limitations are stated transparently.</p></div></div>
       <section id="evidence-panel" class="card evidence-card"><p>Loading checkpoint-matched scientific evidence…</p></section>
     </section>
-    <footer class="workspace-footer"><span>VYOMA / Monsoon Twin · deterministic local inference</span><span>Natural Earth geographic outlines · no external map tiles</span></footer>
+    <footer class="workspace-footer"><span>VYOMA / Monsoon Twin · deterministic local inference</span><span>NASA surface · Natural Earth · Beck et al. climate zones</span></footer>
   </div>
 </main>
 <dialog id="setup-dialog"><div class="dialog-heading"><h2>Simulation setup</h2><button class="icon-button" data-close-dialog aria-label="Close simulation setup">×</button></div><div id="setup-dialog-body"></div></dialog>
-<dialog id="data-dialog"><div class="dialog-heading"><h2>Weather data &amp; replay</h2><button class="icon-button" data-close-dialog aria-label="Close data dialog">×</button></div><p class="muted">Use the bundled sample for a quick start, or bring compatible physical weather data.</p><label for="input-file">Upload three observed days (.json or .nc)</label><input id="input-file" type="file" accept=".json,.nc" onchange="loadInputFile(this)"><p class="micro">JSON up to 12 MiB; NetCDF up to 8 MiB. Required: 3 days × 6 variables × 32 latitudes × 36 longitudes in model physical units.</p>      <details class="technical-details"><summary>Input &amp; model details</summary><pre id="input-summary">Load a forecast to see its source, dates and model identity.</pre><p id="model-badge" class="micro">Verifying model…</p></details><hr><label for="replay-file">Import a saved replay (.json)</label><input id="replay-file" type="file" accept=".json" onchange="loadReplayFile(this)"><p class="micro">The model, grid and transforms must match. Original output is recomputed; saved alternates can be rerun.</p><button class="button secondary full" onclick="exportReplay()" data-needs-forecast>Export current replay</button><details><summary>Input format &amp; physical units</summary><p class="small">Channels in order: t2m (K), tp (mm/day), u10 and v10 (m/s), msl (Pa), tcwv (kg/m²). Grid centres: 6.5–37.5°N, 65.5–100.5°E. Include seasonal phase [sin, cos]. NetCDF uses data(time, channel, lat, lon) and explicit unit metadata. No silent regridding.</p></details><button class="button primary" data-close-dialog>Done</button></dialog>
+<dialog id="data-dialog"><div class="dialog-heading"><h2>Weather data &amp; replay</h2><button class="icon-button" data-close-dialog aria-label="Close data dialog">×</button></div><p class="muted">Use the bundled sample for a quick start, or bring compatible physical weather data.</p><label for="input-file">Upload three observed days (.json or .nc)</label><input id="input-file" type="file" accept=".json,.nc" onchange="loadInputFile(this)"><p class="micro">JSON up to 12 MiB; NetCDF up to 8 MiB. Required: 3 days × 6 variables × 32 latitudes × 36 longitudes in model physical units.</p>      <details class="technical-details"><summary>Input &amp; model details</summary><pre id="input-summary">Load a forecast to see its source, dates and model identity.</pre><p id="model-badge" class="micro">Verifying model…</p></details><details><summary>Map sources</summary><p class="small">Surface: NASA Earth Observatory Blue Marble static composite and Natural Earth shaded relief. Climate: Beck et al. (2023), 1991–2020 Köppen–Geiger classes, grouped into five climate families; CC BY 4.0. These reference layers do not change model predictions.</p><p class="small"><a href="https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/" target="_blank" rel="noopener noreferrer">NASA source</a> · <a href="https://doi.org/10.1038/s41597-023-02549-6" target="_blank" rel="noopener noreferrer">Climate research</a> · <a href="/static/data/reference-layers.json" target="_blank" rel="noopener noreferrer">Asset provenance</a></p></details><hr><label for="replay-file">Import a saved replay (.json)</label><input id="replay-file" type="file" accept=".json" onchange="loadReplayFile(this)"><p class="micro">The model, grid and transforms must match. Original output is recomputed; saved alternates can be rerun.</p><button class="button secondary full" onclick="exportReplay()" data-needs-forecast>Export current replay</button><details><summary>Input format &amp; physical units</summary><p class="small">Channels in order: t2m (K), tp (mm/day), u10 and v10 (m/s), msl (Pa), tcwv (kg/m²). Grid centres: 6.5–37.5°N, 65.5–100.5°E. Include seasonal phase [sin, cos]. NetCDF uses data(time, channel, lat, lon) and explicit unit metadata. No silent regridding.</p></details><button class="button primary" data-close-dialog>Done</button></dialog>
 <dialog id="reset-dialog"><div class="dialog-heading"><h2>Clear this workspace?</h2><button class="icon-button" data-close-dialog aria-label="Close reset dialog">×</button></div><p class="muted">This removes the current input and in-memory scenarios. Export a replay first if you want to keep them.</p><div class="dialog-actions"><button class="button secondary" data-close-dialog>Keep working</button><button class="button danger-button" onclick="resetContext()">Clear workspace</button></div></dialog>
 <dialog id="help-dialog"><div class="dialog-heading"><h2>One weather story. Two worlds.</h2><button class="icon-button" data-close-dialog aria-label="Close help">×</button></div><ol class="help-steps"><li><strong>Load weather.</strong><p>The sample contains real historical input. The engine computes a new forecast; it is not live weather.</p></li><li><strong>Run a what-if.</strong><p>Change temperature, moisture or wind in a region. Your original forecast stays unchanged.</p></li><li><strong>Click India.</strong><p>Select model cells and compare the regional rainfall response. Use a named location or arrow keys as an alternative.</p></li><li><strong>Inspect and share.</strong><p>Review the daily values, scientific limitations and export a replay. No prediction is an official warning.</p></li></ol><button class="button primary" data-close-dialog>Let's explore</button></dialog>
 </body>
