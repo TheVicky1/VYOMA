@@ -19,6 +19,7 @@ RUN_ID="run-$(date -u +%Y%m%dT%H%M%SZ)-$$"
 CONTAINER_NAME="monsoon-rehearsal-${RUN_ID}"
 OUT_DIR="reports/platform/linux-runs/${RUN_ID}"
 mkdir -p "$OUT_DIR"
+OUT_DIR_ABS="$(cd "$OUT_DIR" && pwd)"
 
 git rev-parse HEAD > "$OUT_DIR/source-commit.txt" 2>/dev/null || echo "unknown" > "$OUT_DIR/source-commit.txt"
 git status --short > "$OUT_DIR/source-status.txt" 2>/dev/null || true
@@ -63,6 +64,7 @@ if [[ "$BUILD_EXIT" -ne 0 ]]; then
 fi
 
 echo "[2/4] Running constrained container ($CONTAINER_NAME)..."
+chmod 0777 "$OUT_DIR" || true
 set +e
 docker run \
   --platform "$TARGET_PLATFORM" \
@@ -77,12 +79,13 @@ docker run \
   --security-opt no-new-privileges \
   --tmpfs /tmp:rw,nosuid,nodev,size=128m \
   --mount "type=bind,source=${REPO_ROOT},target=/sub,readonly" \
+  --mount "type=bind,source=${OUT_DIR_ABS},target=/tmp/rehearsal" \
   "$IMAGE_TAG"
 CONTAINER_EXIT=$?
 set -e
+chmod 0755 "$OUT_DIR" || true
 
 echo "[3/4] Collecting evidence into $OUT_DIR..."
-docker cp "${CONTAINER_NAME}:/tmp/rehearsal/." "$OUT_DIR/" 2>"$OUT_DIR/docker-cp-stderr.txt" || true
 docker logs "$CONTAINER_NAME" > "$OUT_DIR/container-logs.txt" 2>&1 || true
 docker inspect "$CONTAINER_NAME" --format '{{json .State}}' > "$OUT_DIR/container-state.json" 2>/dev/null || true
 docker inspect "$CONTAINER_NAME" --format '{{json .HostConfig}}' > "$OUT_DIR/container-limits.json" 2>/dev/null || true

@@ -14,6 +14,7 @@ try {
     $ContainerName = "monsoon-rehearsal-$RunId"
     $OutDir = Join-Path "reports\platform\linux-runs" $RunId
     New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
+    $OutDirAbs = (Resolve-Path $OutDir).Path
 
     git rev-parse HEAD | Out-File (Join-Path $OutDir "source-commit.txt") -Encoding utf8
     git status --short | Out-File (Join-Path $OutDir "source-status.txt") -Encoding utf8
@@ -29,8 +30,11 @@ try {
         exit 2
     }
 
-    docker info | Out-Null
-    if ($LASTEXITCODE -ne 0) {
+    $ErrorActionPreference = "Continue"
+    docker info *>&1 | Out-File (Join-Path $OutDir "docker_info.txt") -Encoding utf8
+    $InfoExit = $LASTEXITCODE
+    $ErrorActionPreference = "Stop"
+    if ($InfoExit -ne 0) {
         "Docker daemon is not running." | Out-File (Join-Path $OutDir "build-error.txt") -Encoding utf8
         exit 2
     }
@@ -68,11 +72,11 @@ try {
         --security-opt no-new-privileges `
         --tmpfs /tmp:rw,nosuid,nodev,size=128m `
         --mount "type=bind,source=$RepoRoot,target=/sub,readonly" `
+        --mount "type=bind,source=$OutDirAbs,target=/tmp/rehearsal" `
         $ImageTag
     $ContainerExit = $LASTEXITCODE
 
     Write-Host "[3/4] Collecting evidence into $OutDir..."
-    docker cp "${ContainerName}:/tmp/rehearsal/." "$OutDir\" 2> (Join-Path $OutDir "docker-cp-stderr.txt")
     docker logs $ContainerName *>&1 | Out-File (Join-Path $OutDir "container-logs.txt") -Encoding utf8
     docker inspect $ContainerName --format '{{json .State}}' | Out-File (Join-Path $OutDir "container-state.json") -Encoding utf8
     docker inspect $ContainerName --format '{{json .HostConfig}}' | Out-File (Join-Path $OutDir "container-limits.json") -Encoding utf8
