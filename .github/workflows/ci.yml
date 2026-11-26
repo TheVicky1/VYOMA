@@ -90,15 +90,22 @@ jobs:
         if: hashFiles('**/pyproject.toml', '**/requirements.txt') != ''
         run: |
           python -m pip install --upgrade pip
-          pip install ruff pytest
+          # Pre-install CPU-compatible PyTorch wheel for fast CI execution (avoids 1.5GB CUDA packages)
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          if [ -f requirements/dev.txt ]; then
+            pip install -r requirements/dev.txt
+          elif [ -f requirements.txt ]; then
+            pip install -r requirements.txt
+          fi
           find . \( -name "requirements.txt" -o -name "pyproject.toml" \) -not -path "*/.venv/*" -not -path "*/venv/*" -not -path "*/node_modules/*" -not -path "*/.git/*" | xargs -I{} dirname {} | sort -u | while read -r dir; do
             echo "::group::Python checks in $dir"
             (
               cd "$dir"
               if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
-              if [ -f pyproject.toml ]; then pip install -e . || true; fi
+              if [ -f pyproject.toml ]; then pip install -e .; fi
               ruff check .
               if [ -d tests ] || ls test_*.py *_test.py 1> /dev/null 2>&1; then
+                export PYTHONPATH=.
                 pytest
               else
                 echo "No Python tests found in $dir; skipping pytest."

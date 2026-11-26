@@ -3,3 +3,9 @@
 pytest>=7.4.0
 httpx>=0.24.0
 ruff>=0.1.0
+jsonschema>=4.25,<5
+torch>=2.2
+pandas>=2.1
+xarray>=2024.1
+netCDF4>=1.6
+scipy>=1.11
