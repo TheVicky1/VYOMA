@@ -98,7 +98,7 @@ jobs:
 
       - name: Setup Python (if pyproject.toml or requirements.txt exists)
         if: hashFiles('**/pyproject.toml', '**/requirements.txt') != ''
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: '3.12'
 
