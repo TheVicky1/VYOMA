@@ -18,8 +18,8 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from data_tools.splits import assign_split_indices, parse_split_specs
-from evaluation.official_ref import BOX_ARABIAN_SEA, BOX_BAY_OF_BENGAL, CHANNELS, box_mask
+from data_tools.splits import assign_split_indices, parse_split_specs  # noqa: E402
+from evaluation.official_ref import BOX_ARABIAN_SEA, BOX_BAY_OF_BENGAL, CHANNELS, box_mask  # noqa: E402
 
 
 def sha256(path: Path) -> str:

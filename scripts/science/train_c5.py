@@ -17,8 +17,8 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from data_tools.splits import assign_split_indices, parse_split_specs
-from training.train import train_and_export
+from data_tools.splits import assign_split_indices, parse_split_specs  # noqa: E402
+from training.train import train_and_export  # noqa: E402
 
 FROZEN = {
     "active_c3a": ("checkpoints/model.pt", "502956977a1bce67be2c512b5886c8c907b439dd57f86cd0926345622a55dde8"),
