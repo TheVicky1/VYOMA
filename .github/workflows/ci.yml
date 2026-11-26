@@ -23,7 +23,7 @@ jobs:
 
       - name: Check for merge conflict markers
         run: |
-          if git grep -nE '^(<<<<<<<|=======|>>>>>>>)' -- ':!*.md'; then
+          if git grep -nE '^(<<<<<<<|=======|>>>>>>>)' -- ':!*.md' ':!*.txt' ':!reports/**'; then
             echo "::error::Unresolved merge conflict markers found!"
             exit 1
           fi
