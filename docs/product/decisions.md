@@ -40,3 +40,9 @@ Correct temperature bounds; strict finite numeric tensor decoding; exact nested 
 ## Application completion decisions
 
 The offline climate dashboard remains the directly served product. The independent marketing site is excluded from the offline runtime. Context initialization atomically replaces the current browser context. There is no request queue; busy work is rejected. Imported scenarios retain configurations, and fresh output is obtained through explicit rerun. Recorded validation and shock reports must match the loaded checkpoint; no live accuracy or ensemble uncertainty is fabricated.
+
+---
+
+## 3. Model Research Freeze (C6-A)
+
+**Decision:** Retain C3-A (`MonsoonResCNN`, SHA-256 `502956977a1bce67be2c512b5886c8c907b439dd57f86cd0926345622a55dde8`) as production. C5-A and C6-A are completed, non-promoted research candidates. C6-A improved forecast and Arabian-propagation diagnostics but failed the predeclared Bay warm-ocean stability gate (617/718 passed-all versus C3-A's 703/718). Further model training requires explicit authorization and a measurable complete-system failure. See `reports/science/final_model_research_audit.md`.

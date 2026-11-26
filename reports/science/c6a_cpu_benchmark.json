@@ -1,0 +1,47 @@
+{
+  "torch_version": "2.15.0+cpu",
+  "torch_num_threads": 20,
+  "input_shape": [
+    1,
+    3,
+    6,
+    33,
+    33
+  ],
+  "baseline_1step": {
+    "steps": 1,
+    "warmup": 5,
+    "repeats": 30,
+    "mean_ms": 3.381413333894064,
+    "p95_ms": 4.192580000744783,
+    "max_ms": 4.514000000199303,
+    "tracemalloc_peak_kb": 3.6953125
+  },
+  "candidate_1step": {
+    "steps": 1,
+    "warmup": 5,
+    "repeats": 30,
+    "mean_ms": 3.3789233328813375,
+    "p95_ms": 4.543270000795019,
+    "max_ms": 4.597899998771027,
+    "tracemalloc_peak_kb": 2.78125
+  },
+  "baseline_10step": {
+    "steps": 10,
+    "warmup": 5,
+    "repeats": 30,
+    "mean_ms": 104.61046999989776,
+    "p95_ms": 125.71680499895591,
+    "max_ms": 217.1070000040345,
+    "tracemalloc_peak_kb": 3.140625
+  },
+  "candidate_10step": {
+    "steps": 10,
+    "warmup": 5,
+    "repeats": 30,
+    "mean_ms": 146.3350466658691,
+    "p95_ms": 165.17332499824988,
+    "max_ms": 222.17749999981606,
+    "tracemalloc_peak_kb": 2.8515625
+  }
+}

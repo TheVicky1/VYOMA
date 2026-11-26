@@ -8,6 +8,7 @@ Runs independently of the official benchmark server.
 from __future__ import annotations
 
 import logging
+import os
 import threading
 import json
 import secrets
@@ -59,10 +60,12 @@ def create_product_app(engine: ClimateEngine) -> FastAPI:
         version="1.0.0",
     )
 
-    # Enable CORS for offline dashboard
+    # Enable CORS for local and LAN frontend development
+    cors_env = os.getenv("MONSOON_CORS_ORIGINS", "").strip()
+    allow_origins = [o.strip() for o in cors_env.split(",") if o.strip()] if cors_env else ["http://127.0.0.1:8080", "http://localhost:8080", "*"]
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=["http://127.0.0.1:8080", "http://localhost:8080"],
+        allow_origins=allow_origins,
         allow_credentials=False,
         allow_methods=["*"],
         allow_headers=["*"],

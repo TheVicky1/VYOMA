@@ -1,0 +1,81 @@
+{
+  "provenance": {
+    "c3a_sha256": "502956977a1bce67be2c512b5886c8c907b439dd57f86cd0926345622a55dde8",
+    "c5a_sha256": "35d2a35c0b98f0c53d884546d975616ccc7c1f47929391a16d3b3684f48e51e9",
+    "shared_onset_windows": [
+      137,
+      139,
+      156
+    ]
+  },
+  "bay_14_coupling": {
+    "mean_peak_z_lead_by_channel": {
+      "t2m": 6.57,
+      "tp": 3.21,
+      "u10": 3.86,
+      "v10": 5.79,
+      "msl": 4.71,
+      "tcwv": 2.57
+    },
+    "spatial_corr_tp_tcwv_by_lead": {
+      "day_1": 0.696,
+      "day_2": 0.6312,
+      "day_3": 0.6054,
+      "day_4": 0.5868,
+      "day_5": 0.566,
+      "day_6": 0.547,
+      "day_7": 0.5382,
+      "day_8": 0.5564
+    },
+    "spatial_corr_tp_t2m_by_lead": {
+      "day_1": 0.6405,
+      "day_2": 0.5626,
+      "day_3": 0.5311,
+      "day_4": 0.5049,
+      "day_5": 0.4862,
+      "day_6": 0.4547,
+      "day_7": 0.4332,
+      "day_8": 0.4435
+    },
+    "spatial_corr_tp_wspd_by_lead": {
+      "day_1": 0.6274,
+      "day_2": 0.6232,
+      "day_3": 0.5964,
+      "day_4": 0.5633,
+      "day_5": 0.5223,
+      "day_6": 0.5061,
+      "day_7": 0.499,
+      "day_8": 0.4818
+    },
+    "tp_energy_inside_box_frac_by_lead": {
+      "day_1": 0.8601,
+      "day_2": 0.7467,
+      "day_3": 0.7012,
+      "day_4": 0.6396,
+      "day_5": 0.5902,
+      "day_6": 0.5584,
+      "day_7": 0.511,
+      "day_8": 0.4943
+    },
+    "tp_energy_inside_near_frac_by_lead": {
+      "day_1": 0.9745,
+      "day_2": 0.9514,
+      "day_3": 0.9568,
+      "day_4": 0.9426,
+      "day_5": 0.916,
+      "day_6": 0.9006,
+      "day_7": 0.8796,
+      "day_8": 0.8633
+    }
+  },
+  "arabian_26_vs_10": {
+    "group_a_onset_n": 5,
+    "group_a_onset_day8_e": 11.353,
+    "group_a_active_n": 21,
+    "group_a_active_day8_e": 110.0341,
+    "group_a_day4_corr_tp_tcwv": 0.5393,
+    "group_a_day4_corr_tp_wspd": 0.4379,
+    "group_d_day4_corr_tp_tcwv": 0.5367,
+    "group_d_day4_corr_tp_wspd": 0.4116
+  }
+}

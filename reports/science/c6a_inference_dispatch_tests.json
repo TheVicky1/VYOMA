@@ -1,0 +1,22 @@
+{
+  "suite": "tests/science/test_c6a_inference_dispatch.py",
+  "command": "..\\monsoon-venv\\Scripts\\python.exe -m pytest tests\\science\\test_c6a_inference_dispatch.py tests\\science\\test_c6a_boundary.py tests\\science\\test_c6a_architecture.py tests\\science\\test_engine.py -v",
+  "exit_code": 0,
+  "dispatch_tests_total": 21,
+  "dispatch_tests_passed": 21,
+  "dispatch_tests_failed": 0,
+  "coverage": {
+    "test_a_existing_c3a_loads_monsoon_rescnn_and_rolls_out": "PASSED (MonsoonResCNN, deterministic 1-step & 10-step rollout)",
+    "test_b_synthetic_c6a_loads_through_public_load_engine": "PASSED (MultiScaleBranchResCNN via public load_engine on tmp_path fixture, deterministic 1-step & 10-step rollout)",
+    "test_c_invalid_architecture_rejected_before_torch_load": "PASSED (11 parametrized cases: unknown/missing/empty/whitespace/non-str name, non-mapping arch, invalid channel/history/hidden dims; monkeypatched torch.load never called)",
+    "test_c_missing_c6a_dilation_field_rejected": "PASSED (missing large_dilation raises ArtifactLoadError before torch.load)",
+    "test_d_cross_architecture_state_dict_incompatibility": "PASSED (C3 weights into C6 manifest and C6 weights into C3 manifest both raise ArtifactLoadError)",
+    "test_e_hash_tampering_rejected_for_both_architectures": "PASSED (6 parametrized cases: 1-byte tampering of model.pt, static.npz, transforms.json for both MonsoonResCNN and MultiScaleBranchResCNN rejected with SHA256 mismatch before torch.load)"
+  },
+  "engine_regression_suite": {
+    "suite": "tests/science/test_engine.py",
+    "passed": 5,
+    "failed": 0
+  }
+}
+

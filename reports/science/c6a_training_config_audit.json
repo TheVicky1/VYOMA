@@ -1,0 +1,57 @@
+{
+  "candidate_id": "c6a",
+  "baseline_candidate": "c3a",
+  "config_path": "configs/ml/c6a.yaml",
+  "model_config_path": "configs/ml/model_c6a.yaml",
+  "data_config_path": "configs/ml/data.yaml",
+  "architecture": {
+    "name": "MultiScaleBranchResCNN",
+    "version": "1.0.0",
+    "in_history_days": 3,
+    "dynamic_channels": 6,
+    "static_channels": 2,
+    "phase_dims": 2,
+    "hidden_channels": 48,
+    "num_blocks": 4,
+    "local_dilation": 1,
+    "large_dilation": 3,
+    "kernel_size": 3,
+    "padding_mode": "replicate",
+    "predict_residual": true,
+    "verified_trainable_params": 179286
+  },
+  "optimization_protocol_vs_c3a": {
+    "seed": 42,
+    "deterministic": true,
+    "optimizer": "AdamW (lr=0.001, weight_decay=0.0001)",
+    "scheduler": "CosineAnnealingLR (per_stage=true)",
+    "batch_size": 32,
+    "grad_clip_norm": 1.0,
+    "stage_epochs": "6; 4@h2; 4@h4; 8@h8; 8@h10",
+    "loss_weights": {
+      "state_mse": 1.0,
+      "tp_l1": 0.15,
+      "gradient_l1": 0.10,
+      "tp_var": 0.05,
+      "step_weighting": "uniform"
+    },
+    "matches_c3a_yaml_exactly": true,
+    "implementation_notes": [
+      "training/train.py runs all epochs in each curriculum stage (early_stopping_patience=3 in YAML is not wired to early-stop in train_and_export).",
+      "training/train.py saves resume_stage{s}_h{h}.pt once at the end of each stage (checkpoint_interval_epochs=1 in YAML is metadata).",
+      "c5a_retry.yaml differs from c3a.yaml/c6a.yaml by channel_weights=[1.10, 1.0, 1.0, 1.0, 1.0, 1.0]; c6a.yaml preserves c3a.yaml uniform channel weighting."
+    ]
+  },
+  "output_isolation": {
+    "checkpoint_dir": "checkpoints/candidates/c6/c6a",
+    "artifacts_dir": "artifacts/candidates/c6/c6a",
+    "protected_c3a_h1": "checkpoints/model.pt",
+    "protected_c3a_candidate": "checkpoints/candidates/c3/c3a",
+    "protected_c5a_candidate": "checkpoints/candidates/c5/c5a_retry",
+    "default_none_dirs_blocked_for_non_baseline": true,
+    "protected_dir_collision_blocked": true
+  },
+  "training_executed": false,
+  "sealed_test_accessed": false
+}
+

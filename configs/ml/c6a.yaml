@@ -1,0 +1,56 @@
+# C6-A Isolated MultiScaleBranchResCNN Training Configuration
+# Single-factor architectural experiment: parallel d=1 + d=3 residual branches
+# preserving C3-A's exact 179,286 parameter count and optimization protocol.
+candidate_id: "c6a"
+baseline_candidate: "c3a"
+seed: 42
+deterministic: true
+
+data_config: "configs/ml/data.yaml"
+model_config: "configs/ml/model_c6a.yaml"
+
+output:
+  checkpoint_dir: "checkpoints/candidates/c6/c6a"
+  artifacts_dir: "artifacts/candidates/c6/c6a"
+  preserve_h1_checkpoint: "checkpoints/model.pt"
+  preserve_c3a_checkpoint: "checkpoints/candidates/c3/c3a/model.pt"
+  preserve_c5a_checkpoint: "checkpoints/candidates/c5/c5a_retry/model.pt"
+
+optimizer:
+  name: "AdamW"
+  learning_rate: 0.001
+  weight_decay: 0.0001
+
+scheduler:
+  name: "CosineAnnealingLR"
+  per_stage: true
+
+batch_size: 32
+grad_clip_norm: 1.0
+checkpoint_interval_epochs: 1
+validation_interval_epochs: 1
+early_stopping_patience: 3
+
+# 1 -> 2 -> 4 -> 8 -> 10 genuine autoregressive rollout curriculum (matches C3-A)
+stage1_epochs: 6
+rollout_curriculum:
+  - horizon: 2
+    epochs: 4
+    lr_scale: 0.5
+  - horizon: 4
+    epochs: 4
+    lr_scale: 0.3
+  - horizon: 8
+    epochs: 8
+    lr_scale: 0.15
+  - horizon: 10
+    epochs: 8
+    lr_scale: 0.1
+
+loss_weights:
+  state_mse: 1.0
+  tp_l1: 0.15
+  gradient_l1: 0.10
+  tp_var: 0.05
+  step_weighting: "uniform"
+

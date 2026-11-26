@@ -17,7 +17,7 @@ logger = logging.getLogger("monsoon.dashboard")
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Monsoon Twin Offline Dashboard")
-    parser.add_argument("--host", type=str, default="127.0.0.1", help="Host interface to bind")
+    parser.add_argument("--host", type=str, default="127.0.0.1", help="Host interface to bind (use 0.0.0.0 for LAN)")
     parser.add_argument("--port", type=int, default=8080, help="Port to listen on (default: 8080)")
     parser.add_argument("--simulation-url", default="http://127.0.0.1:8000", help="Fixed local official server origin")
     args = parser.parse_args()
