@@ -9,7 +9,6 @@ from contracts.engine import (
     NUM_LONS,
 )
 from impacts.rainfall import (
-    BENCHMARK_RAIN_THRESHOLD_MM,
     calculate_regional_rainfall_impact,
     compare_rainfall_impacts,
     compute_latitude_weights,

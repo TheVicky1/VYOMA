@@ -8,21 +8,17 @@ Runs independently of the official benchmark server.
 from __future__ import annotations
 
 import logging
-import os
 from pathlib import Path
-from typing import Any, Optional
 from fastapi import FastAPI, HTTPException, Request, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
-import numpy as np
 
 from contracts.engine import (
     CHANNELS,
     GRID_HASH,
     LATITUDES,
     LONGITUDES,
-    NUM_CHANNELS,
     NUM_LATS,
     NUM_LONS,
     UNITS,

@@ -119,7 +119,7 @@ def decode_array(data: Any, expected_shape: tuple[int, ...]) -> np.ndarray:
         shape = tuple(data["shape"])
         if shape != expected_shape:
             raise ValueError(f"Decoded shape {shape} does not match expected shape {expected_shape}")
-        
+
         expected_bytes = int(np.prod(expected_shape)) * 4
         # Guard against unbounded base64 strings (max 80MB payload protection)
         b64_str = data["b64"]

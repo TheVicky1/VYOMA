@@ -13,7 +13,7 @@ import logging
 import os
 import sys
 import time
-from typing import Any, Optional
+from typing import Optional
 import numpy as np
 import uvicorn
 from fastapi import FastAPI, HTTPException, Request, status

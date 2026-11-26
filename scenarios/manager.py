@@ -7,7 +7,6 @@ comparison logic, and deterministic replay export/import.
 
 from __future__ import annotations
 
-import copy
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
 import hashlib
@@ -24,8 +23,6 @@ from contracts.engine import (
     canonical_tensor_hash,
 )
 from scenarios.presets import (
-    create_arabian_preset,
-    create_bay_preset,
     create_null_preset,
 )
 
