@@ -8,6 +8,7 @@ Runs independently of the official benchmark server.
 from __future__ import annotations
 
 import logging
+import os
 from pathlib import Path
 from fastapi import FastAPI, HTTPException, Request, status
 from fastapi.middleware.cors import CORSMiddleware
@@ -49,13 +50,15 @@ def create_product_app(engine: ClimateEngine) -> FastAPI:
         version="1.0.0",
     )
 
-    # Enable CORS for offline dashboard
+    # Enable CORS for local and LAN frontend development without wildcard+credentials
+    cors_env = os.getenv("MONSOON_CORS_ORIGINS", "").strip()
+    allow_origins = [o.strip() for o in cors_env.split(",") if o.strip()] if cors_env else ["*"]
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=["*"],
-        allow_credentials=True,
-        allow_methods=["*"],
-        allow_headers=["*"],
+        allow_origins=allow_origins,
+        allow_credentials=False,
+        allow_methods=["GET", "POST", "OPTIONS"],
+        allow_headers=["Content-Type", "Authorization"],
     )
 
     manager = ScenarioManager(engine=engine)
