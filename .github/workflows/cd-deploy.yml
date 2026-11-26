@@ -27,7 +27,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Node.js (if root package.json exists)
         if: hashFiles('package.json') != ''
@@ -72,7 +72,7 @@ jobs:
   #   runs-on: ubuntu-latest
   #   environment: production
   #   steps:
-  #     - uses: actions/checkout@v4
+  #     - uses: actions/checkout@v7
   #     - name: Deploy with Vercel CLI
   #       env:
   #         VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
