@@ -74,7 +74,7 @@ function clearImpact(){
   for(const id of ['impact-p-cum','impact-a-cum','impact-diff'])$(id).textContent='—';
   $('impact-percent').textContent='Run a what-if to compare';$('impact-heavy').textContent='No current result.';
   $('impact-indicators').textContent='Low rain: below 1 mm/day. Heavy rain: above 10 mm/day.';
-  $('impact-timeseries-table').replaceChildren();$('soil-proxy-output').textContent='Load a forecast to calculate the proxy.';
+  $('impact-timeseries-table').replaceChildren();$('soil-proxy-output').innerHTML='<p class="micro">Load a forecast to calculate the proxy.</p>';
   $('region-prime-rain').textContent='—';$('region-change').textContent='No scenario yet';$('region-period').textContent='Load a forecast to calculate';
   drawRainChart();updateControls();
 }
@@ -156,8 +156,41 @@ async function loadImpact(){
   $('impact-heavy').textContent=`${data.impact.benchmark_heavy_days} heavy-rain days ${comparison?'in the what-if':'in the original'} (regional daily mean above 10 mm/day).`;
   $('impact-indicators').textContent=`Longest low-rain streak: ${data.impact.longest_low_rain_streak_days} days. Longest heavy-rain streak: ${data.impact.longest_heavy_rain_streak_days} days. Daily-mean temperature above 35°C: ${data.impact.daily_mean_temperature_above_35C_days} days. These are scenario indicators, not official warnings.`;
   const tbody=$('impact-timeseries-table');tbody.replaceChildren();prime.forEach((v,i)=>{const row=document.createElement('tr');for(const value of [i+1,fixed(v),comparison?fixed(alt[i]):'—',comparison?signed(alt[i]-v):'—']){const cell=document.createElement('td');cell.textContent=String(value);row.append(cell);}tbody.append(row);});
-  $('soil-proxy-output').textContent=JSON.stringify(data.impact.soil_water_proxy,null,2);
+  renderSoilProxy($('soil-proxy-output'),data.impact.soil_water_proxy);
   drawRainChart();refreshPointValues();updateControls();
+}
+function renderSoilProxy(container,proxy){
+  container.replaceChildren();
+  if(!proxy||!Array.isArray(proxy.soil_moisture_series_mm)){
+    const p=document.createElement('p');p.className='micro';p.textContent='Load a forecast to calculate the proxy.';container.append(p);return;
+  }
+  const a=proxy.assumptions||{},cap=Number(a.capacity_mm)||150,init=Number(a.initial_moisture_mm)||0,et=Number(a.daily_et_mm)||0,fin=Number(proxy.final_moisture_mm)||0;
+  const pct=Math.max(0,Math.min(100,Math.round((fin/cap)*100)));
+  const stats=document.createElement('div');stats.className='soil-stats';
+  for(const [label,val] of [['Initial',`${init} mm`],['Final Storage',`${fixed(fin)} mm (${pct}%)`],['Capacity',`${cap} mm`],['Daily ET',`${et} mm/day`]]){
+    const box=document.createElement('div');box.className='soil-stat';
+    const sp=document.createElement('span');sp.textContent=label;
+    const st=document.createElement('strong');st.textContent=val;
+    box.append(sp,st);stats.append(box);
+  }
+  const wrap=document.createElement('div');wrap.className='table-scroll soil-table-wrap';
+  const tbl=document.createElement('table');
+  const thead=document.createElement('thead');const hr=document.createElement('tr');
+  for(const h of ['Day','Soil Moisture','Capacity','Drainage']){const th=document.createElement('th');th.textContent=h;hr.append(th);}
+  thead.append(hr);
+  const tbody=document.createElement('tbody');
+  const series=proxy.soil_moisture_series_mm,drain=proxy.drainage_series_mm||[];
+  series.forEach((val,idx)=>{
+    const tr=document.createElement('tr');
+    const cPct=Math.max(0,Math.min(100,Math.round((Number(val)/cap)*100)));
+    const cells=[idx===0?'Day 0 (Init)':`Day ${idx}`,`${fixed(val)} mm`,`${cPct}%`,idx===0?'—':`${fixed(drain[idx-1]||0)} mm`];
+    for(const txt of cells){const td=document.createElement('td');td.textContent=txt;tr.append(td);}
+    tbody.append(tr);
+  });
+  tbl.append(thead,tbody);wrap.append(tbl);
+  const note=document.createElement('p');note.className='micro soil-note';
+  note.textContent=`${proxy.model||'Water bucket proxy'} — ${a.agronomic_disclaimer||'Simplified proxy model; not agronomic ground truth.'}`;
+  container.append(stats,wrap,note);
 }
 function drawRainChart(){
   const canvas=$('rain-chart'),ctx=canvas.getContext('2d');const width=Math.max(280,Math.round(canvas.getBoundingClientRect().width||1000)),height=240,dpr=Math.min(2,window.devicePixelRatio||1);canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,width,height);

@@ -13,10 +13,8 @@
 <header class="app-header-container">
   <div class="app-header">
     <a class="brand" href="/" aria-label="Vyoma Monsoon Explorer home">
-      <span class="brand-mark" aria-hidden="true">◒</span>
       <span class="brand-text-wrap">
         <span class="brand-title">VYOMA</span>
-        <span class="brand-subtitle">MONSOON EXPLORER</span>
       </span>
     </a>
     <nav class="main-nav" aria-label="Simulator navigation">
@@ -152,7 +150,7 @@
         <article class="card insight-card"><h3>Forecast Patterns</h3><p id="impact-heavy">No current result.</p><p id="impact-indicators" class="muted small">Low rain: below 1 mm/day. Heavy rain: above 10 mm/day.</p></article>
         <article class="card insight-card"><h3>Scientific Interpretation</h3><p class="muted small">Forecast rain is averaged over your selected model cells using latitude weights. Not flood depth or official advisory.</p></article>
       </div>
-      <details class="card soil-details"><summary>Soil-water proxy (illustrative)</summary><pre id="soil-proxy-output">Load a forecast to calculate the proxy.</pre></details>
+      <details class="card soil-details"><summary>Soil-water proxy (illustrative)</summary><div id="soil-proxy-output" class="soil-proxy-body"><p class="micro">Load a forecast to calculate the proxy.</p></div></details>
     </section>
     <section id="view-evidence" class="view-panel" hidden aria-labelledby="evidence-heading">
       <div class="view-heading"><div><h2 id="evidence-heading">Model Validation &amp; Evidence</h2><p class="muted">Recorded benchmark validation on held-out test partitions. Limitations are stated transparently.</p></div></div>
