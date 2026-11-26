@@ -59,7 +59,7 @@ jobs:
 
       - name: Setup Node.js (if any package.json exists)
         if: hashFiles('**/package.json') != ''
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: '20'
 
