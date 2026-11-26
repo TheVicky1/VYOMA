@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0.0",
+  "proposal": "C6-A MultiScaleBranchResCNN",
+  "recommendation": "accept_with_conditions",
+  "risks": [
+    {"id": "R1", "risk": "Broader theoretical receptive field is not used after training.", "severity": "high", "mitigation": "measure trained multi-channel, multi-location ERFs."},
+    {"id": "R2", "risk": "d=3 sparse sampling creates gridding or boundary artifacts.", "severity": "high", "mitigation": "local branch, corner/edge probes, per-window variance and shock maps."},
+    {"id": "R3", "risk": "Bay TP instability worsens.", "severity": "high", "mitigation": "predeclared Bay stable >=712 and passed-all >=700 guards."},
+    {"id": "R4", "risk": "Parameter parity claim is broken by fusion changes.", "severity": "medium", "mitigation": "assert exact 179286 count and branch dimensions."},
+    {"id": "R5", "risk": "Engine cannot load new architecture safely.", "severity": "high", "mitigation": "explicit manifest architecture dispatch while preserving C3-A path."},
+    {"id": "R6", "risk": "Untrained microbenchmark understates production latency.", "severity": "medium", "mitigation": "trained engine and server-level benchmarks."},
+    {"id": "R7", "risk": "Validation gain is driven by overlapping windows.", "severity": "medium", "mitigation": "paired 14-day moving-block bootstrap and year/season strata."},
+    {"id": "R8", "risk": "Correlation is misreported as moisture-to-rain causality.", "severity": "high", "mitigation": "label all coupling and ERF observations as association/sensitivity only."}
+  ]
+}
+

@@ -1,0 +1,28 @@
+{
+  "c3a": {
+    "load_engine_ms": 23.2652,
+    "rollout_10step_mean_ms": 105.19737,
+    "rollout_10step_median_ms": 102.01115,
+    "rollout_10step_p95_ms": 117.111755,
+    "rollout_10step_max_ms": 117.7816,
+    "tracemalloc_peak_kb": 1013.478515625,
+    "serialized_json_bytes": 1297085,
+    "serialized_json_mib": 1.2369966506958008,
+    "deterministic_exact": true,
+    "meets_10step_under_5s": true,
+    "meets_output_under_80mib": true
+  },
+  "c6a": {
+    "load_engine_ms": 27.1316,
+    "rollout_10step_mean_ms": 102.358455,
+    "rollout_10step_median_ms": 123.9944,
+    "rollout_10step_p95_ms": 143.7818,
+    "rollout_10step_max_ms": 151.7675,
+    "tracemalloc_peak_kb": 1013.681640625,
+    "serialized_json_bytes": 1297763,
+    "serialized_json_mib": 1.2376432418823242,
+    "deterministic_exact": true,
+    "meets_10step_under_5s": true,
+    "meets_output_under_80mib": true
+  }
+}

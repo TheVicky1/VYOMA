@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 import copy
 import hashlib
 import json
@@ -20,7 +21,87 @@ from inference.validation import (
     validate_phase,
     validate_steps,
 )
+from models.multiscale import MultiScaleBranchResCNN
 from models.transition import MonsoonResCNN
+
+
+_APPROVED_C6A_CONFIG: dict[str, int] = {
+    "in_history_days": 3,
+    "dynamic_channels": 6,
+    "static_channels": 2,
+    "hidden_channels": 48,
+    "num_blocks": 4,
+    "local_dilation": 1,
+    "large_dilation": 3,
+}
+
+
+def _require_int_field(arch: Mapping[str, Any], key: str, *, min_value: int = 1) -> int:
+    if key not in arch:
+        raise ArtifactLoadError(f"Manifest architecture missing required field: {key}")
+    val = arch[key]
+    if isinstance(val, bool) or not isinstance(val, int):
+        raise ArtifactLoadError(
+            f"Manifest architecture field {key!r} must be an integer, got {type(val).__name__}"
+        )
+    if val < min_value:
+        raise ArtifactLoadError(
+            f"Manifest architecture field {key!r} must be >= {min_value}, got {val}"
+        )
+    return val
+
+
+def _build_model_from_manifest(architecture: Any) -> torch.nn.Module:
+    """Instantiate the model specified by manifest['architecture'] without fallback."""
+    if not isinstance(architecture, Mapping):
+        raise ArtifactLoadError(
+            f"Manifest 'architecture' must be a mapping, got {type(architecture).__name__}"
+        )
+
+    name = architecture.get("name")
+    if not isinstance(name, str) or not name.strip():
+        raise ArtifactLoadError(
+            f"Manifest 'architecture.name' must be a non-empty string, got {name!r}"
+        )
+
+    if name == "MonsoonResCNN":
+        history_days = _require_int_field(architecture, "in_history_days")
+        dynamic_channels = _require_int_field(architecture, "dynamic_channels")
+        static_channels = _require_int_field(architecture, "static_channels")
+        hidden_channels = _require_int_field(architecture, "hidden_channels")
+        num_blocks = _require_int_field(architecture, "num_blocks")
+        return MonsoonResCNN(
+            history_days=history_days,
+            dynamic_channels=dynamic_channels,
+            static_channels=static_channels,
+            hidden_channels=hidden_channels,
+            num_blocks=num_blocks,
+        )
+
+    if name == "MultiScaleBranchResCNN":
+        parsed = {k: _require_int_field(architecture, k) for k in _APPROVED_C6A_CONFIG}
+        if parsed["hidden_channels"] % 2 != 0:
+            raise ArtifactLoadError(
+                "MultiScaleBranchResCNN requires even hidden_channels, "
+                f"got {parsed['hidden_channels']}"
+            )
+        for key, expected in _APPROVED_C6A_CONFIG.items():
+            if parsed[key] != expected:
+                raise ArtifactLoadError(
+                    f"Unsupported MultiScaleBranchResCNN {key}={parsed[key]}; "
+                    f"approved C6-A configuration requires {expected}"
+                )
+        return MultiScaleBranchResCNN(
+            history_days=parsed["in_history_days"],
+            dynamic_channels=parsed["dynamic_channels"],
+            static_channels=parsed["static_channels"],
+            hidden_channels=parsed["hidden_channels"],
+            num_blocks=parsed["num_blocks"],
+            local_dilation=parsed["local_dilation"],
+            large_dilation=parsed["large_dilation"],
+        )
+
+    raise ArtifactLoadError(f"Unsupported architecture name: {name!r}")
 
 
 def _sha256_file(path: Path) -> str:
@@ -161,18 +242,11 @@ def load_engine(artifact_dir: str | Path, device: str = "cpu") -> ClimateEngine:
     if static_phys.shape != (2, 32, 36) or not np.isfinite(static_phys).all():
         raise ArtifactLoadError(f"Invalid static fields shape/finiteness: {static_phys.shape}")
 
-    arch = manifest["architecture"]
-    model = MonsoonResCNN(
-        history_days=int(arch["in_history_days"]),
-        dynamic_channels=int(arch["dynamic_channels"]),
-        static_channels=int(arch["static_channels"]),
-        hidden_channels=int(arch["hidden_channels"]),
-        num_blocks=int(arch["num_blocks"]),
-    )
+    model = _build_model_from_manifest(manifest["architecture"])
 
     try:
         state_dict = torch.load(ckpt_path, map_location="cpu", weights_only=True)
-        model.load_state_dict(state_dict)
+        model.load_state_dict(state_dict, strict=True)
     except Exception as exc:
         raise ArtifactLoadError(f"Failed to load model checkpoint: {exc}") from exc
 

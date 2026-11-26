@@ -1,0 +1,18 @@
+{
+  "suite": "tests/science/test_c6a_boundary.py",
+  "grid_shape": [32, 36],
+  "padding_mode": "replicate",
+  "large_dilation": 3,
+  "max_theoretical_rf_radius": 18,
+  "tests_total": 11,
+  "tests_passed": 11,
+  "tests_failed": 0,
+  "coverage": {
+    "test_c6a_left_and_right_edges_no_west_east_wraparound": "PASSED (col=1 impulse has zero diff at cols>=20 and -3:; col=34 impulse has zero diff at cols<=15 and :3)",
+    "test_c6a_top_and_bottom_edges_no_north_south_wraparound": "PASSED (row=1 impulse has zero diff at rows>=20 and -3:; row=30 impulse has zero diff at rows<=11 and :3)",
+    "test_c6a_corners_and_3cell_bands_no_wraparound": "PASSED (8 parametrized corner and 3-cell corner-band impulses: (0,0), (2,2), (0,35), (2,33), (31,0), (29,2), (31,35), (29,33) all have zero opposite-corner influence)",
+    "test_c6a_dilation3_exact_replicate_padding_semantics": "PASSED (MultiScaleResidualBlock.branch_large matches explicit F.pad(..., (3,3,3,3), mode='replicate') + F.conv2d(..., dilation=3, padding=0) within atol=1e-6)"
+  },
+  "scientific_scope_note": "These untrained tests verify absence of periodic/circular wraparound and exact replicate-padding graph semantics at dilation=3. They do not establish learned physical boundary accuracy, which requires post-training V4 evaluation on 2018-2019."
+}
+

@@ -1,0 +1,15 @@
+architecture:
+  name: "MultiScaleBranchResCNN"
+  version: "1.0.0"
+  in_history_days: 3
+  dynamic_channels: 6
+  static_channels: 2
+  phase_dims: 2
+  hidden_channels: 48
+  num_blocks: 4
+  local_dilation: 1
+  large_dilation: 3
+  kernel_size: 3
+  padding_mode: "replicate"
+  predict_residual: true
+

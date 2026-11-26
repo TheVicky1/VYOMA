@@ -1,0 +1,110 @@
+{
+  "current_model_audit": {
+    "class": "MonsoonResCNN",
+    "parameters": 179286,
+    "conv_layers": 10,
+    "kernel_size": 3,
+    "stride": 1,
+    "dilation": 1,
+    "padding": "1 (replicate)",
+    "normalization": "ChannelLayerNorm",
+    "activation": "GELU",
+    "theoretical_rf": "21x21 (radius 10)",
+    "measured_erf_c3a": {
+      "center_cell": [
+        16,
+        18
+      ],
+      "target_channel": "tp",
+      "cumulative_sensitivity_by_chebyshev_radius": {
+        "cheb_le_0": 0.0906,
+        "cheb_le_1": 0.289,
+        "cheb_le_2": 0.4543,
+        "cheb_le_3": 0.6382,
+        "cheb_le_4": 0.8033,
+        "cheb_le_5": 0.904,
+        "cheb_le_6": 0.9616,
+        "cheb_le_7": 0.9856,
+        "cheb_le_8": 0.9961,
+        "cheb_le_9": 0.9993,
+        "cheb_le_10": 1.0,
+        "cheb_le_11": 1.0,
+        "cheb_le_12": 1.0
+      },
+      "erf_50pct_radius": 3,
+      "erf_90pct_radius": 5,
+      "erf_99pct_radius": 8,
+      "max_nonzero_cheb_radius": 10,
+      "mean_weighted_euclid_radius": 3.19
+    },
+    "measured_erf_c5a": {
+      "center_cell": [
+        16,
+        18
+      ],
+      "target_channel": "tp",
+      "cumulative_sensitivity_by_chebyshev_radius": {
+        "cheb_le_0": 0.0848,
+        "cheb_le_1": 0.2699,
+        "cheb_le_2": 0.4388,
+        "cheb_le_3": 0.6042,
+        "cheb_le_4": 0.766,
+        "cheb_le_5": 0.879,
+        "cheb_le_6": 0.9503,
+        "cheb_le_7": 0.9827,
+        "cheb_le_8": 0.996,
+        "cheb_le_9": 0.9993,
+        "cheb_le_10": 1.0,
+        "cheb_le_11": 1.0,
+        "cheb_le_12": 1.0
+      },
+      "erf_50pct_radius": 3,
+      "erf_90pct_radius": 6,
+      "erf_99pct_radius": 8,
+      "max_nonzero_cheb_radius": 10,
+      "mean_weighted_euclid_radius": 3.365
+    }
+  },
+  "untrained_prototype_benchmarks": [
+    {
+      "name": "MonsoonResCNN (Current Baseline)",
+      "parameters": 179286,
+      "param_overhead_vs_baseline_pct": 0.0,
+      "theoretical_receptive_field": "21x21 (radius 10)",
+      "cpu_10step_mean_ms": 23.23,
+      "cpu_10step_median_ms": 24.37
+    },
+    {
+      "name": "Option 1: DilatedResCNN (d=1,2,2,1)",
+      "parameters": 179286,
+      "param_overhead_vs_baseline_pct": 0.0,
+      "theoretical_receptive_field": "29x29 (radius 14)",
+      "cpu_10step_mean_ms": 23.22,
+      "cpu_10step_median_ms": 23.9
+    },
+    {
+      "name": "Option 2: MultiScaleBranchResCNN (d=1 & d=3)",
+      "parameters": 179286,
+      "param_overhead_vs_baseline_pct": 0.0,
+      "theoretical_receptive_field": "37x37 (radius 18)",
+      "cpu_10step_mean_ms": 28.34,
+      "cpu_10step_median_ms": 29.13
+    },
+    {
+      "name": "Option 3: LightweightUNet (2-level 32x36->16x18)",
+      "parameters": 91590,
+      "param_overhead_vs_baseline_pct": -48.91,
+      "theoretical_receptive_field": "Global (~42x42 effective)",
+      "cpu_10step_mean_ms": 11.31,
+      "cpu_10step_median_ms": 12.21
+    },
+    {
+      "name": "Option 4: GlobalContext-Gated ResCNN",
+      "parameters": 184134,
+      "param_overhead_vs_baseline_pct": 2.7,
+      "theoretical_receptive_field": "Global (adaptive pool)",
+      "cpu_10step_mean_ms": 27.29,
+      "cpu_10step_median_ms": 25.82
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "suite": "tests/science/test_c6a_training_dispatch.py",
+  "command": "..\\monsoon-venv\\Scripts\\python.exe -m pytest tests\\science\\test_c6a_training_dispatch.py tests\\science\\test_training.py -v",
+  "exit_code": 0,
+  "gate2_tests_total": 14,
+  "gate2_tests_passed": 14,
+  "existing_training_tests_total": 5,
+  "existing_training_tests_passed": 5,
+  "combined_passed": 19,
+  "combined_failed": 0,
+  "full_science_suite": {
+    "command": "..\\monsoon-venv\\Scripts\\python.exe -m pytest tests\\science -q",
+    "exit_code": 0,
+    "passed": 102,
+    "failed": 0,
+    "warnings": 4
+  },
+  "ruff_lint": {
+    "command": "..\\monsoon-venv\\Scripts\\python.exe -m ruff check training\\train.py tests\\science\\test_c6a_training_dispatch.py",
+    "exit_code": 0,
+    "status": "All checks passed!"
+  },
+  "platform_suite_limitation": "tests/platform failed collection (3 errors) in monsoon-venv due to missing fastapi in the science-only CPU environment."
+}
+
