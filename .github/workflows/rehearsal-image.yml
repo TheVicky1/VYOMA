@@ -51,3 +51,4 @@ jobs:
           echo "Image: ${{ steps.image.outputs.name }}:${{ github.sha }}"
           echo "Digest: ${{ steps.build.outputs.digest }}"
           echo "Pull command: MONSOON_REHEARSAL_IMAGE=${{ steps.image.outputs.name }}:${{ github.sha }} bash scripts/platform/linux/run-macos.sh"
+
