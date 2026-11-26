@@ -20,7 +20,7 @@ class SimulationServiceError(RuntimeError):
 
 
 class SimulationClient:
-    def __init__(self, base_url: str = 'http://127.0.0.1:8000', *, transport=None):
+    def __init__(self, base_url: str = 'http://127.0.0.1:8000', *, transport=None, connect_timeout: float = 5.0):
         url = urlsplit(base_url)
         # Administrative configuration only; restrict to numeric loopback to avoid
         # DNS rebinding, remote credentials and user-controlled SSRF destinations.
@@ -36,12 +36,19 @@ class SimulationClient:
                                     limits=httpx.Limits(max_connections=1, max_keepalive_connections=1),
                                     follow_redirects=False, trust_env=False, transport=transport)
         self._lock = threading.Lock()
-        try:
-            self._meta = self._read_metadata()
-            self._identity = self._key(self._meta)
-        except Exception:
-            self._client.close()
-            raise
+        start_time = time.monotonic()
+        last_exc: Exception | None = None
+        while True:
+            try:
+                self._meta = self._read_metadata()
+                self._identity = self._key(self._meta)
+                break
+            except Exception as exc:
+                last_exc = exc
+                if (time.monotonic() - start_time) >= connect_timeout:
+                    self._client.close()
+                    raise last_exc
+                time.sleep(0.05)
 
     @staticmethod
     def _key(meta):

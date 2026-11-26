@@ -4,12 +4,22 @@
 Launches the product adapter and offline dashboard UI.
 """
 
+from __future__ import annotations
+
 import argparse
 import logging
-import uvicorn
+from pathlib import Path
+import sys
 
-from product_api.app import create_product_app
-from product_api.simulation_client import SimulationClient
+# Ensure repository root is in sys.path so direct script execution works seamlessly
+ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+import uvicorn  # noqa: E402
+
+from product_api.app import create_product_app  # noqa: E402
+from product_api.simulation_client import SimulationClient  # noqa: E402
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("monsoon.dashboard")
@@ -22,7 +32,7 @@ def main() -> None:
     parser.add_argument("--simulation-url", default="http://127.0.0.1:8000", help="Fixed local official server origin")
     args = parser.parse_args()
 
-    engine = SimulationClient(args.simulation_url)
+    engine = SimulationClient(args.simulation_url, connect_timeout=10.0)
     app = create_product_app(engine=engine)
     logger.info("Serving Monsoon Twin Dashboard at http://%s:%d", args.host, args.port)
     try:

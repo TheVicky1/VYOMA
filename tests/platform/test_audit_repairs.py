@@ -56,9 +56,10 @@ def test_three_day_netcdf_upload_and_preview():
     a=np.asarray(fixture['init_states'],dtype='f4')
     ds=xr.Dataset({'data':(('time','channel','lat','lon'),a)},coords={'time':np.array(fixture['provenance']['dates'],dtype='datetime64[ns]'),'channel':CHANNELS,'lat':LATITUDES,'lon':LONGITUDES})
     ds['data'].attrs['units']='t2m K | tp mm/day | u10 m/s | v10 m/s | msl Pa | tcwv kg/m2'
-    with tempfile.NamedTemporaryFile(suffix='.nc') as f:
-        ds.to_netcdf(f.name)
-        encoded=base64.b64encode(Path(f.name).read_bytes()).decode()
+    with tempfile.TemporaryDirectory() as td:
+        nc_path = Path(td) / "test.nc"
+        ds.to_netcdf(nc_path)
+        encoded = base64.b64encode(nc_path.read_bytes()).decode()
     c=TestClient(create_product_app(DevMockClimateEngine()))
     response=c.post('/api/inputs/netcdf',json={'file_b64':encoded,'steps':1})
     assert response.status_code==200,response.text
