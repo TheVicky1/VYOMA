@@ -1,0 +1,532 @@
+{
+  "environment": {
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "torch": "2.15.0+cpu",
+    "numpy": "2.5.5"
+  },
+  "checkpoint_sha256": "b27bcf19ee324ed5ba478bf7b929b65ed6579d920f21cea508f47e5c91c7fc9a",
+  "aggregate_by_lead": {
+    "day_1": {
+      "mean_model_rmse": {
+        "t2m": 1.0149,
+        "tp": 5.6139,
+        "u10": 0.8374,
+        "v10": 0.7031,
+        "msl": 147.3866,
+        "tcwv": 2.3696
+      },
+      "mean_persistence_rmse": {
+        "t2m": 1.1738,
+        "tp": 7.8646,
+        "u10": 1.0501,
+        "v10": 1.1461,
+        "msl": 203.2883,
+        "tcwv": 2.9833
+      },
+      "mean_climatology_rmse": {
+        "t2m": 1.6081,
+        "tp": 8.8417,
+        "u10": 1.6571,
+        "v10": 1.6177,
+        "msl": 335.69,
+        "tcwv": 4.7488
+      },
+      "mean_variance_ratio": {
+        "t2m": 1.0128,
+        "tp": 0.4499,
+        "u10": 0.9889,
+        "v10": 0.9234,
+        "msl": 0.9546,
+        "tcwv": 1.0026
+      },
+      "mean_gradient_ratio": {
+        "t2m": 1.0096,
+        "tp": 0.599,
+        "u10": 0.9193,
+        "v10": 0.8962,
+        "msl": 0.9641,
+        "tcwv": 0.9847
+      },
+      "mean_zero_rain_frac_pred": 0.1124,
+      "mean_zero_rain_frac_truth": 0.0864,
+      "mean_t2m_day_to_day_change_k": 0.4069,
+      "mean_t2m_land_rmse": 1.2199,
+      "mean_t2m_ocean_rmse": 0.4525,
+      "mean_t2m_edge_rmse": 1.0839,
+      "mean_t2m_interior_rmse": 1.0043
+    },
+    "day_2": {
+      "mean_model_rmse": {
+        "t2m": 1.5544,
+        "tp": 7.6265,
+        "u10": 1.1035,
+        "v10": 1.0329,
+        "msl": 240.3933,
+        "tcwv": 3.5052
+      },
+      "mean_persistence_rmse": {
+        "t2m": 1.7688,
+        "tp": 11.4362,
+        "u10": 1.5164,
+        "v10": 1.755,
+        "msl": 337.2893,
+        "tcwv": 4.7316
+      },
+      "mean_climatology_rmse": {
+        "t2m": 1.5494,
+        "tp": 9.0463,
+        "u10": 1.5076,
+        "v10": 1.5464,
+        "msl": 265.8886,
+        "tcwv": 5.1647
+      },
+      "mean_variance_ratio": {
+        "t2m": 1.0567,
+        "tp": 0.2424,
+        "u10": 0.86,
+        "v10": 1.0178,
+        "msl": 1.0454,
+        "tcwv": 0.9666
+      },
+      "mean_gradient_ratio": {
+        "t2m": 1.0328,
+        "tp": 0.439,
+        "u10": 0.856,
+        "v10": 0.8748,
+        "msl": 0.973,
+        "tcwv": 0.9508
+      },
+      "mean_zero_rain_frac_pred": 0.1172,
+      "mean_zero_rain_frac_truth": 0.0553,
+      "mean_t2m_day_to_day_change_k": 0.2804,
+      "mean_t2m_land_rmse": 1.87,
+      "mean_t2m_ocean_rmse": 0.6893,
+      "mean_t2m_edge_rmse": 1.6252,
+      "mean_t2m_interior_rmse": 1.5414
+    },
+    "day_4": {
+      "mean_model_rmse": {
+        "t2m": 1.7077,
+        "tp": 7.5475,
+        "u10": 1.2454,
+        "v10": 1.2508,
+        "msl": 240.1805,
+        "tcwv": 4.9969
+      },
+      "mean_persistence_rmse": {
+        "t2m": 1.894,
+        "tp": 11.6544,
+        "u10": 1.7266,
+        "v10": 2.0203,
+        "msl": 369.4415,
+        "tcwv": 6.7144
+      },
+      "mean_climatology_rmse": {
+        "t2m": 1.4614,
+        "tp": 7.9146,
+        "u10": 1.438,
+        "v10": 1.348,
+        "msl": 207.7486,
+        "tcwv": 5.8007
+      },
+      "mean_variance_ratio": {
+        "t2m": 1.0942,
+        "tp": 0.21,
+        "u10": 0.779,
+        "v10": 0.9601,
+        "msl": 1.1058,
+        "tcwv": 0.8708
+      },
+      "mean_gradient_ratio": {
+        "t2m": 1.0679,
+        "tp": 0.4193,
+        "u10": 0.7953,
+        "v10": 0.7778,
+        "msl": 0.9755,
+        "tcwv": 0.9342
+      },
+      "mean_zero_rain_frac_pred": 0.1149,
+      "mean_zero_rain_frac_truth": 0.0363,
+      "mean_t2m_day_to_day_change_k": 0.1588,
+      "mean_t2m_land_rmse": 2.0238,
+      "mean_t2m_ocean_rmse": 0.8981,
+      "mean_t2m_edge_rmse": 1.8645,
+      "mean_t2m_interior_rmse": 1.6788
+    },
+    "day_8": {
+      "mean_model_rmse": {
+        "t2m": 2.0106,
+        "tp": 6.1139,
+        "u10": 1.3623,
+        "v10": 1.3872,
+        "msl": 272.9117,
+        "tcwv": 7.1024
+      },
+      "mean_persistence_rmse": {
+        "t2m": 1.9037,
+        "tp": 11.4507,
+        "u10": 2.1043,
+        "v10": 2.1172,
+        "msl": 412.9527,
+        "tcwv": 7.3827
+      },
+      "mean_climatology_rmse": {
+        "t2m": 1.6962,
+        "tp": 6.3261,
+        "u10": 1.2445,
+        "v10": 1.2026,
+        "msl": 241.8834,
+        "tcwv": 6.3687
+      },
+      "mean_variance_ratio": {
+        "t2m": 1.1349,
+        "tp": 0.3507,
+        "u10": 0.8736,
+        "v10": 0.902,
+        "msl": 1.1307,
+        "tcwv": 0.8198
+      },
+      "mean_gradient_ratio": {
+        "t2m": 1.1456,
+        "tp": 0.4577,
+        "u10": 0.7593,
+        "v10": 0.727,
+        "msl": 1.0466,
+        "tcwv": 1.0029
+      },
+      "mean_zero_rain_frac_pred": 0.1072,
+      "mean_zero_rain_frac_truth": 0.0467,
+      "mean_t2m_day_to_day_change_k": 0.1135,
+      "mean_t2m_land_rmse": 2.386,
+      "mean_t2m_ocean_rmse": 1.0424,
+      "mean_t2m_edge_rmse": 2.3173,
+      "mean_t2m_interior_rmse": 1.9648
+    },
+    "day_10": {
+      "mean_model_rmse": {
+        "t2m": 2.3463,
+        "tp": 5.9357,
+        "u10": 1.3673,
+        "v10": 1.461,
+        "msl": 284.6945,
+        "tcwv": 7.7544
+      },
+      "mean_persistence_rmse": {
+        "t2m": 2.1115,
+        "tp": 11.753,
+        "u10": 2.1925,
+        "v10": 2.1569,
+        "msl": 421.0353,
+        "tcwv": 7.778
+      },
+      "mean_climatology_rmse": {
+        "t2m": 1.8502,
+        "tp": 5.9338,
+        "u10": 1.1203,
+        "v10": 1.2051,
+        "msl": 242.0788,
+        "tcwv": 5.8661
+      },
+      "mean_variance_ratio": {
+        "t2m": 1.1584,
+        "tp": 0.4215,
+        "u10": 1.0269,
+        "v10": 0.9808,
+        "msl": 1.2427,
+        "tcwv": 0.9022
+      },
+      "mean_gradient_ratio": {
+        "t2m": 1.1986,
+        "tp": 0.514,
+        "u10": 0.7614,
+        "v10": 0.7592,
+        "msl": 1.0931,
+        "tcwv": 1.021
+      },
+      "mean_zero_rain_frac_pred": 0.0959,
+      "mean_zero_rain_frac_truth": 0.0849,
+      "mean_t2m_day_to_day_change_k": 0.1103,
+      "mean_t2m_land_rmse": 2.7735,
+      "mean_t2m_ocean_rmse": 1.2646,
+      "mean_t2m_edge_rmse": 2.7448,
+      "mean_t2m_interior_rmse": 2.287
+    },
+    "day_14": {
+      "mean_model_rmse": {
+        "t2m": 2.4647,
+        "tp": 5.4184,
+        "u10": 1.5112,
+        "v10": 1.2543,
+        "msl": 335.2904,
+        "tcwv": 8.8345
+      },
+      "mean_persistence_rmse": {
+        "t2m": 2.3085,
+        "tp": 11.0271,
+        "u10": 2.2141,
+        "v10": 2.1852,
+        "msl": 509.6187,
+        "tcwv": 7.9084
+      },
+      "mean_climatology_rmse": {
+        "t2m": 1.6878,
+        "tp": 5.3713,
+        "u10": 1.3218,
+        "v10": 0.9372,
+        "msl": 271.5994,
+        "tcwv": 6.1453
+      },
+      "mean_variance_ratio": {
+        "t2m": 1.0709,
+        "tp": 0.3141,
+        "u10": 0.815,
+        "v10": 0.7905,
+        "msl": 1.3249,
+        "tcwv": 0.9814
+      },
+      "mean_gradient_ratio": {
+        "t2m": 1.293,
+        "tp": 0.516,
+        "u10": 0.7627,
+        "v10": 0.7536,
+        "msl": 1.1643,
+        "tcwv": 1.1643
+      },
+      "mean_zero_rain_frac_pred": 0.0806,
+      "mean_zero_rain_frac_truth": 0.0161,
+      "mean_t2m_day_to_day_change_k": 0.1039,
+      "mean_t2m_land_rmse": 2.8537,
+      "mean_t2m_ocean_rmse": 1.5245,
+      "mean_t2m_edge_rmse": 3.0448,
+      "mean_t2m_interior_rmse": 2.3754
+    }
+  },
+  "model_internals": {
+    "total_params": 179286,
+    "trainable_params": 179286,
+    "residual_delta_to_last_norm_ratio": 0.2111,
+    "grad_norms": {
+      "stem.0.weight": 0.13447265326976776,
+      "stem.0.bias": 0.011271270923316479,
+      "stem.1.norm.weight": 0.008939042687416077,
+      "stem.1.norm.bias": 0.009372307918965816,
+      "blocks.0.conv1.weight": 0.07462626695632935,
+      "blocks.0.conv1.bias": 0.007732334081083536,
+      "blocks.0.norm1.norm.weight": 0.004558222834020853,
+      "blocks.0.norm1.norm.bias": 0.0048680976033210754,
+      "blocks.0.conv2.weight": 0.06830911338329315,
+      "blocks.0.conv2.bias": 0.006006711628288031,
+      "blocks.0.norm2.norm.weight": 0.006272026803344488,
+      "blocks.0.norm2.norm.bias": 0.00785122625529766,
+      "blocks.1.conv1.weight": 0.0494929701089859,
+      "blocks.1.conv1.bias": 0.004021113272756338,
+      "blocks.1.norm1.norm.weight": 0.0021639051847159863,
+      "blocks.1.norm1.norm.bias": 0.00268755666911602,
+      "blocks.1.conv2.weight": 0.0608062744140625,
+      "blocks.1.conv2.bias": 0.004828975070267916,
+      "blocks.1.norm2.norm.weight": 0.004722296725958586,
+      "blocks.1.norm2.norm.bias": 0.006939570885151625,
+      "blocks.2.conv1.weight": 0.03891868144273758,
+      "blocks.2.conv1.bias": 0.0024439143016934395,
+      "blocks.2.norm1.norm.weight": 0.0013751975493505597,
+      "blocks.2.norm1.norm.bias": 0.0016832613619044423,
+      "blocks.2.conv2.weight": 0.05797572433948517,
+      "blocks.2.conv2.bias": 0.003926631063222885,
+      "blocks.2.norm2.norm.weight": 0.004226768855005503,
+      "blocks.2.norm2.norm.bias": 0.006449019070714712,
+      "blocks.3.conv1.weight": 0.023730488494038582,
+      "blocks.3.conv1.bias": 0.0013158052461221814,
+      "blocks.3.norm1.norm.weight": 0.0009354503126814961,
+      "blocks.3.norm1.norm.bias": 0.0008251300314441323,
+      "blocks.3.conv2.weight": 0.0496988445520401,
+      "blocks.3.conv2.bias": 0.0038688324857503176,
+      "blocks.3.norm2.norm.weight": 0.004813857842236757,
+      "blocks.3.norm2.norm.bias": 0.00772186229005456,
+      "head.weight": 0.3076568841934204,
+      "head.bias": 0.030404917895793915
+    },
+    "weight_stats_summary": {
+      "stem.0.weight": {
+        "std": 0.0471,
+        "abs_max": 0.2004
+      },
+      "stem.0.bias": {
+        "std": 0.0607,
+        "abs_max": 0.1272
+      },
+      "stem.1.norm.weight": {
+        "std": 0.0232,
+        "abs_max": 1.0046
+      },
+      "stem.1.norm.bias": {
+        "std": 0.022,
+        "abs_max": 0.0873
+      },
+      "blocks.0.conv1.weight": {
+        "std": 0.0366,
+        "abs_max": 0.1507
+      },
+      "blocks.0.conv1.bias": {
+        "std": 0.0282,
+        "abs_max": 0.0491
+      },
+      "blocks.0.norm1.norm.weight": {
+        "std": 0.0144,
+        "abs_max": 1.0453
+      },
+      "blocks.0.norm1.norm.bias": {
+        "std": 0.0168,
+        "abs_max": 0.0903
+      },
+      "blocks.0.conv2.weight": {
+        "std": 0.0351,
+        "abs_max": 0.1338
+      },
+      "blocks.0.conv2.bias": {
+        "std": 0.0292,
+        "abs_max": 0.0588
+      },
+      "blocks.0.norm2.norm.weight": {
+        "std": 0.0291,
+        "abs_max": 1.082
+      },
+      "blocks.0.norm2.norm.bias": {
+        "std": 0.017,
+        "abs_max": 0.0767
+      },
+      "blocks.1.conv1.weight": {
+        "std": 0.0363,
+        "abs_max": 0.1844
+      },
+      "blocks.1.conv1.bias": {
+        "std": 0.0276,
+        "abs_max": 0.0523
+      },
+      "blocks.1.norm1.norm.weight": {
+        "std": 0.015,
+        "abs_max": 1.0672
+      },
+      "blocks.1.norm1.norm.bias": {
+        "std": 0.0101,
+        "abs_max": 0.0462
+      },
+      "blocks.1.conv2.weight": {
+        "std": 0.034,
+        "abs_max": 0.1721
+      },
+      "blocks.1.conv2.bias": {
+        "std": 0.0256,
+        "abs_max": 0.052
+      },
+      "blocks.1.norm2.norm.weight": {
+        "std": 0.0281,
+        "abs_max": 1.0761
+      },
+      "blocks.1.norm2.norm.bias": {
+        "std": 0.0156,
+        "abs_max": 0.0593
+      },
+      "blocks.2.conv1.weight": {
+        "std": 0.0346,
+        "abs_max": 0.2566
+      },
+      "blocks.2.conv1.bias": {
+        "std": 0.0261,
+        "abs_max": 0.0507
+      },
+      "blocks.2.norm1.norm.weight": {
+        "std": 0.0199,
+        "abs_max": 1.0715
+      },
+      "blocks.2.norm1.norm.bias": {
+        "std": 0.011,
+        "abs_max": 0.0474
+      },
+      "blocks.2.conv2.weight": {
+        "std": 0.0322,
+        "abs_max": 0.1216
+      },
+      "blocks.2.conv2.bias": {
+        "std": 0.0276,
+        "abs_max": 0.0575
+      },
+      "blocks.2.norm2.norm.weight": {
+        "std": 0.0327,
+        "abs_max": 1.077
+      },
+      "blocks.2.norm2.norm.bias": {
+        "std": 0.0135,
+        "abs_max": 0.0704
+      },
+      "blocks.3.conv1.weight": {
+        "std": 0.0325,
+        "abs_max": 0.1384
+      },
+      "blocks.3.conv1.bias": {
+        "std": 0.0268,
+        "abs_max": 0.048
+      },
+      "blocks.3.norm1.norm.weight": {
+        "std": 0.0134,
+        "abs_max": 1.0442
+      },
+      "blocks.3.norm1.norm.bias": {
+        "std": 0.0089,
+        "abs_max": 0.0321
+      },
+      "blocks.3.conv2.weight": {
+        "std": 0.0315,
+        "abs_max": 0.1194
+      },
+      "blocks.3.conv2.bias": {
+        "std": 0.0284,
+        "abs_max": 0.0513
+      },
+      "blocks.3.norm2.norm.weight": {
+        "std": 0.0235,
+        "abs_max": 1.0498
+      },
+      "blocks.3.norm2.norm.bias": {
+        "std": 0.0089,
+        "abs_max": 0.0499
+      },
+      "head.weight": {
+        "std": 0.0266,
+        "abs_max": 0.0849
+      },
+      "head.bias": {
+        "std": 0.0195,
+        "abs_max": 0.0411
+      }
+    }
+  },
+  "performance": {
+    "cold_load_ms": 27.319,
+    "cold_load_tracemalloc_peak_mb": 1.71,
+    "rollout_h1": {
+      "median_ms": 2.424,
+      "p95_ms": 2.771,
+      "max_ms": 2.804,
+      "tracemalloc_peak_mb": 0.351
+    },
+    "rollout_h4": {
+      "median_ms": 9.856,
+      "p95_ms": 12.281,
+      "max_ms": 13.311,
+      "tracemalloc_peak_mb": 0.517
+    },
+    "rollout_h10": {
+      "median_ms": 31.6,
+      "p95_ms": 36.483,
+      "max_ms": 39.923,
+      "tracemalloc_peak_mb": 0.996
+    },
+    "rollout_h14": {
+      "median_ms": 38.577,
+      "p95_ms": 51.885,
+      "max_ms": 55.779,
+      "tracemalloc_peak_mb": 1.312
+    }
+  }
+}

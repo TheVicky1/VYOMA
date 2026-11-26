@@ -1,0 +1,9 @@
+# Scientific data audit, training, evaluation, and testing dependencies.
+-r engine.txt
+xarray>=2024.1
+netCDF4>=1.6
+scipy>=1.11
+pandas>=2.1
+PyYAML>=6.0
+pytest>=8.0
+

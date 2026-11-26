@@ -1,0 +1,5 @@
+# Scientific inference engine runtime dependencies only.
+# Keep training, plotting, and data-download packages out of this file.
+numpy>=1.26,<3.0
+torch>=2.2
+
