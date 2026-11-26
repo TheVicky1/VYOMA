@@ -1,3 +1,17 @@
+> Post-repair audit: see reports/platform/POST_REPAIR_AUDIT.md. Use clean Python3.12 environment; tested115 pass/2 skipped plus actual Chrome/API regressions, official validator and15/15 scan. Platform requires Python>=3.11 for patched filelock. Scientific owner review, current-source Linux rehearsal and independent marketing tree publication review remain open.
+
+> Context/scenario package: 67 platform tests pass; genuine API export/replay parity verified. See reports/platform/SCENARIO_CONTEXT_AUDIT.md. Context cookies/headers and expected_revision updates must be integrated by frontend. JSON only; NetCDF, impact arithmetic and browser acceptance remain open.
+
+> Product transport update: production launcher now connects to the genuine official HTTP service instead of loading a second model. Read reports/platform/PRODUCT_CLIENT_AUDIT.md for verified scope, launcher change, tests and open lifecycle issues. Run official server first, then python -m dashboard.serve_dashboard.
+
+> H1 update: newer genuine checkpoint verified; official server hardened with bounded request/inference handling and strict output validation. See reports/platform/H1_AUDIT.md for tests and remaining gates. Product/dashboard acceptance and official constrained rehearsal remain open.
+
+> Current reconciliation: Vicky's merged engine and checkpoint now pass a genuine isolated CPU smoke and revised metadata schema. See reports/platform/H0_RECONCILIATION.md. Historical absence/mock-only claims below are superseded. Full H1 acceptance remains open.
+
+# Current handoff status
+
+H0 strengthening in progress on existing feature branch. Read reports/platform/H0_AUDIT.md first. H1 is not complete; no real inference engine or checkpoint is in this checkout. Historical claims below are retained for traceability and are superseded by the audit. Do not use synthetic demo provenance, mock timing or unit tests as scientific evidence.
+
 # Milestone Handoff Document
 
 > **Branch:** `feat/harshita-platform`  

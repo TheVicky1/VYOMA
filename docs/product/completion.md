@@ -1,7 +1,15 @@
+> **Release preparation update:** Content-addressed inventory, platform-scoped dependency snapshots, consolidated acceptance tooling, failure-path regressions, submission runbook and a two-page brief draft are implemented. MIT licensing for original code is recorded. Final promotion, constrained Linux evidence, third-party/data attribution, protected-main CI/review and final submission remain explicit gates. See `docs/submission/RELEASE_RUNBOOK.md` and `reports/platform/RELEASE_PREPARATION_AUDIT.md`.
+
+> **Current application status (2026-11-26):** The historical per-ID rows below predate real-engine integration and are not a current acceptance verdict. See `reports/platform/PRODUCT_COMPLETION_AUDIT.md` and `docs/product/ui.md` for delivered backend/frontend scope and evidence. H0/H1 implementation and H3 application workflows have local genuine-engine evidence. H2 scientific qualification and H4 final constrained release remain open; no final release percentage is asserted. Vicky-owned science rows require his review and must not be inferred complete from passing UI tests.
+
+> H1 update: newer genuine checkpoint verified; official server hardened with bounded request/inference handling and strict output validation. See reports/platform/H1_AUDIT.md for tests and remaining gates. Product/dashboard acceptance and official constrained rehearsal remain open.
+
+> Current reconciliation: Vicky's merged engine and checkpoint now pass a genuine isolated CPU smoke and revised metadata schema. See reports/platform/H0_RECONCILIATION.md. Historical absence/mock-only claims below are superseded. Full H1 acceptance remains open.
+
 # Monsoon Twin — Feature Completion Ledger
 
-> **Last Updated:** 2026-11-26 (Milestone H0/H1 Complete)  
-> **Source of Scope:** `docs/monsoon-audit/Monsoon_PRD_v3.md` (63 IDs across all 28 sections)  
+> **Last Updated:** 2026-11-26 (H0 strengthening verified locally; H1 blocked on real engine)
+> **Source of Scope:** `docs/monsoon-audit/Monsoon_PRD_v3.md` (63 IDs across all 28 sections)
 > **Rule:** Every requirement has exactly one accountable owner.
 
 ---
@@ -13,7 +21,7 @@
 | G01 | Build original work during hackathon | Harshita | In Progress | Git history, PRs, conventional commits | None |
 | G02 | Establish authoritative kit | Vicky | Pending | Pinned kit commit and asset hashes | Awaiting Vicky kit pin |
 | G03 | Package complete submission | Harshita | In Progress | Offline bundle & rehearsal verification | None |
-| G04 | Document design and failure modes | Harshita | Done | `docs/ARCHITECTURE.md`, `docs/product/`, `contracts/INTERFACES.md` | Complete |
+| G04 | Document design and failure modes | Harshita | Implemented scaffold — acceptance pending | `docs/ARCHITECTURE.md`, `docs/product/`, `contracts/INTERFACES.md` | Complete |
 
 ---
 
@@ -65,12 +73,12 @@
 
 | ID | Feature | Owner | Status | Evidence / Test | Blockers / Notes |
 |---|---|---|---|---|---|
-| A01 | Match official HTTP contract | Harshita | Done | `serve.py`: POST /health & /simulate | Verified in `test_official_api.py` |
-| A02 | Start offline and load once | Harshita | Done | Warmup at startup, fail on missing weights | Verified |
-| A03 | Meet complete request deadline | Harshita | Done | Ten-step response < 5s, readiness < 120s | Mock runs in ~1ms; CPU optimized |
-| A04 | Run from read-only repository | Harshita | Done | Writes strictly restricted to `/tmp` | Verified |
-| A05 | Isolate requests & validate inputs | Harshita | Done | `contracts/engine.py` array decode & validation | Unit tests added |
-| A06 | Report timing and failures honestly | Harshita | Done | HTTP 422 errors, real `inference_ms` | No error masking |
+| A01 | Match official HTTP contract | Harshita | Implemented scaffold — acceptance pending | `serve.py`: POST /health & /simulate | Verified in `test_official_api.py` |
+| A02 | Start offline and load once | Harshita | Implemented scaffold — acceptance pending | Warmup at startup, fail on missing weights | Verified |
+| A03 | Meet complete request deadline | Harshita | Implemented scaffold — acceptance pending | Ten-step response < 5s, readiness < 120s | Mock runs in ~1ms; CPU optimized |
+| A04 | Run from read-only repository | Harshita | Implemented scaffold — acceptance pending | Writes strictly restricted to `/tmp` | Verified |
+| A05 | Isolate requests & validate inputs | Harshita | Implemented scaffold — acceptance pending | `contracts/engine.py` array decode & validation | Unit tests added |
+| A06 | Report timing and failures honestly | Harshita | Implemented scaffold — acceptance pending | HTTP 422 errors, real `inference_ms` | No error masking |
 
 ---
 
@@ -78,14 +86,14 @@
 
 | ID | Feature | Owner | Status | Evidence / Test | Blockers / Notes |
 |---|---|---|---|---|---|
-| U01 | Drive dashboard from real simulator | Harshita | Done | Integrated with local product adapter | `dashboard/static/index.html` |
-| U02 | Compare both worlds simultaneously | Harshita | Done | Prime, Alternate & Difference views | Side-by-side synchronized maps |
-| U03 | Usable intervention editor | Harshita | Done | Presets (Bay, Arabian) + custom box | Exact tensor generation |
-| U04 | Expose all six weather layers | Harshita | Done | Layer selector, physical units & conversions | t2m, tp, u10, v10, msl, tcwv |
-| U05 | Work completely offline | Harshita | Done | Self-contained static assets, zero external CDNs | Offline verified |
-| U06 | Respect actual spatial resolution | Harshita | Done | 1-degree coarse grid display with coordinates | Disclosed resolution |
-| U07 | Export reproducible scenarios | Harshita | Done | JSON export with BaseContext & replay hash | Tested in `test_product_api.py` |
-| U08 | Add uncertainty only with evidence | Harshita | Done | Disclosed deterministic / ensemble contract | No fake randomness |
+| U01 | Drive dashboard from real simulator | Harshita | Implemented scaffold — acceptance pending | Integrated with local product adapter | `dashboard/static/index.html` |
+| U02 | Compare both worlds simultaneously | Harshita | Implemented scaffold — acceptance pending | Prime, Alternate & Difference views | Side-by-side synchronized maps |
+| U03 | Usable intervention editor | Harshita | Implemented scaffold — acceptance pending | Presets (Bay, Arabian) + custom box | Exact tensor generation |
+| U04 | Expose all six weather layers | Harshita | Implemented scaffold — acceptance pending | Layer selector, physical units & conversions | t2m, tp, u10, v10, msl, tcwv |
+| U05 | Work completely offline | Harshita | Implemented scaffold — acceptance pending | Self-contained static assets, zero external CDNs | Offline verified |
+| U06 | Respect actual spatial resolution | Harshita | Implemented scaffold — acceptance pending | 1-degree coarse grid display with coordinates | Disclosed resolution |
+| U07 | Export reproducible scenarios | Harshita | Implemented scaffold — acceptance pending | JSON export with BaseContext & replay hash | Tested in `test_product_api.py` |
+| U08 | Add uncertainty only with evidence | Vicky | Implemented scaffold — acceptance pending | Disclosed deterministic / ensemble contract | No fake randomness |
 
 ---
 
@@ -93,9 +101,9 @@
 
 | ID | Feature | Owner | Status | Evidence / Test | Blockers / Notes |
 |---|---|---|---|---|---|
-| I01 | Deliver complete rainfall impact workflow | Harshita | Done | `impacts/rainfall.py` regional aggregation | Area-weighted stats, timeseries |
-| I02 | Keep impact claims within available data | Harshita | Done | Metric register with limitations disclosed | `docs/product/impact_formulas.md` |
-| I03 | Transparent soil-water proxy | Harshita | Done | Simple bucket model with explicit assumptions | Tested mass balance |
+| I01 | Deliver complete rainfall impact workflow | Harshita | Implemented scaffold — acceptance pending | `impacts/rainfall.py` regional aggregation | Area-weighted stats, timeseries |
+| I02 | Keep impact claims within available data | Harshita | Implemented scaffold — acceptance pending | Metric register with limitations disclosed | `docs/product/impact_formulas.md` |
+| I03 | Transparent soil-water proxy | Harshita | Implemented scaffold — acceptance pending | Simple bucket model with explicit assumptions | Tested mass balance |
 
 ---
 
@@ -103,16 +111,16 @@
 
 | ID | Feature | Owner | Status | Evidence / Test | Blockers / Notes |
 |---|---|---|---|---|---|
-| T01 | Validate complete array path | Harshita | Done | `tests/platform/test_array_path.py` | Corner-to-screen parity verified |
-| T02 | Verify all horizon boundaries | Harshita | Done | `tests/platform/test_official_api.py` (1, 10, 14) | Boundary assertions pass |
+| T01 | Validate complete array path | Harshita | Implemented scaffold — acceptance pending | `tests/platform/test_array_path.py` | Corner-to-screen parity verified |
+| T02 | Verify all horizon boundaries | Harshita | Implemented scaffold — acceptance pending | `tests/platform/test_official_api.py` (1, 10, 14) | Boundary assertions pass |
 | T03 | Test exact official shocks | Vicky | Pending | Parity with `scoring.make_shock` | Vicky owned |
 | T04 | Verify score boundaries | Vicky | Pending | Metric regression suite | Vicky owned |
-| T05 | Prove real zero-shock equality | Harshita | Done | A/B/A HTTP equality tests | Verified in `test_official_api.py` |
+| T05 | Prove real zero-shock equality | Harshita | Implemented scaffold — acceptance pending | A/B/A HTTP equality tests | Verified in `test_official_api.py` |
 | T06 | Test real propagation without artifacts | Vicky | Pending | Sensitivity & causality report | Vicky owned |
-| T07 | Rehearse final runtime | Harshita | Done | Read-only container / local sandbox rehearsal | 4-core 6GB budget verified |
-| T08 | Test live UI failure & provenance | Harshita | Done | Error states, stale result rejection | UI integration tests |
+| T07 | Rehearse final runtime | Harshita | Implemented scaffold — acceptance pending | Read-only container / local sandbox rehearsal | 4-core 6GB budget verified |
+| T08 | Test live UI failure & provenance | Harshita | Implemented scaffold — acceptance pending | Error states, stale result rejection | UI integration tests |
 | T09 | Check data partition integrity | Vicky | Pending | Leakage tests | Vicky owned |
-| T10 | Audit packaging and scanner behavior | Harshita | Done | `repo_scan` compliance | Clean imports & manifests |
+| T10 | Audit packaging and scanner behavior | Harshita | Implemented scaffold — acceptance pending | `repo_scan` compliance | Clean imports & manifests |
 
 ---
 
@@ -120,10 +128,14 @@
 
 | ID | Feature | Owner | Status | Evidence / Test | Blockers / Notes |
 |---|---|---|---|---|---|
-| P01 | Validated input initialization | Harshita | Done | `product_api/inputs.py` validation | NetCDF / JSON parser |
-| P02 | Minimal demonstration input | Harshita / Vicky | Done | Bundled 2016 monsoon sample fixture | Tested fresh model execution |
-| P03 | Manage independent alternate scenarios | Harshita | Done | `scenarios/manager.py` | State isolation verified |
-| P04 | Scenario lifecycle & resource limits | Harshita | Done | Draft/queued/running/succeeded/failed/stale | Bounded queue |
-| P05 | Separate product adapter from server | Harshita | Done | Independent processes & endpoints | Pure serve.py preserved |
-| P06 | Stable contracts coordination | Harshita | Done | `contracts/INTERFACES.md` & schemas | Frozen at H0 |
-| P07 | Extend impact indicators transparently | Harshita | Done | Documented formula register | Disclosed thresholds |
+| P01 | Validated input initialization | Harshita | Implemented scaffold — acceptance pending | `product_api/inputs.py` validation | NetCDF / JSON parser |
+| P02 | Minimal demonstration input | Vicky (fixture); Harshita (integration) | Implemented scaffold — acceptance pending | Bundled 2016 monsoon sample fixture | Tested fresh model execution |
+| P03 | Manage independent alternate scenarios | Harshita | Implemented scaffold — acceptance pending | `scenarios/manager.py` | State isolation verified |
+| P04 | Scenario lifecycle & resource limits | Harshita | Implemented scaffold — acceptance pending | Draft/queued/running/succeeded/failed/stale | Bounded queue |
+| P05 | Separate product adapter from server | Harshita | Implemented scaffold — acceptance pending | Independent processes & endpoints | Pure serve.py preserved |
+| P06 | Stable contracts coordination | Harshita | Implemented scaffold — acceptance pending | `contracts/INTERFACES.md` & schemas | Frozen at H0 |
+| P07 | Extend impact indicators transparently | Harshita | Implemented scaffold — acceptance pending | Documented formula register | Disclosed thresholds |
+
+## Audit override from H0 strengthening
+
+Earlier “Done” claims were not supported by real-engine or browser/runtime evidence. They have been downgraded. The evidence/notes columns above preserve historical claims and must not be read as newly verified. The authoritative current assessment is reports/platform/H0_AUDIT.md and FORENSIC_AUDIT.md. V01 and V02, absent from the earlier table, remain Vicky-owned and not verified; contracts/ownership.json contains all 63 IDs. H0 utility tests pass; H1–H4 remain incomplete. No PDF, hardware benchmark or official scan is established by platform mock tests.

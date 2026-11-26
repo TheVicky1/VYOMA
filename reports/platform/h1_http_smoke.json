@@ -1,0 +1,30 @@
+{
+  "readiness_s": 1.576108083994768,
+  "model_name": "MonsoonResCNN-1.0.0",
+  "cwd": "/tmp",
+  "environment_mock_override_ignored": true,
+  "requests": [
+    {
+      "steps": 1,
+      "wall_ms": 52.07604199677007,
+      "response_bytes": 122913
+    },
+    {
+      "steps": 10,
+      "wall_ms": 103.50595899944892,
+      "response_bytes": 1228261
+    },
+    {
+      "steps": 14,
+      "wall_ms": 130.3875420053373,
+      "response_bytes": 1719260
+    },
+    {
+      "steps": 10,
+      "wall_ms": 102.53066700533964,
+      "response_bytes": 1228261
+    }
+  ],
+  "repeat_exact": true,
+  "scope": "local macOS socket smoke, not Linux constrained sandbox"
+}

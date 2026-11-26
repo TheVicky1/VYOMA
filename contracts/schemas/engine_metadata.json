@@ -17,29 +17,133 @@
     "max_steps"
   ],
   "properties": {
-    "schema_version": { "type": "string" },
-    "model_name": { "type": "string" },
-    "model_hash": { "type": "string" },
-    "transform_version": { "type": "string" },
-    "grid_hash": { "type": "string" },
+    "schema_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "model_name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "model_hash": {
+      "type": "string",
+      "minLength": 1
+    },
+    "transform_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "grid_hash": {
+      "const": "5842784dddf73ef669c0ba2e3947bf9bb5842015a9585871546e92127a40d39e"
+    },
     "channels": {
-      "type": "array",
-      "items": { "type": "string" }
+      "const": [
+        "t2m",
+        "tp",
+        "u10",
+        "v10",
+        "msl",
+        "tcwv"
+      ]
     },
     "units": {
-      "type": "array",
-      "items": { "type": "string" }
+      "const": [
+        "K",
+        "mm/day",
+        "m/s",
+        "m/s",
+        "Pa",
+        "kg/m^2"
+      ]
     },
     "latitudes": {
-      "type": "array",
-      "items": { "type": "number" }
+      "const": [
+        6.5,
+        7.5,
+        8.5,
+        9.5,
+        10.5,
+        11.5,
+        12.5,
+        13.5,
+        14.5,
+        15.5,
+        16.5,
+        17.5,
+        18.5,
+        19.5,
+        20.5,
+        21.5,
+        22.5,
+        23.5,
+        24.5,
+        25.5,
+        26.5,
+        27.5,
+        28.5,
+        29.5,
+        30.5,
+        31.5,
+        32.5,
+        33.5,
+        34.5,
+        35.5,
+        36.5,
+        37.5
+      ]
     },
     "longitudes": {
-      "type": "array",
-      "items": { "type": "number" }
+      "const": [
+        65.5,
+        66.5,
+        67.5,
+        68.5,
+        69.5,
+        70.5,
+        71.5,
+        72.5,
+        73.5,
+        74.5,
+        75.5,
+        76.5,
+        77.5,
+        78.5,
+        79.5,
+        80.5,
+        81.5,
+        82.5,
+        83.5,
+        84.5,
+        85.5,
+        86.5,
+        87.5,
+        88.5,
+        89.5,
+        90.5,
+        91.5,
+        92.5,
+        93.5,
+        94.5,
+        95.5,
+        96.5,
+        97.5,
+        98.5,
+        99.5,
+        100.5
+      ]
     },
-    "context_steps": { "type": "integer", "enum": [3] },
-    "max_steps": { "type": "integer", "enum": [14] }
+    "context_steps": {
+      "type": "integer",
+      "enum": [
+        3
+      ]
+    },
+    "max_steps": {
+      "type": "integer",
+      "enum": [
+        14
+      ]
+    }
   },
   "additionalProperties": true
 }

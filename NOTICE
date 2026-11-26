@@ -1,0 +1,16 @@
+Monsoon Twin
+Original project code: Copyright (c) 2026 Harshita and Vicky.
+Original project code is provided under the MIT License in LICENSE.
+
+Third-party software, provided climate data, statistics, static fields and
+organizer materials remain subject to their respective terms. The project MIT
+license does not relicense those materials or establish redistribution rights.
+
+Organizer kit and contract: OfficialAbhinavSingh/yug-monsoon-kit,
+reference commit 689c8798bbff7f318a1e74878a6985abc646080a.
+Official validation/scanning tools are obtained separately during preparation.
+
+Runtime dependencies are installed separately and retain their own license
+files. See docs/submission/ATTRIBUTION.md and the exact environment snapshot
+for the review inventory. Dataset/static-field provenance and required notices
+must be confirmed with the scientific artifact owner before final release.

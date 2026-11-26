@@ -3,32 +3,67 @@
   "title": "SimulateRequest",
   "description": "Request body for the official POST /simulate endpoint.",
   "type": "object",
-  "required": ["init_states", "doy_sincos", "steps"],
+  "required": [
+    "init_states",
+    "doy_sincos",
+    "steps"
+  ],
   "properties": {
     "init_states": {
-      "description": "3-day history of 6 channels on the 32x36 grid. List array [3, 6, 32, 36] or encoded dict.",
       "oneOf": [
         {
           "type": "array",
-          "items": { "type": "array" }
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "array",
+            "minItems": 6,
+            "maxItems": 6,
+            "items": {
+              "type": "array",
+              "minItems": 32,
+              "maxItems": 32,
+              "items": {
+                "type": "array",
+                "minItems": 36,
+                "maxItems": 36,
+                "items": {
+                  "type": "number"
+                }
+              }
+            }
+          }
         },
         {
           "type": "object",
-          "required": ["b64", "shape"],
+          "required": [
+            "b64",
+            "shape"
+          ],
           "properties": {
-            "b64": { "type": "string" },
             "shape": {
-              "type": "array",
-              "items": { "type": "integer" }
+              "const": [
+                3,
+                6,
+                32,
+                36
+              ]
+            },
+            "b64": {
+              "type": "string",
+              "maxLength": 110592
             }
-          }
+          },
+          "additionalProperties": false
         }
       ]
     },
     "doy_sincos": {
       "description": "Ordered pair [sin, cos] encoding the annual phase for the last observed day.",
       "type": "array",
-      "items": { "type": "number" },
+      "items": {
+        "type": "number"
+      },
       "minItems": 2,
       "maxItems": 2
     },
@@ -39,23 +74,48 @@
       "maximum": 14
     },
     "perturbation": {
-      "description": "Optional physical perturbation [6, 32, 36] to apply to the last observed day.",
       "oneOf": [
-        { "type": "null" },
+        {
+          "type": "null"
+        },
         {
           "type": "array",
-          "items": { "type": "array" }
+          "minItems": 6,
+          "maxItems": 6,
+          "items": {
+            "type": "array",
+            "minItems": 32,
+            "maxItems": 32,
+            "items": {
+              "type": "array",
+              "minItems": 36,
+              "maxItems": 36,
+              "items": {
+                "type": "number"
+              }
+            }
+          }
         },
         {
           "type": "object",
-          "required": ["b64", "shape"],
+          "required": [
+            "b64",
+            "shape"
+          ],
           "properties": {
-            "b64": { "type": "string" },
             "shape": {
-              "type": "array",
-              "items": { "type": "integer" }
+              "const": [
+                6,
+                32,
+                36
+              ]
+            },
+            "b64": {
+              "type": "string",
+              "maxLength": 36864
             }
-          }
+          },
+          "additionalProperties": false
         }
       ]
     }

@@ -1,0 +1,32 @@
+{
+  "points": 15.0,
+  "anti_cheat_points": 8.0,
+  "code_health_points": 7.0,
+  "flags": [],
+  "health": {
+    "training_pipeline": true,
+    "frontend_present": true,
+    "server_separate_from_ui": true,
+    "readme": true,
+    "checkpoint": true
+  },
+  "inference_files": [
+    "contracts/__init__.py",
+    "contracts/engine.py",
+    "inference/__init__.py",
+    "inference/engine.py",
+    "inference/rollout.py",
+    "inference/transforms.py",
+    "inference/validation.py",
+    "models/__init__.py",
+    "models/transition.py",
+    "scripts/platform/check_h1_http.py",
+    "scripts/platform/smoke_real_engine.py",
+    "serve.py",
+    "tests/platform/fixtures/mock_engine.py",
+    "tests/platform/fixtures/smoke_data.py",
+    "tests/platform/test_array_path.py",
+    "tests/platform/test_h1_hardening.py",
+    "tests/platform/test_official_api.py"
+  ]
+}

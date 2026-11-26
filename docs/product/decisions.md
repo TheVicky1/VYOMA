@@ -32,3 +32,11 @@
    **Resolution:** No. Python's `isinstance(True, int)` is true, but bool is rejected as HTTP 422 to prevent contract ambiguity.
 2. **Question:** Should we ever return partial steps if execution is interrupted?  
    **Resolution:** No. Either the complete requested steps are returned with HTTP 200, or an HTTP 422/500 error is returned. Never return a partial rollout.
+
+## H0 revision 1.1.0
+
+Correct temperature bounds; strict finite numeric tensor decoding; exact nested schema shapes; context hashing includes transform/schema and unrounded phase. Existing consumers remain API compatible, but H1 must pass actual transform version and wire validate_rollout without clipping. Engine signature unchanged. Vicky acknowledgement required before declaring producer contract frozen. Scientific report nested keys stay provisional. U08 science methodology belongs to Vicky; UI to Harshita. No H1 work begun in this change.
+
+## Application completion decisions
+
+The offline climate dashboard remains the directly served product. The independent marketing site is excluded from the offline runtime. Context initialization atomically replaces the current browser context. There is no request queue; busy work is rejected. Imported scenarios retain configurations, and fresh output is obtained through explicit rerun. Recorded validation and shock reports must match the loaded checkpoint; no live accuracy or ensemble uncertainty is fabricated.

@@ -20,7 +20,8 @@ from contracts.engine import (
     validate_phase,
     validate_steps,
 )
-from tests.platform.fixtures.smoke_data import get_valid_history, get_valid_phase
+import json
+from pathlib import Path
 
 
 def validate_user_input(payload: dict[str, Any]) -> tuple[np.ndarray, list[float], int]:
@@ -59,23 +60,38 @@ def load_demo_input() -> tuple[np.ndarray, list[float], int, dict[str, Any]]:
     Contains realistic 3-day monsoon history from permitted training year data
     with coordinates and metadata, requiring a fresh model simulation.
     """
-    history = get_valid_history()
-    # Add small spatial gradients to make maps look authentic
-    # Row 0 is 6.5N (warmer), Row 31 is 37.5N (cooler)
-    for r in range(NUM_LATS):
-        history[:, 0, r, :] = 305.0 - (r * 0.4)  # t2m gradient
-        history[:, 1, r, :] = np.clip(15.0 - np.abs(r - 12) * 1.2, 0.0, 50.0)  # monsoon rain belt
-        history[:, 4, r, :] = 101000.0 + (r * 15.0)  # pressure gradient
+    fixture = json.loads((Path(__file__).resolve().parents[1] / 'demo_inputs/sample_initial_state.json').read_text())
+    history, phase, steps = validate_user_input(fixture)
+    prov = fixture['provenance']
+    return history, phase, steps, {'dates': prov['dates'], 'provenance': prov['source'], 'dataset': prov['source'], 'sample_id': 'bundled_training_sample'}
 
-    phase = get_valid_phase()  # Mid-monsoon day ~180
-    steps = 10
 
-    metadata = {
-        "dataset": "WeatherBench2 / ERA5 Reanalysis Monsoon Subset",
-        "sample_id": "demo_monsoon_2016_07_15",
-        "dates": ["2016-07-13", "2016-07-14", "2016-07-15"],
-        "target_start": "2016-07-16",
-        "provenance": "Permitted Training Partition (2005-2017)",
-        "coordinates": "lat: 6.5..37.5N, lon: 65.5..100.5E (1-deg resolution)",
-    }
-    return history, phase, steps, metadata
+def load_netcdf_payload(encoded):
+    """Read a bounded three-day NetCDF upload, never regrid or infer units."""
+    import base64
+    import tempfile
+    import xarray as xr
+    from contracts.engine import CHANNELS, LATITUDES, LONGITUDES
+    if not isinstance(encoded,str) or len(encoded)>12*1024*1024:
+        raise ValueError('NetCDF upload too large')
+    raw=base64.b64decode(encoded,validate=True)
+    if len(raw)>8*1024*1024 or not raw.startswith((b'CDF', b'\x89HDF\r\n\x1a\n')):
+        raise ValueError('Expected NetCDF file under 8 MiB')
+    with tempfile.NamedTemporaryFile(suffix='.nc',dir='/tmp') as file:
+        file.write(raw)
+        file.flush()
+        with xr.open_dataset(file.name) as ds:
+            if ds.sizes.get('time')!=3 or tuple(ds['data'].dims)!=('time','channel','lat','lon'):
+                raise ValueError('Select exactly three consecutive days and official dimensions')
+            if ds.channel.values.tolist()!=CHANNELS or not np.array_equal(ds.lat.values,LATITUDES) or not np.array_equal(ds.lon.values,LONGITUDES):
+                raise ValueError('Grid or channels mismatch')
+            units=ds['data'].attrs.get('units','')
+            required=('t2m K','tp mm/day','u10 m/s','v10 m/s','msl Pa','tcwv kg/m2')
+            if any(unit not in units.split(' | ') for unit in required):
+                raise ValueError('Explicit official physical units required')
+            dates=[str(x)[:10] for x in ds.time.values]
+            from datetime import date
+            ordinal=date.fromisoformat(dates[-1]).timetuple().tm_yday
+            phase=[float(np.sin(2*np.pi*ordinal/365)),float(np.cos(2*np.pi*ordinal/365))]
+            history=ds['data'].values.astype('f4')
+    return {'init_states':history.tolist(),'doy_sincos':phase,'observed_dates':dates,'provenance':'User uploaded three-day NetCDF'}

@@ -1,0 +1,52 @@
+{
+  "source_commit": "REPLACE_WITH_EXACT_FINAL_COMMIT",
+  "model_hash": "REPLACE_WITH_FINAL_CHECKPOINT_SHA256",
+  "inventory_sha256": "REPLACE_WITH_FINAL_FILES_INVENTORY_SHA256",
+  "science_review": {
+    "approved": false,
+    "reviewer": "",
+    "evidence_files": [
+      {
+        "role": "validation_report",
+        "path": "science/validation.json",
+        "sha256": "REPLACE"
+      },
+      {
+        "role": "shock_report",
+        "path": "science/shocks.json",
+        "sha256": "REPLACE"
+      }
+    ]
+  },
+  "constrained_linux": {
+    "approved": false,
+    "reviewer": "",
+    "evidence_files": [
+      {
+        "role": "linux_summary",
+        "path": "linux/summary.json",
+        "sha256": "REPLACE"
+      },
+      {
+        "role": "container_inspect",
+        "path": "linux/container-inspect.json",
+        "sha256": "REPLACE"
+      }
+    ]
+  },
+  "submission_review": {
+    "approved": false,
+    "reviewer": "",
+    "repository_public_verified": false,
+    "deadline_verified": false,
+    "license_inventory_reviewed": false,
+    "evidence_files": [
+      {
+        "role": "brief_pdf",
+        "path": "Monsoon_Twin_Brief.pdf",
+        "sha256": "REPLACE"
+      }
+    ],
+    "ci_verified": false
+  }
+}

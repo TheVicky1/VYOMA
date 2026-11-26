@@ -42,7 +42,7 @@
 
 Between Prime ($P$) and Alternate ($A$):
 - **Accumulation Difference:** $\Delta C = C_A - C_P\text{ [mm]}$
-- **Relative Difference:** $\frac{\Delta C}{\max(C_P, 0.1)} \times 100\%$
+- **Relative Difference:** $\frac{\Delta C}{C_P} \times 100\% (C_P > 0); null with an explicit reason when the Prime accumulation is zero$
 - **Heavy Rain Day Delta:** $\Delta D_{\text{heavy}} = D_{\text{heavy}, A} - D_{\text{heavy}, P}$
 
 ---
@@ -64,3 +64,7 @@ Between Prime ($P$) and Alternate ($A$):
 - **No False Agronomic Claims:** This proxy illustrates hydrological stress sensitivity. It does not model specific soil horizons, crop root depth, or irrigation regimes.
 - **No Flood Depth Claims:** 1-degree resolution ($~111\text{ km}$) represents regional areal means, not river basin runoff or local urban flood heights.
 - **Temperature Exposure:** Mean 2-meter temperature ($t2m$) is reported in Celsius ($K - 273.15$); it is **not** daily maximum temperature ($t_{\max}$) and cannot be claimed as an official heatwave index.
+
+## Additional streak indicators
+
+Longest low-rain streak counts consecutive forecast days with full-precision regional mean below 1 mm/day. Longest heavy-rain streak uses strictly greater than 10 mm/day. Temperature exposure counts days with regional daily mean above 35°C. These are transparent scenario indicators, not official drought, flood, heatwave or crop advisories. Means use cosine-latitude weights; cell fractions use selected-cell counts and are not area fractions.

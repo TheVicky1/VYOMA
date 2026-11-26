@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "ScientificReport",
-  "description": "Schema for reports/science/summary.json authored by Vicky.",
+  "description": "Current evaluation producer structure; counts retain integer types. Undefined metrics are null. Consumer verifies report identity and finite JSON.",
   "type": "object",
   "required": [
     "schema_version",
@@ -15,10 +15,53 @@
     "limitations"
   ],
   "properties": {
-    "schema_version": { "type": "string" },
-    "checkpoint_hash": { "type": "string" },
-    "dataset_split_hashes": { "type": "object" },
-    "evaluation_code_ref": { "type": "string" },
+    "schema_version": {
+      "type": "string"
+    },
+    "checkpoint_hash": {
+      "type": "string"
+    },
+    "dataset_split_hashes": {
+      "type": "object",
+      "required": [
+        "nc_sha256",
+        "split_name",
+        "split_dates_sha256",
+        "window_count_total",
+        "window_count_succeeded",
+        "window_count_failed"
+      ],
+      "properties": {
+        "nc_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "split_dates_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "split_name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "window_count_total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "window_count_succeeded": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "window_count_failed": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "evaluation_code_ref": {
+      "type": "string"
+    },
     "per_lead_metrics": {
       "type": "object",
       "description": "Per-channel physical RMSE, skills, and variance ratios at leads 1, 4, 8, etc."
@@ -31,10 +74,17 @@
       "type": "object",
       "description": "Normalized energy, localization near-fractions, propagation out-energy growth, and zero-shock drift."
     },
-    "ablations": { "type": "array" },
+    "ablations": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
     "limitations": {
       "type": "array",
-      "items": { "type": "string" }
+      "items": {
+        "type": "string"
+      }
     }
   },
   "additionalProperties": true

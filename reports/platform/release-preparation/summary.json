@@ -1,0 +1,182 @@
+{
+  "schema_version": "1.0.0",
+  "started_utc": "2026-11-26T17:33:56.313436+00:00",
+  "finished_utc": "2026-11-26T17:34:40.018624+00:00",
+  "mode": "development",
+  "source": {
+    "commit": "f5323ac77c631d3e52d37404da9a0a26fcbf07f7",
+    "dirty": true,
+    "branch": "feat/harshita-rehearsal-and-packaging"
+  },
+  "model_hash": "502956977a1bce67be2c512b5886c8c907b439dd57f86cd0926345622a55dde8",
+  "stages": [
+    {
+      "name": "release_inventory",
+      "status": "passed"
+    },
+    {
+      "name": "dependencies",
+      "status": "passed",
+      "command": [
+        "/tmp/monsoon-release-clean/bin/python",
+        "-m",
+        "pip",
+        "check"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 0.299,
+      "log": "dependencies.log"
+    },
+    {
+      "name": "environment",
+      "status": "passed",
+      "command": [
+        "/tmp/monsoon-release-clean/bin/python",
+        "/Users/harshitagupta/Documents/DevForge/scripts/platform/dependency_snapshot.py",
+        "capture",
+        "--output",
+        "/private/tmp/monsoon-release-acceptance-final/environment.json"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 0.134,
+      "log": "environment.log"
+    },
+    {
+      "name": "lint",
+      "status": "passed",
+      "command": [
+        "/tmp/monsoon-release-clean/bin/python",
+        "-m",
+        "ruff",
+        "check",
+        "serve.py",
+        "contracts",
+        "inference",
+        "models",
+        "product_api",
+        "scenarios",
+        "impacts",
+        "dashboard",
+        "training",
+        "data_tools",
+        "evaluation",
+        "configs",
+        "tests",
+        "scripts/platform",
+        "scripts/science",
+        "requirements",
+        "docs"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 0.133,
+      "log": "lint.log"
+    },
+    {
+      "name": "tests",
+      "status": "passed",
+      "command": [
+        "/tmp/monsoon-release-clean/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "--junitxml",
+        "/private/tmp/monsoon-release-acceptance-final/tests.xml"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 24.551,
+      "log": "tests.log",
+      "counts": {
+        "tests": 145,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 2
+      },
+      "note": "Skipped tests are recorded, not evidence of a passed scientific gate"
+    },
+    {
+      "name": "genuine_engine",
+      "status": "passed",
+      "command": [
+        "/tmp/monsoon-release-clean/bin/python",
+        "/Users/harshitagupta/Documents/DevForge/scripts/platform/smoke_real_engine.py"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 2.049,
+      "log": "genuine_engine.log"
+    },
+    {
+      "name": "official_http",
+      "status": "passed",
+      "command": [
+        "/tmp/monsoon-release-clean/bin/python",
+        "/Users/harshitagupta/Documents/DevForge/scripts/platform/check_h1_http.py"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 2.162,
+      "log": "official_http.log"
+    },
+    {
+      "name": "product_http",
+      "status": "passed",
+      "command": [
+        "/tmp/monsoon-release-clean/bin/python",
+        "/Users/harshitagupta/Documents/DevForge/scripts/platform/check_product_http.py"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 4.185,
+      "log": "product_http.log"
+    },
+    {
+      "name": "official_tooling",
+      "status": "passed",
+      "command": [
+        "/tmp/monsoon-release-clean/bin/python",
+        "/Users/harshitagupta/Documents/DevForge/scripts/platform/check_official.py",
+        "--official-dir",
+        "/private/tmp/monsoon-release-official",
+        "--output",
+        "/private/tmp/monsoon-release-acceptance-final/official"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 3.188,
+      "log": "official_tooling.log"
+    },
+    {
+      "name": "browser",
+      "status": "passed",
+      "command": [
+        "/tmp/monsoon-release-clean/bin/python",
+        "/Users/harshitagupta/Documents/DevForge/scripts/platform/check_browser.py"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 6.488,
+      "log": "browser.log"
+    },
+    {
+      "name": "inventory_unchanged",
+      "status": "passed"
+    },
+    {
+      "name": "science_review",
+      "status": "blocked",
+      "external_gate": true,
+      "reason": "No reviewed final evidence supplied"
+    },
+    {
+      "name": "constrained_linux",
+      "status": "blocked",
+      "external_gate": true,
+      "reason": "No reviewed final evidence supplied"
+    },
+    {
+      "name": "submission_review",
+      "status": "blocked",
+      "external_gate": true,
+      "reason": "No reviewed final evidence supplied"
+    }
+  ],
+  "local_acceptance_passed": true,
+  "final_release_accepted": false,
+  "status": "partial",
+  "exit_code": 0
+}
