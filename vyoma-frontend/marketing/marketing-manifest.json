@@ -1,0 +1,482 @@
+{
+  "generatedBy": "scripts/platform/refresh_marketing_manifest.py",
+  "scope": "Independent static marketing inventory; not climate model release acceptance",
+  "pages": [
+    "index.html",
+    "privacy-policy.html"
+  ],
+  "modules": [
+    "camera-rig.js",
+    "contact-scene.js",
+    "loader.js",
+    "lunar-lod-shader.js",
+    "lunar-orbiter.js",
+    "moon-scene.js",
+    "navigation.js",
+    "starfield.js",
+    "tagline-overlay.js"
+  ],
+  "urlAliasesRequired": [
+    "/fonts/"
+  ],
+  "bareModuleSpecifiers": [],
+  "excludedSourceFiles": [
+    "public/images/debug_diff.png",
+    "public/images/debug_old_contours.jpg",
+    "public/images/debug_slice_alignment.png",
+    "public/images/debug_warped_to_old.png"
+  ],
+  "fileCount": 90,
+  "files": [
+    {
+      "path": "assets/India Beneath Monsoon Clouds.png",
+      "bytes": 2210789,
+      "sha256": "c254e7c0879ef1248e66c455ff290387fe9c1a46988a052e91a49763b35b15ef"
+    },
+    {
+      "path": "assets/Indian Subcontinent from Orbit.png",
+      "bytes": 3020162,
+      "sha256": "c9fbc66be8f9b355609d0d9afe6949ac4fe33362bfd10e2cdcd38a7c567e0db8"
+    },
+    {
+      "path": "assets/Satellite Monsoon Data Simulation.png",
+      "bytes": 2475910,
+      "sha256": "b0adb589dd6fc5521670ee47d1b63eedf33aeb0a4028d94756546a64e50d6101"
+    },
+    {
+      "path": "assets/Stormlit Mountain Weather Station.png",
+      "bytes": 2205724,
+      "sha256": "06c704aafaa2157725ddcc243241bafaeb5446e28b75db6e0c5cc2d64ee33673"
+    },
+    {
+      "path": "assets/weather-satellite.svg",
+      "bytes": 1597772,
+      "sha256": "34af0e5bbf88b4a5fcf3ed87f6b6ebe4e18b4984dce9f56b545ee101880081c3"
+    },
+    {
+      "path": "camera-rig.js",
+      "bytes": 13287,
+      "sha256": "d867cacf9babf827371fb36d7c843a12e6e78e0df51baf10bc2641bab619d4fd"
+    },
+    {
+      "path": "contact-scene.js",
+      "bytes": 20515,
+      "sha256": "5ada54b7c093e1c5dfb741253cba8775ded84fae49d7c25e53d5c42a2c5af518"
+    },
+    {
+      "path": "fonts/ArchivoBlack-Regular.ttf",
+      "bytes": 90988,
+      "sha256": "dd9a89a019b4849f66ab75455fe7bdf931311042cbb0f0f97acc061539703180"
+    },
+    {
+      "path": "index.html",
+      "bytes": 52497,
+      "sha256": "48c44ba93f294558905d287b3423e73404d0f63ce9f81a4043237f927c1ad25d"
+    },
+    {
+      "path": "loader.js",
+      "bytes": 2325,
+      "sha256": "3e495a9ab4a4705b8d5700561536f437db1941e6ea636997ce16822e5e92e438"
+    },
+    {
+      "path": "lunar-lod-shader.js",
+      "bytes": 6460,
+      "sha256": "cd544441c1d7f19a3bf47e466d3a2054b3d1dd76d193902f5fd90ca305a762b8"
+    },
+    {
+      "path": "lunar-orbiter.js",
+      "bytes": 27394,
+      "sha256": "6b10338b06dcb96f1913615354666eba048b0135e21ade5a2be9cb6df85d5aa3"
+    },
+    {
+      "path": "moon-scene.js",
+      "bytes": 32697,
+      "sha256": "d98db5ea99710cd749641171a31a1d893303ef94ca5d138f84de9b51ae528eb9"
+    },
+    {
+      "path": "navigation.js",
+      "bytes": 3875,
+      "sha256": "776d45b4e54418ebbf3bacde60d962690edf8aadb9c3f5763bd3f4facd9aeebd"
+    },
+    {
+      "path": "privacy-policy.html",
+      "bytes": 9478,
+      "sha256": "e0a7147ee10507fe62529a7b8a77db3f7aa04ddb211bcf3dafbd50ee17b20ce8"
+    },
+    {
+      "path": "public/aurora-full-transparent.png",
+      "bytes": 341578,
+      "sha256": "39e3e0e2bf96500352d4c7a0179d523952b43acf0f188321fc672c95d1d76b5b"
+    },
+    {
+      "path": "public/aurora-full-transparent.svg",
+      "bytes": 455642,
+      "sha256": "614a45a4c38bc8cff655107deacc5db6dbba71162d606392d70d9025e5ab2995"
+    },
+    {
+      "path": "public/aurora-symbol-transparent.png",
+      "bytes": 166095,
+      "sha256": "874d0867210057e2cf70c7f7c8971ca433045732e28177edf85879ceed384b69"
+    },
+    {
+      "path": "public/aurora-symbol-transparent.svg",
+      "bytes": 221659,
+      "sha256": "dd26b41445bb3390acdf151a70bb5319ea15cc7f9e85f44999157e324183b9e3"
+    },
+    {
+      "path": "public/fonts/ArchivoBlack-Regular.ttf",
+      "bytes": 90988,
+      "sha256": "dd9a89a019b4849f66ab75455fe7bdf931311042cbb0f0f97acc061539703180"
+    },
+    {
+      "path": "public/images/about-edge-01-parameterisation.jpg",
+      "bytes": 512727,
+      "sha256": "86d22b79f26e4bc86accd0045246c228ab955c52d6a46cb418fda5a65bbd0567"
+    },
+    {
+      "path": "public/images/about-edge-01-parameterisation.webp",
+      "bytes": 270862,
+      "sha256": "c5865a8653351a92e3a397e715b3126bfc8b59c11cd140c395efc16dd8f253e4"
+    },
+    {
+      "path": "public/images/about-edge-02-spatiotemporal.jpg",
+      "bytes": 202630,
+      "sha256": "fe6ec4dd182eacd72f2347c9f1dab2fa118faf34f844a0a2d69c875df903799b"
+    },
+    {
+      "path": "public/images/about-edge-02-spatiotemporal.webp",
+      "bytes": 51802,
+      "sha256": "65610c14f8ef90b6fefa75692321c076b4e26847ca54580c92c349e98837f7aa"
+    },
+    {
+      "path": "public/images/about-edge-03-multimission.jpg",
+      "bytes": 395282,
+      "sha256": "ad2c2443d662adc94642079173d06779e64d1d0da271f193c86f6843b86cbc5b"
+    },
+    {
+      "path": "public/images/about-edge-03-multimission.webp",
+      "bytes": 178304,
+      "sha256": "7eb24f8e929853d1d2c4bf7f7fb22935575173cee943a04d561781b00290fcc6"
+    },
+    {
+      "path": "public/images/about-edge-04-unified-spacecraft.jpg",
+      "bytes": 131813,
+      "sha256": "3b1a8b47027b69edc561805a831d4fca72e19072d54558eaf1fbfaa2de279740"
+    },
+    {
+      "path": "public/images/about-edge-04-unified-spacecraft.webp",
+      "bytes": 64506,
+      "sha256": "40cc9805e81c06c69669c1fcca2c5ad4c9e32ffe73cabca70fb80b5fcd12234b"
+    },
+    {
+      "path": "public/images/about-edge-04-unified.jpg",
+      "bytes": 123035,
+      "sha256": "19ccb1d046c502b3536ed8a8fe7175b2e385b8fa8b31608c1f23634aab0e3da5"
+    },
+    {
+      "path": "public/images/about-edge-04-unified.webp",
+      "bytes": 100988,
+      "sha256": "bf81138c0ede6af96a3ef9f342111ebf21e393095e327307d4e129bf401c1656"
+    },
+    {
+      "path": "public/images/about-hero-spacecraft.jpg",
+      "bytes": 273095,
+      "sha256": "e7b5ef894ee8eb84993b25779a1cc0e5fe981789fe96d7aa25680081c6852e1b"
+    },
+    {
+      "path": "public/images/about-hero-spacecraft.webp",
+      "bytes": 115610,
+      "sha256": "f1e964e622fff08d3eb2929595eb475648e6c007765fc5c5829d23edefb5c7d1"
+    },
+    {
+      "path": "public/images/about-serve-01-organizations.jpg",
+      "bytes": 418625,
+      "sha256": "2d6c2e14ff785fa24a54f04e09734a130bc18a038cd710be9f15b0a1a878a69b"
+    },
+    {
+      "path": "public/images/about-serve-01-organizations.webp",
+      "bytes": 183736,
+      "sha256": "bd05d4c6e86b63c756461f6cec857ada71223ee826e18f0eb670aa968c14fbda"
+    },
+    {
+      "path": "public/images/about-serve-02-researchers.jpg",
+      "bytes": 190273,
+      "sha256": "931dde423dcd6841a63dcbc35f06e4c2c683cd49f38f1de59e52ec61d0ec8445"
+    },
+    {
+      "path": "public/images/about-serve-02-researchers.webp",
+      "bytes": 46342,
+      "sha256": "b66044c4e3b17212e4249c7d5f5f536894d06d71d566755e102fa9777f208db0"
+    },
+    {
+      "path": "public/images/about-serve-03-explorers.jpg",
+      "bytes": 425322,
+      "sha256": "85ab9a7549a1b37c4093b778b390a710f7eb9a729105c6926fdc884773b1fe92"
+    },
+    {
+      "path": "public/images/about-serve-03-explorers.webp",
+      "bytes": 159628,
+      "sha256": "ede7d07f9a1464d90c4a99ac0bf0e1d67bd9944096d3fcc50ed0b7e5796cbe25"
+    },
+    {
+      "path": "public/images/aurora-galaxy-bg-desktop.jpg",
+      "bytes": 32755,
+      "sha256": "bba14da6df905f27f020dd0410fcc5b1158e9c1076ed666a0a8a7ea00a78908d"
+    },
+    {
+      "path": "public/images/aurora-galaxy-bg-desktop.webp",
+      "bytes": 17264,
+      "sha256": "a99de6e7b98ba5f5d2d5f09b1b1c6cfc9166fdbf9de321b64a86607f0f6d782c"
+    },
+    {
+      "path": "public/images/aurora-galaxy-bg-mobile.jpg",
+      "bytes": 32755,
+      "sha256": "bba14da6df905f27f020dd0410fcc5b1158e9c1076ed666a0a8a7ea00a78908d"
+    },
+    {
+      "path": "public/images/aurora-galaxy-bg-mobile.webp",
+      "bytes": 17264,
+      "sha256": "a99de6e7b98ba5f5d2d5f09b1b1c6cfc9166fdbf9de321b64a86607f0f6d782c"
+    },
+    {
+      "path": "public/images/aurora-galaxy-bg.jpg",
+      "bytes": 32755,
+      "sha256": "bba14da6df905f27f020dd0410fcc5b1158e9c1076ed666a0a8a7ea00a78908d"
+    },
+    {
+      "path": "public/images/aurora-galaxy-bg.webp",
+      "bytes": 17264,
+      "sha256": "a99de6e7b98ba5f5d2d5f09b1b1c6cfc9166fdbf9de321b64a86607f0f6d782c"
+    },
+    {
+      "path": "public/images/aurora-moon-transparent.png",
+      "bytes": 3020162,
+      "sha256": "c9fbc66be8f9b355609d0d9afe6949ac4fe33362bfd10e2cdcd38a7c567e0db8"
+    },
+    {
+      "path": "public/images/aurora-moon-transparent.svg",
+      "bytes": 3797126,
+      "sha256": "5b819743bf206a0b67dcfce9890d914c9c9bd34766fb12f9fedd994890e4bad1"
+    },
+    {
+      "path": "public/images/aurora-starfield-wide.webp",
+      "bytes": 17264,
+      "sha256": "a99de6e7b98ba5f5d2d5f09b1b1c6cfc9166fdbf9de321b64a86607f0f6d782c"
+    },
+    {
+      "path": "public/images/lower-space.svg",
+      "bytes": 18558,
+      "sha256": "1ed19434ffa8cd95cf8724d04d6f8799c9e804ee4c39af1afd5456f607e3edaf"
+    },
+    {
+      "path": "public/images/lunar-lander-mission-seamless.png",
+      "bytes": 1030552,
+      "sha256": "c32fab70f0d6b78ab2a2c3a9c9562e975558fae9c9ba0500b25dd61e006fc065"
+    },
+    {
+      "path": "public/images/lunar-lander-mission-seamless.webp",
+      "bytes": 191276,
+      "sha256": "d11fb30de6d55d65c777c71837379b4e8ccede936de1071683c85d40879f894d"
+    },
+    {
+      "path": "public/images/lunar-lander-mission.jpg",
+      "bytes": 714774,
+      "sha256": "b50cef63159e4e971cccb3fc4ef0623d61a330056756220d8fb7554e48ddbf3d"
+    },
+    {
+      "path": "public/images/lunar-vision-observatory.jpg",
+      "bytes": 380835,
+      "sha256": "bc00beb0d644a7698f5e4e37fb73c9ac02c2fad517ca213abe278cedc8b6440d"
+    },
+    {
+      "path": "public/images/lunar-vision-observatory.webp",
+      "bytes": 244522,
+      "sha256": "08037596de791d485d4dec412d76e67ff150ef6584e58b72822b57215f76565e"
+    },
+    {
+      "path": "public/images/mission-lander-transparent.png",
+      "bytes": 1540670,
+      "sha256": "6b5e6ebb67ed6dce6dcaaa82043e820fcbe7b96881f43486cb451120c647bdf8"
+    },
+    {
+      "path": "public/images/mission-lander-transparent.svg",
+      "bytes": 1597772,
+      "sha256": "34af0e5bbf88b4a5fcf3ed87f6b6ebe4e18b4984dce9f56b545ee101880081c3"
+    },
+    {
+      "path": "public/images/monsoon-clouds.png",
+      "bytes": 2210789,
+      "sha256": "c254e7c0879ef1248e66c455ff290387fe9c1a46988a052e91a49763b35b15ef"
+    },
+    {
+      "path": "public/images/monsoon-simulation.png",
+      "bytes": 2475910,
+      "sha256": "b0adb589dd6fc5521670ee47d1b63eedf33aeb0a4028d94756546a64e50d6101"
+    },
+    {
+      "path": "public/images/subcontinent-orbit.png",
+      "bytes": 3020162,
+      "sha256": "c9fbc66be8f9b355609d0d9afe6949ac4fe33362bfd10e2cdcd38a7c567e0db8"
+    },
+    {
+      "path": "public/images/vision-panel-01-terrain.jpg",
+      "bytes": 243200,
+      "sha256": "26a44528eece4006639ac5a25ff60da150a71f50009488eacb559863b61d00fe"
+    },
+    {
+      "path": "public/images/vision-panel-01-terrain.webp",
+      "bytes": 211152,
+      "sha256": "8a8152c1f85ea1d45c237637813f9cca21ffa9496c1f1d82ec9a946ae9412cd2"
+    },
+    {
+      "path": "public/images/vision-panel-02-conditions.jpg",
+      "bytes": 2205724,
+      "sha256": "06c704aafaa2157725ddcc243241bafaeb5446e28b75db6e0c5cc2d64ee33673"
+    },
+    {
+      "path": "public/images/vision-panel-02-conditions.webp",
+      "bytes": 2205724,
+      "sha256": "06c704aafaa2157725ddcc243241bafaeb5446e28b75db6e0c5cc2d64ee33673"
+    },
+    {
+      "path": "public/images/vision-panel-03-explore.jpg",
+      "bytes": 194123,
+      "sha256": "ca847c0965550fdaeab35d391eefc9795af95473b5b46c69083929c28122d83b"
+    },
+    {
+      "path": "public/images/vision-panel-03-explore.webp",
+      "bytes": 153012,
+      "sha256": "edadbb610b0d634ea984a09c1f65bd4d2c7bfcfb61d8d8fb2c572c1126f64588"
+    },
+    {
+      "path": "public/images/weather-satellite.svg",
+      "bytes": 1597772,
+      "sha256": "34af0e5bbf88b4a5fcf3ed87f6b6ebe4e18b4984dce9f56b545ee101880081c3"
+    },
+    {
+      "path": "public/images/weather-station.png",
+      "bytes": 2205724,
+      "sha256": "06c704aafaa2157725ddcc243241bafaeb5446e28b75db6e0c5cc2d64ee33673"
+    },
+    {
+      "path": "public/models/nasa_lro_mesh.bin",
+      "bytes": 2433073,
+      "sha256": "d5206829f475afdc70d64f2ffaa950bcedfe9d6007ebaaa835b8a04bb3e1eb71"
+    },
+    {
+      "path": "public/models/nasa_lro_mesh.bin.gz",
+      "bytes": 694589,
+      "sha256": "a0d38918d5ecc0b35f862bf2e73411d13ed965b66fcd0089dc5e927114f9d289"
+    },
+    {
+      "path": "public/textures/earth_atmospheric_horizon.jpg",
+      "bytes": 184430,
+      "sha256": "722a959d92ed001eb81419e4fb5ccc6fcc34c948f0c630e253c347cfef7b7d29"
+    },
+    {
+      "path": "public/textures/earth_atmospheric_horizon.webp",
+      "bytes": 88656,
+      "sha256": "5dee42bb3d89c45248707e8c4283b63e81090176594e0ed565a0d876c9a067d6"
+    },
+    {
+      "path": "public/textures/earth_clouds_2048.jpg",
+      "bytes": 670941,
+      "sha256": "5dd62d20ab88d393ce965d9e8dbde898eaf28e74cc8ffc5c5ac729d2d2132aa7"
+    },
+    {
+      "path": "public/textures/earth_clouds_4k.jpg",
+      "bytes": 1808683,
+      "sha256": "313383b6015f0cdbd10e656ae1e02ba7fad961b5e267e92e215873ebca671030"
+    },
+    {
+      "path": "public/textures/earth_clouds_4k.webp",
+      "bytes": 1405762,
+      "sha256": "700037464ed1fce23acc83c9f1bf8f21722e73aa4ca4fe564f9c017a707f9756"
+    },
+    {
+      "path": "public/textures/earth_global_relief_4k.jpg",
+      "bytes": 3438444,
+      "sha256": "8bcff2d66c1719dec1d77ef1828d41332278da4bbec6fbbfbea8a5b1294d6fa7"
+    },
+    {
+      "path": "public/textures/earth_global_relief_4k.webp",
+      "bytes": 3111484,
+      "sha256": "87286074cca22f85d03ccc71045fd970099d6c9187223ee4c73117e5ca6de99b"
+    },
+    {
+      "path": "public/textures/earth_india_close_lod2_4k.jpg",
+      "bytes": 402669,
+      "sha256": "dd8a7881cee284ef98dfba571ad3dd002e6ab6c4649c3e686685dca5bf120e35"
+    },
+    {
+      "path": "public/textures/earth_india_close_lod2_4k.webp",
+      "bytes": 242818,
+      "sha256": "c12d507ea226233710629fe49f7cb68f058647ee5a17e31f916cb8044c9c2a39"
+    },
+    {
+      "path": "public/textures/earth_india_regional_lod1_4k.jpg",
+      "bytes": 531225,
+      "sha256": "aab9b0cdf5c83a895c845970dcdf5e4af74f5ab4748043ab129db395b3d6e92b"
+    },
+    {
+      "path": "public/textures/earth_india_regional_lod1_4k.webp",
+      "bytes": 303524,
+      "sha256": "572cc3e236f269fb3efb76609120d998e2e6988811e6ca0bcf888c4b745ab2fc"
+    },
+    {
+      "path": "public/textures/earth_night_global_4k.jpg",
+      "bytes": 828499,
+      "sha256": "7f063169d6899d7d63b40f71a6d09e626754b9cd0b6c16eb6539bc5e4cff6931"
+    },
+    {
+      "path": "public/textures/earth_night_global_4k.webp",
+      "bytes": 473674,
+      "sha256": "90c1a59366133a23ea452fe2b88bee9b244e92fbb2b295e307fe40ade59c6ab6"
+    },
+    {
+      "path": "public/textures/earth_specular_2048.jpg",
+      "bytes": 223421,
+      "sha256": "2df48906732d7a458b2d0a7cdec51a829262307c6bdee4cfdf079a4dd7c71c69"
+    },
+    {
+      "path": "public/textures/earth_surface_2048.jpg",
+      "bytes": 512606,
+      "sha256": "2faa400d1eade3bc44caf6750d1b772bd9bbb6d87362c02bc7c3304e78fa0a9d"
+    },
+    {
+      "path": "public/textures/ldem_global_relief.jpg",
+      "bytes": 3438444,
+      "sha256": "8bcff2d66c1719dec1d77ef1828d41332278da4bbec6fbbfbea8a5b1294d6fa7"
+    },
+    {
+      "path": "public/textures/lroc_close_lod2_4k.jpg",
+      "bytes": 402669,
+      "sha256": "dd8a7881cee284ef98dfba571ad3dd002e6ab6c4649c3e686685dca5bf120e35"
+    },
+    {
+      "path": "public/textures/lroc_global_4k.jpg",
+      "bytes": 828499,
+      "sha256": "7f063169d6899d7d63b40f71a6d09e626754b9cd0b6c16eb6539bc5e4cff6931"
+    },
+    {
+      "path": "public/textures/lroc_regional_lod1_4k.jpg",
+      "bytes": 531225,
+      "sha256": "aab9b0cdf5c83a895c845970dcdf5e4af74f5ab4748043ab129db395b3d6e92b"
+    },
+    {
+      "path": "starfield.js",
+      "bytes": 6653,
+      "sha256": "e275c102f21d2431b18892e3b6e64a10a3f8697a32db46b2df82ad412003c5ac"
+    },
+    {
+      "path": "styles.css",
+      "bytes": 137285,
+      "sha256": "2943b5a55119312fcc49140daad551756278272b7b937b790df5ade481e019c7"
+    },
+    {
+      "path": "tagline-overlay.js",
+      "bytes": 3377,
+      "sha256": "d415037a111a6cf90588226729b3771f8d8c3a497bc35f99006209eb321c1d02"
+    }
+  ]
+}

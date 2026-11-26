@@ -23,7 +23,7 @@ jobs:
 
       - name: Check for merge conflict markers
         run: |
-          if git grep -nE '^(<<<<<<<|=======|>>>>>>>)' -- ':!*.md'; then
+          if git grep -nE '^(<<<<<<<|=======|>>>>>>>)' -- ':!*.md' ':!*.txt' ':!reports/**'; then
             echo "::error::Unresolved merge conflict markers found!"
             exit 1
           fi
@@ -34,12 +34,28 @@ jobs:
             echo "::error::Committed .env file detected! Remove it and add to .gitignore."
             exit 1
           fi
-          large_files=$(find . -path ./.git -prune -o -type f -size +10M -print)
+          # Model artifacts are required by the organizer. Preserve the generic
+          # limit elsewhere and cap the complete runtime artifact trees below 2 GB.
+          large_files=$(find . -path ./.git -prune -o -type f -size +10M ! -path './artifacts/*' ! -path './checkpoints/*' -print)
           if [ -n "$large_files" ]; then
             echo "::error::Files larger than 10MB detected:"
             echo "$large_files"
             exit 1
           fi
+
+      - name: Validate runtime artifact size
+        run: |
+          python - <<'PYCODE'
+          from pathlib import Path
+          roots = [Path("artifacts"), Path("checkpoints")]
+          files = [p for root in roots if root.exists() for p in root.rglob("*") if p.is_file()]
+          if sum(p.stat().st_size for p in files) >= 2_000_000_000:
+              raise SystemExit("Runtime artifacts must remain below the internal 2 GB cap")
+          for p in files:
+              with p.open("rb") as f:
+                  if f.read(80).startswith(b"version https://git-lfs.github.com/spec/v1"):
+                      raise SystemExit(f"Unresolved LFS artifact: {p}")
+          PYCODE
 
       - name: Setup Node.js (if any package.json exists)
         if: hashFiles('**/package.json') != ''

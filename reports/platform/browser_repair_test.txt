@@ -1,0 +1,17 @@
+{
+  "browser": "Chrome headless",
+  "genuine_demo": true,
+  "change_preset_revision": true,
+  "shared_scales": true,
+  "prime_impact_label": true,
+  "cleared_stale_alternate": true,
+  "report_ingestion": true,
+  "json_upload": true,
+  "custom_preview": true,
+  "replay_import": true,
+  "imported_alternate_rerun": true,
+  "invalid_upload_recovery": true,
+  "offline_no_external_requests": true,
+  "readable_metrics_table": true,
+  "page_errors": []
+}

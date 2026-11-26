@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=61.0"]
+requires = ["setuptools>=77.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -11,18 +11,25 @@ authors = [
     { name = "Vicky" }
 ]
 readme = "README.md"
-requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE", "NOTICE"]
+requires-python = ">=3.11"
 dependencies = [
     "fastapi>=0.100.0",
     "uvicorn>=0.22.0",
-    "numpy>=1.24.0",
+    "numpy>=1.26,<3.0",
+    "torch>=2.2",
     "pyyaml>=6.0",
-    "httpx>=0.24.0"
+    "httpx>=0.24.0",
+    "jsonschema>=4.25,<5",
+    "filelock>=4.2.1",
+    "xarray>=2024.1",
+    "netCDF4>=1.6"
 ]
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["contracts*", "product_api*", "scenarios*", "impacts*", "dashboard*"]
+include = ["contracts*", "product_api*", "scenarios*", "impacts*", "dashboard*", "inference*", "models*"]
 
 [tool.ruff]
 line-length = 120

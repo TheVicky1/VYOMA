@@ -1,296 +1,190 @@
 #!/usr/bin/env python3
-"""Monsoon Twin — Official Benchmark API Server (serve.py)
-
-Autonomous execution entrypoint for the official hackathon evaluation.
-Independent of dashboard and product services.
-Strictly adheres to contracts/INTERFACES.md and PRD v3 Section 22.
-"""
-
+"""Offline benchmark server: bounded admission, genuine CPU engine, physical JSON."""
 from __future__ import annotations
 
 import argparse
+import asyncio
+import json
 import logging
-import os
-import sys
+from pathlib import Path
+import threading
 import time
-from typing import Optional
+
 import numpy as np
 import uvicorn
-from fastapi import FastAPI, HTTPException, Request, status
-from fastapi.exceptions import RequestValidationError
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import JSONResponse
+from starlette.concurrency import run_in_threadpool
 
 from contracts.engine import (
-    CONTEXT_STEPS,
-    NUM_CHANNELS,
-    NUM_LATS,
-    NUM_LONS,
-    T2M_MAX_K,
-    T2M_MIN_K,
-    TP_MIN_MM,
-    ClimateEngine,
-    decode_array,
-    validate_phase,
-    validate_steps,
+    CHANNELS, GRID_HASH, LATITUDES, LONGITUDES, UNITS, ClimateEngine,
+    decode_array, validate_phase, validate_rollout, validate_steps,
 )
 
-logging.basicConfig(
-    level=logging.INFO,
-    format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
-)
-logger = logging.getLogger("monsoon.serve")
+ROOT = Path(__file__).resolve().parent
+MAX_REQUEST_BYTES = 8 * 1024 * 1024
+MAX_RESPONSE_BYTES = 80 * 1024 * 1024
+logger = logging.getLogger('monsoon.serve')
 
 
-def create_app(engine: Optional[ClimateEngine] = None, error_detail: Optional[str] = None) -> FastAPI:
-    """Create the FastAPI application for the official benchmark API."""
-    app = FastAPI(
-        title="Monsoon Twin Benchmark API",
-        version="1.0.0",
-        docs_url=None,
-        redoc_url=None,
-    )
+def validate_metadata(engine: ClimateEngine) -> dict:
+    """Check runtime invariants without requiring a schema library in serving."""
+    meta = engine.metadata()
+    expected = dict(channels=CHANNELS, units=UNITS, latitudes=LATITUDES,
+                    longitudes=LONGITUDES, grid_hash=GRID_HASH, context_steps=3, max_steps=14)
+    if not isinstance(meta, dict):
+        raise ValueError('Engine metadata must be an object')
+    for key, value in expected.items():
+        if meta.get(key) != value:
+            raise ValueError(f'Incompatible engine metadata: {key}')
+    for key in ('schema_version', 'model_name', 'model_hash', 'transform_version'):
+        if not isinstance(meta.get(key), str) or not meta[key].strip():
+            raise ValueError(f'Missing engine identity: {key}')
+    if not meta.get('is_dev_mock', False):
+        digest = meta['model_hash']
+        if len(digest) != 64 or any(c not in '0123456789abcdef' for c in digest):
+            raise ValueError('model_hash must be a checkpoint SHA256')
+        if meta.get('checkpoint_sha256') != digest:
+            raise ValueError('model_hash must match the verified checkpoint identity')
+    return meta
 
+
+def create_app(engine: ClimateEngine | None = None, error_detail: str | None = None) -> FastAPI:
+    """Injected engines are a test seam; production uses load_inference_engine."""
+    app = FastAPI(title='Monsoon Twin Benchmark API', docs_url=None, redoc_url=None, openapi_url=None)
+    app.router.redirect_slashes = False
+    meta = validate_metadata(engine) if engine is not None else None
     app.state.engine = engine
     app.state.ready = engine is not None
-    app.state.error = error_detail
-    if engine is not None:
-        try:
-            meta = engine.metadata()
-            app.state.model_name = meta.get("model_name", "unknown")
-        except Exception:
-            app.state.model_name = "unknown"
-    else:
-        app.state.model_name = ""
-
-    @app.exception_handler(RequestValidationError)
-    async def validation_exception_handler(_: Request, exc: RequestValidationError) -> JSONResponse:
-        return JSONResponse(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            content={"error": "ValidationError", "detail": str(exc)},
-        )
+    app.state.model_name = meta['model_name'] if meta else ''
+    # Acquired before reading input. At most one simulation body/compute is admitted.
+    # Worker releases the gate even when its HTTP client disconnects/cancels.
+    gate = threading.Lock()
 
     @app.exception_handler(HTTPException)
-    async def http_exception_handler(_: Request, exc: HTTPException) -> JSONResponse:
-        return JSONResponse(
-            status_code=exc.status_code,
-            content={"error": "HTTPException", "detail": exc.detail},
-        )
+    async def http_error(_request, exc):
+        return JSONResponse({'error': 'RequestError', 'detail': exc.detail}, status_code=exc.status_code)
 
-    @app.get("/health")
-    @app.post("/health")
-    async def health_check(request: Request) -> JSONResponse:
-        """Official health check endpoint.
+    @app.get('/metadata')
+    async def metadata():
+        if not app.state.ready:
+            raise HTTPException(503, 'Inference engine is not ready')
+        return meta
 
-        Must return HTTP 200 with status 'ready' and 'model_name' only after
-        successful artifact verification, model load, and CPU warmup.
-        """
-        if request.app.state.ready and request.app.state.engine is not None:
-            return JSONResponse(
-                status_code=status.HTTP_200_OK,
-                content={
-                    "status": "ready",
-                    "model_name": request.app.state.model_name,
-                },
-            )
-        return JSONResponse(
-            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            content={
-                "status": "not_ready",
-                "detail": request.app.state.error or "Engine is warming up or failed to load",
-            },
-        )
+    @app.get('/health')
+    @app.post('/health')
+    async def health():
+        if app.state.ready:
+            return {'status': 'ready', 'model_name': app.state.model_name}
+        return JSONResponse({'status': 'not_ready'}, status_code=503)
 
-    @app.post("/simulate")
-    async def simulate(request: Request) -> JSONResponse:
-        """Official simulation endpoint.
-
-        Receives 3-day history [3, 6, 32, 36], doy_sincos [sin, cos], steps 1..14,
-        and optional perturbation [6, 32, 36].
-        Returns rollout [steps, 6, 32, 36] and inference_ms.
-        """
-        engine: Optional[ClimateEngine] = request.app.state.engine
-        if not request.app.state.ready or engine is None:
-            raise HTTPException(
-                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-                detail="Inference engine is not ready",
-            )
-
-        # Parse JSON body safely
+    def execute(history, phase, steps, delta, started):
         try:
-            body = await request.json()
-        except Exception as e:
-            raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-                detail=f"Malformed JSON body: {e}",
-            ) from e
+            out = engine.rollout(history_physical=history, phase=phase, steps=steps, delta_physical=delta)
+            validate_rollout(out, steps)
+            # Validate float32 wire representation too: reject overflow during conversion.
+            wire = np.asarray(out, dtype=np.float32)
+            validate_rollout(wire, steps)
+            data = {'rollout': wire.tolist(), 'inference_ms': (time.perf_counter() - started) * 1000}
+            response = JSONResponse(data)
+            if len(response.body) > MAX_RESPONSE_BYTES:
+                raise RuntimeError('Response exceeds contract byte limit')
+            return response
+        except Exception:
+            logger.exception('Engine execution or output validation failed')
+            return JSONResponse({'error': 'InferenceFailure', 'detail': 'Simulation failed validation or execution'}, status_code=500)
+        finally:
+            gate.release()
 
-        if not isinstance(body, dict):
-            raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-                detail="Request body must be a JSON object",
-            )
-
-        # 1. Validate required fields
-        if "init_states" not in body:
-            raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-                detail="Missing required field: 'init_states'",
-            )
-        if "doy_sincos" not in body:
-            raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-                detail="Missing required field: 'doy_sincos'",
-            )
-        if "steps" not in body:
-            raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-                detail="Missing required field: 'steps'",
-            )
-
-        # 2. Validate steps (must be integer strictly in 1..14, no booleans)
+    @app.post('/simulate')
+    async def simulate(request: Request):
+        if engine is None or not app.state.ready:
+            raise HTTPException(503, 'Inference engine is not ready')
+        if not gate.acquire(blocking=False):
+            raise HTTPException(503, 'Simulation capacity is busy; retry later')
+        worker_owns_gate = False
+        started = time.perf_counter()
         try:
-            steps = validate_steps(body["steps"])
-        except ValueError as e:
-            raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-                detail=f"Invalid steps parameter: {e}",
-            ) from e
-
-        # 3. Validate doy_sincos phase
-        try:
-            phase = validate_phase(body["doy_sincos"])
-        except ValueError as e:
-            raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-                detail=f"Invalid doy_sincos: {e}",
-            ) from e
-
-        # 4. Decode and validate init_states: shape (3, 6, 32, 36)
-        expected_hist_shape = (CONTEXT_STEPS, NUM_CHANNELS, NUM_LATS, NUM_LONS)
-        try:
-            history = decode_array(body["init_states"], expected_hist_shape)
-        except ValueError as e:
-            raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-                detail=f"Invalid init_states: {e}",
-            ) from e
-
-        # 5. Decode and validate perturbation: optional null or shape (6, 32, 36)
-        pert_data = body.get("perturbation")
-        delta = None
-        if pert_data is not None:
-            expected_delta_shape = (NUM_CHANNELS, NUM_LATS, NUM_LONS)
+            content_length = request.headers.get('content-length')
+            if content_length is not None:
+                try:
+                    length = int(content_length)
+                except ValueError:
+                    raise HTTPException(422, 'Invalid Content-Length') from None
+                if length < 0 or length > MAX_REQUEST_BYTES:
+                    raise HTTPException(413, 'Request body too large')
+            raw = bytearray()
+            async def read_body():
+                async for chunk in request.stream():
+                    if len(raw) + len(chunk) > MAX_REQUEST_BYTES:
+                        raise HTTPException(413, 'Request body too large')
+                    raw.extend(chunk)
             try:
-                delta = decode_array(pert_data, expected_delta_shape)
-            except ValueError as e:
-                raise HTTPException(
-                    status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-                    detail=f"Invalid perturbation: {e}",
-                ) from e
-
-        # 6. Execute model rollout with strict timing
-        t0 = time.perf_counter()
-        try:
-            rollout = engine.rollout(
-                history_physical=history,
-                phase=phase,
-                steps=steps,
-                delta_physical=delta,
-            )
-        except Exception as e:
-            logger.exception("Engine rollout failed")
-            raise HTTPException(
-                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-                detail=f"Engine inference error: {e}",
-            ) from e
-        inference_ms = float((time.perf_counter() - t0) * 1000.0)
-
-        # 7. Validate output invariants
-        expected_out_shape = (steps, NUM_CHANNELS, NUM_LATS, NUM_LONS)
-        if rollout.shape != expected_out_shape:
-            logger.error("Engine returned invalid rollout shape %s, expected %s", rollout.shape, expected_out_shape)
-            raise HTTPException(
-                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-                detail=f"Engine returned invalid shape {rollout.shape}, expected {expected_out_shape}",
-            )
-
-        # Non-negative precipitation guard
-        if (rollout[:, 1, :, :] < TP_MIN_MM).any():
-            logger.warning("Engine produced negative precipitation; clamping to >= 0.0")
-            rollout[:, 1, :, :] = np.maximum(TP_MIN_MM, rollout[:, 1, :, :])
-
-        # Temperature sanity check
-        t2m_min = float(rollout[:, 0, :, :].min())
-        t2m_max = float(rollout[:, 0, :, :].max())
-        if t2m_min < T2M_MIN_K or t2m_max > T2M_MAX_K:
-            logger.warning("Engine produced extreme temperature: [%.2f, %.2f] K", t2m_min, t2m_max)
-
-        return JSONResponse(
-            status_code=status.HTTP_200_OK,
-            content={
-                "rollout": rollout.tolist(),
-                "inference_ms": round(inference_ms, 3),
-            },
-        )
+                await asyncio.wait_for(read_body(), timeout=5)
+            except asyncio.TimeoutError:
+                raise HTTPException(408, 'Request body timeout') from None
+            def unique_object(pairs):
+                result = {}
+                for key, value in pairs:
+                    if key in result:
+                        raise ValueError('Duplicate JSON field')
+                    result[key] = value
+                return result
+            try:
+                body = json.loads(raw, object_pairs_hook=unique_object)
+                if not isinstance(body, dict):
+                    raise ValueError('Request must be an object')
+                if set(body) - {'init_states', 'doy_sincos', 'steps', 'perturbation'}:
+                    raise ValueError('Unknown request field')
+                steps = validate_steps(body['steps'])
+                phase = validate_phase(body['doy_sincos'])
+                history = decode_array(body['init_states'], (3, 6, 32, 36))
+                delta = None if body.get('perturbation') is None else decode_array(body['perturbation'], (6, 32, 36))
+            except (ValueError, TypeError, KeyError, OverflowError, RecursionError):
+                raise HTTPException(422, 'Invalid JSON, tensor, phase or horizon') from None
+            # Shield keeps the bounded worker alive until completion; no extra worker
+            # can enter while a disconnected request's computation is still running.
+            task = asyncio.create_task(run_in_threadpool(execute, history, phase, steps, delta, started))
+            worker_owns_gate = True
+            return await asyncio.shield(task)
+        finally:
+            if not worker_owns_gate:
+                gate.release()
 
     return app
 
 
-def load_inference_engine(artifact_dir: str = "artifacts", dev_mock: bool = False) -> ClimateEngine:
-    """Load and warm up the scientific climate engine."""
-    if dev_mock or os.getenv("MONSOON_DEV_MOCK", "").lower() in ("1", "true", "yes"):
-        logger.warning("Initializing DevMockClimateEngine for local testing / mock evaluation.")
+def load_inference_engine(artifact_dir: str = 'artifacts', dev_mock: bool = False) -> ClimateEngine:
+    if dev_mock:
         from tests.platform.fixtures.mock_engine import DevMockClimateEngine
-
         engine = DevMockClimateEngine(artifact_dir=artifact_dir)
+        logger.warning('Explicit development mock selected; not scientific evidence')
     else:
-        try:
-            from inference.engine import load_engine
-
-            logger.info("Loading genuine ClimateEngine from %s", artifact_dir)
-            engine = load_engine(artifact_dir=artifact_dir, device="cpu")
-        except ImportError as e:
-            raise RuntimeError(
-                f"Scientific engine module 'inference.engine' is not yet implemented: {e}. "
-                "For platform/API testing before model delivery, use --dev-mock or set MONSOON_DEV_MOCK=1."
-            ) from e
-
-    # Perform single-step warm-up
-    logger.info("Performing engine CPU warmup...")
-    from tests.platform.fixtures.smoke_data import get_valid_history, get_valid_phase
-
-    dummy_hist = get_valid_history()
-    dummy_phase = get_valid_phase()
-    _ = engine.rollout(dummy_hist, dummy_phase, steps=1, delta_physical=None)
-    logger.info("Engine warmup completed successfully.")
+        import torch
+        from inference.engine import load_engine
+        torch.set_num_threads(4)
+        path = Path(artifact_dir)
+        if not path.is_absolute():
+            path = ROOT / path
+        engine = load_engine(artifact_dir=path, device='cpu')
+    validate_metadata(engine)
+    # Synthetic warmup only; never labelled or exposed as observed weather.
+    history = np.broadcast_to(np.array([295, 4, 2, 1, 100500, 35], dtype='f4')[None, :, None, None], (3, 6, 32, 36)).copy()
+    validate_rollout(engine.rollout(history, [0., 1.], 10, None), 10)
     return engine
 
 
-def main() -> None:
-    """Server CLI entrypoint."""
-    parser = argparse.ArgumentParser(description="Monsoon Twin Benchmark Server")
-    parser.add_argument("--host", type=str, default="0.0.0.0", help="Host interface to bind")
-    parser.add_argument("--port", type=int, default=8000, help="Port to listen on (default: 8000)")
-    parser.add_argument("--artifacts", type=str, default="artifacts", help="Path to artifacts directory")
-    parser.add_argument("--dev-mock", action="store_true", help="Enable synthetic development mock engine")
+def main():
+    logging.basicConfig(level=logging.INFO)
+    parser = argparse.ArgumentParser(description='Offline genuine CPU benchmark server')
+    parser.add_argument('--host', default='0.0.0.0')
+    parser.add_argument('--port', type=int, default=8000)
+    parser.add_argument('--artifacts', default='artifacts')
+    parser.add_argument('--dev-mock', action='store_true', help='Explicit test-only mock; never use for submission')
     args = parser.parse_args()
-
-    engine = None
-    engine_error = None
-    try:
-        engine = load_inference_engine(artifact_dir=args.artifacts, dev_mock=args.dev_mock)
-        meta = engine.metadata()
-        model_name = meta.get("model_name", "unknown")
-        logger.info("Engine %s is ready on %s:%d", model_name, args.host, args.port)
-    except Exception as e:
-        engine_error = str(e)
-        logger.error("Failed to load engine at startup: %s", e)
-        if not args.dev_mock:
-            sys.exit(1)
-
-    app = create_app(engine=engine, error_detail=engine_error)
-    uvicorn.run(app, host=args.host, port=args.port, log_level="info")
+    engine = load_inference_engine(args.artifacts, args.dev_mock)
+    uvicorn.run(create_app(engine), host=args.host, port=args.port, log_level='info')
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     main()
