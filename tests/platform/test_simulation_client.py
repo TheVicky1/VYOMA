@@ -67,3 +67,34 @@ def test_adapter_returns_valid_output_and_defensive_metadata():
         np.testing.assert_array_equal(hist, saved)
     finally:
         client.close()
+
+
+def test_connect_retry_loop_recovers_when_server_becomes_ready():
+    meta = DevMockClimateEngine().metadata()
+    meta.update(is_dev_mock=False, model_hash='a' * 64, checkpoint_sha256='a' * 64)
+    attempts = 0
+
+    def handle(request):
+        nonlocal attempts
+        attempts += 1
+        if attempts < 3:
+            return httpx.Response(503, json={'status': 'not_ready'})
+        if request.url.path == '/health':
+            return httpx.Response(200, json={'status': 'ready', 'model_name': meta['model_name']})
+        if request.url.path == '/metadata':
+            return httpx.Response(200, json=meta)
+        return httpx.Response(200, json={})
+
+    transport = httpx.MockTransport(handle)
+    # Should retry and succeed on attempt 3
+    client = SimulationClient(transport=transport, connect_timeout=1.0)
+    try:
+        assert client.metadata()['model_name'] == meta['model_name']
+        assert attempts >= 3
+    finally:
+        client.close()
+
+    # If it never becomes ready, it must raise SimulationServiceError within timeout
+    never_ready_transport = httpx.MockTransport(lambda req: httpx.Response(503, json={'status': 'not_ready'}))
+    with pytest.raises(SimulationServiceError):
+        SimulationClient(transport=never_ready_transport, connect_timeout=0.1)
