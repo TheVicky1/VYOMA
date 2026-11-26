@@ -1,0 +1,27 @@
+ M README.md
+ M dashboard/static/index.html
+ M docs/integration/harshita_cross_device_setup.md
+ M docs/integration/harshita_frontend_handoff.md
+ M docs/product/completion.md
+ M docs/submission/CHECKLIST.md
+ M docs/submission/Monsoon_Twin_Brief_DRAFT.pdf
+ M product_api/app.py
+ M scripts/platform/accept_release.py
+ M scripts/platform/build_brief.py
+ M scripts/platform/check_official.py
+ M scripts/platform/check_product_http.py
+ M scripts/platform/release_manifest.py
+ M tests/e2e/audit_repairs.cjs
+?? .gitattributes
+?? docs/integration/POST_TRAINING_RECONCILIATION.md
+?? product_api/origins.py
+?? product_api/scientific_context.py
+?? reports/platform/POST_TRAINING_VERIFICATION.md
+?? reports/platform/SIMULATOR_MANUAL_READINESS.md
+?? reports/platform/linux-runs/
+?? reports/platform/post-training-20261127/
+?? reports/platform/simulator-e2e-20261127/
+?? scripts/platform/check_exported_bundle.py
+?? scripts/platform/official_parity.py
+?? tests/platform/test_post_training_integration.py
+?? tests/platform/test_scientific_context.py

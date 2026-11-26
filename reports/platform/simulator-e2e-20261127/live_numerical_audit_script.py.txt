@@ -1,0 +1,68 @@
+import json,time
+from pathlib import Path
+import httpx
+import numpy as np
+
+root=Path('/Users/harshitagupta/Documents/DevForge')
+fixture=json.loads((root/'demo_inputs/sample_initial_state.json').read_text())
+metadata=json.loads((root/'artifacts/manifest.json').read_text())
+report={'scope':'Live local numerical simulator audit; not a forecast-accuracy or no-overfitting proof','checks':{},'horizons':[]}
+with httpx.Client(base_url='http://127.0.0.1:8000',timeout=15,trust_env=False,follow_redirects=False) as official,httpx.Client(base_url='http://127.0.0.1:8080',timeout=15,trust_env=False,follow_redirects=False) as product:
+ assert official.get('/health').status_code==200
+ assert product.get('/api/health').json()['status']=='ready'
+ meta=product.get('/api/metadata').json()['model']
+ assert meta['model_hash']==metadata['checkpoint_sha256']==official.get('/metadata').json()['model_hash']
+ report['model_hash']=meta['model_hash']
+ science=product.get('/api/science-report').json()
+ assert science['training_evidence']['checkpoint_hash']==meta['model_hash']
+ assert science['source_note_warnings']
+ report['checks']['training_report_context_checkpoint_matched']=True
+ report['checks']['legacy_note_disclosed']=True
+ for steps in (1,10,14):
+  payload={k:fixture[k] for k in ('init_states','doy_sincos')};payload['steps']=steps
+  start=time.perf_counter();response=product.post('/api/inputs/validate',json=payload);assert response.status_code==200,response.text[:300]
+  actual=np.asarray(response.json()['prime_run']['rollout'],dtype='f4')
+  direct=official.post('/simulate',json={**payload,'perturbation':None});assert direct.status_code==200
+  np.testing.assert_array_equal(actual,np.asarray(direct.json()['rollout'],dtype='f4'))
+  assert actual.shape==(steps,6,32,36) and np.isfinite(actual).all()
+  assert np.all(actual[:,1]>=0) and actual[:,0].min()>=np.float32(233.15) and actual[:,0].max()<=np.float32(333.15)
+  report['horizons'].append({'steps':steps,'exact_prime_parity':True,'physical_bounds':True,'combined_product_and_official_wall_s':time.perf_counter()-start})
+ # Use the full 14-day context for all independent scenario checks.
+ prime=actual.copy();saved={}
+ custom={'preset_type':'custom','lat_min':10,'lat_max':20,'lon_min':75,'lon_max':85,'channel_idx':0,'delta_val':2,'is_relative':False}
+ preview=product.post('/api/interventions/preview',json=custom);assert preview.status_code==200
+ assert len(product.get('/api/scenarios').json()['scenarios'])==1
+ cases=[('bay',{'preset_type':'bay_warm_ocean'}),('arabian',{'preset_type':'arabian_monsoon_stall'}),('custom',custom)]
+ for name,body in cases:
+  response=product.post('/api/scenarios',json={'scenario_id':name,**body});assert response.status_code==200,response.text[:300]
+  alternate=np.asarray(response.json()['run']['rollout'],dtype='f4');saved[name]=alternate
+  bundle=product.post('/api/scenarios/export').json()
+  delta=bundle['scenarios'][name]['delta']
+  prediction=official.post('/simulate',json={**payload,'perturbation':delta});assert prediction.status_code==200
+  np.testing.assert_array_equal(alternate,np.asarray(prediction.json()['rollout'],dtype='f4'))
+  difference=product.post('/api/compare',json={'alternate_id':name});assert difference.status_code==200
+  np.testing.assert_array_equal(np.asarray(difference.json()['difference_rollout'],dtype='f4'),alternate-prime)
+  impact=product.post('/api/impact/rainfall',json={'scenario_id':name,'compare_with_prime':True});assert impact.status_code==200
+  weights=np.cos(np.deg2rad(np.asarray(metadata['latitudes'],dtype='f8')))[:,None]*np.ones((1,36))
+  daily=(alternate[:,1].astype('f8')*weights).sum(axis=(1,2))/weights.sum()
+  np.testing.assert_allclose(daily,impact.json()['impact']['timeseries']['daily_mean_rainfall_mm_day'],rtol=1e-12,atol=1e-12)
+  np.testing.assert_allclose(daily.sum(),impact.json()['impact']['cumulative_rainfall_mm'],rtol=1e-12)
+  report['checks'][name]={'exact_direct_engine_http_parity':True,'exact_difference':True,'independent_rainfall_aggregation':True,'max_absolute_difference_by_channel':{channel:{'value':float(abs(alternate[:,i]-prime[:,i]).max()),'unit':metadata['units'][i]} for i,channel in enumerate(metadata['channels'])}}
+ overflow=product.post('/api/scenarios',json={'scenario_id':'fourth_alternate','preset_type':'null'});assert 400<=overflow.status_code<500
+ response=product.post('/api/scenarios',json={'scenario_id':'custom','preset_type':'null','expected_revision':1});assert response.status_code==200
+ np.testing.assert_array_equal(np.asarray(response.json()['run']['rollout'],dtype='f4'),prime)
+ assert product.post('/api/scenarios/custom/run',json={'expected_revision':1}).status_code==409
+ for value in (True,0,15):
+  assert product.post('/api/inputs/demo',json={'steps':value}).status_code==422
+ assert product.post('/api/inputs/demo',content='{"steps":1,"steps":2}',headers={'Content-Type':'application/json'}).status_code==422
+ bundle=product.post('/api/scenarios/export').json()
+ imported=product.post('/api/scenarios/import',json={'bundle':bundle});assert imported.status_code==200
+ np.testing.assert_array_equal(np.asarray(imported.json()['prime_run']['rollout'],dtype='f4'),prime)
+ assert product.delete('/api/context').status_code==200
+ report['checks'].update(zero_shock_exact=True,scenario_capacity_enforced=True,stale_revision_rejected=True,invalid_horizons_and_duplicate_json_rejected=True,replay_exact=True)
+ report['prime_ranges_14_days']={channel:{'min':float(prime[:,i].min()),'max':float(prime[:,i].max()),'unit':metadata['units'][i]} for i,channel in enumerate(metadata['channels'])}
+ train=json.loads((root/'reports/science/c3a_training_log.json').read_text());last=train['history'][-1]
+ report['recorded_training_gap']={'train_loss':last['train_loss'],'validation_loss':last['val_loss'],'relative_gap_percent':100*(last['val_loss']-last['train_loss'])/last['train_loss'],'scope':'Last logged h10 epoch in matching training run; not physical RMSE or a no-overfitting guarantee'}
+ report['status']='passed'
+Path('/tmp/monsoon-live-numerical-audit.json').write_text(json.dumps(report,indent=2)+'\n')
+print(json.dumps(report,indent=2))

@@ -82,6 +82,13 @@ def inventory(root):
         paths.add(relative.as_posix())
     if manifest['model_hash']!=manifest['checkpoint_sha256']:
         raise ValueError('Model/checkpoint mismatch')
+    for review in ('reports/science/c6a_final_candidate_decision.md','reports/science/final_model_research_audit.md','reports/science/c6a_v4_comparison.json'):
+        if (root/review).is_file():
+            paths.add(review)
+    for training in (root/'reports/science').glob('*training_log.json'):
+        training_record=strict_json(training)
+        if isinstance(training_record,dict) and training_record.get('checkpoint_sha256')==manifest['model_hash']:
+            paths.add(training.relative_to(root).as_posix())
     report_paths=[]
     schema=strict_json(root/'contracts/schemas/scientific_report.json')
     for suffix in ('val','shock'):

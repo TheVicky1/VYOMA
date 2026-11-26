@@ -14,3 +14,8 @@ Runtime dependencies are installed separately and retain their own license
 files. See docs/submission/ATTRIBUTION.md and the exact environment snapshot
 for the review inventory. Dataset/static-field provenance and required notices
 must be confirmed with the scientific artifact owner before final release.
+
+Offline geographic reference: Natural Earth 1:110m admin-0 countries v5.1.2,
+public-domain map data. Nine regional country features are bundled under
+dashboard/static/data/region-outline.geojson for orientation only.
+Source, upstream hash and terms: dashboard/static/data/README.md.

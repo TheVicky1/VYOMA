@@ -1,65 +1,93 @@
+/* Genuine-model UI acceptance for the judge-facing offline geographic explorer. */
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE);
 const assert=require('node:assert/strict');
+const fs=require('node:fs');
 (async()=>{
- const browserPath=process.env.BROWSER_EXECUTABLE||(require('node:fs').existsSync('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome')?'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome':undefined);
- const browser=await chromium.launch({headless:true,...(browserPath?{executablePath:browserPath}:{})});
- const page=await browser.newPage();const external=[];page.on('request',r=>{if(!r.url().startsWith(process.env.BROWSER_URL))external.push(r.url());});const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ const executablePath=process.env.BROWSER_EXECUTABLE||(fs.existsSync('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome')?'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome':undefined);
+ const browser=await chromium.launch({headless:true,...(executablePath?{executablePath}:{})});
+ const page=await browser.newPage({viewport:{width:1440,height:950}});
+ const errors=[],external=[],requests=[];
+ page.on('pageerror',error=>errors.push(error.message));
+ page.on('request',request=>{
+  if(new URL(request.url()).origin!==new URL(process.env.BROWSER_URL).origin)external.push(request.url());
+  if(request.url().endsWith('/api/impact/rainfall'))requests.push(JSON.parse(request.postData()));
+ });
+ const idle=()=>page.waitForFunction(()=>!busy);
+ const load=async()=>{await page.getByRole('button',{name:'Load sample forecast',exact:true}).click();await page.waitForFunction(()=>!busy&&!!activeRolloutPrime);};
+ const nav=async name=>page.locator('.main-nav').getByRole('button',{name,exact:false}).click();
+ const closeData=async()=>{if(await page.locator('#data-dialog').evaluate(element=>element.open))await page.locator('#data-dialog').getByRole('button',{name:'Done',exact:true}).click();};
  try{
- await page.goto(process.env.BROWSER_URL);await page.waitForFunction(()=>document.querySelector('#model-badge').textContent.includes('Monsoon'));
- await page.getByRole('button',{name:'Load Genuine Training Sample'}).click();
- await page.waitForFunction(()=>document.querySelector('#context-info').textContent.startsWith('Ready'));
- assert(!await page.locator('#context-info').textContent().then(x=>x.includes('2016')));
- await page.getByRole('button',{name:'Apply & Simulate Alternate'}).click();
- await page.waitForFunction(()=>document.querySelector('#context-info').textContent.includes('Forecast completed'));
- await page.locator('#preset-select').selectOption('arabian_monsoon_stall');
- await page.getByRole('button',{name:'Apply & Simulate Alternate'}).click();
- await page.waitForFunction(()=>!busy);
- assert((await page.locator('#context-info').textContent()).includes('Forecast completed'));
- assert.equal(await page.locator('#prime-stat').textContent(),await page.locator('#alt-stat').textContent());
- const displayed=await page.locator('#impact-p-cum').textContent();
- const actual=await page.evaluate(async()=>{const x=await api('/api/impact/rainfall',{scenario_id:'alt_current',compare_with_prime:true});return x.comparison.prime_cumulative_mm.toFixed(3)+' mm';});
- assert.equal(displayed,actual);
- await page.getByRole('button',{name:'Load Genuine Training Sample'}).click();
- await page.waitForFunction(()=>!busy);
- assert(await page.evaluate(()=>activeRolloutAlt===null));
- await page.locator('#horizon').fill('3');
- await page.locator('#input-file').setInputFiles('demo_inputs/sample_initial_state.json');
- await page.waitForFunction(()=>!busy&&activeRolloutPrime?.length===3);
- await page.locator('#preset-select').selectOption('custom');
- await page.getByRole('button',{name:'Preview intervention',exact:true}).click();
- await page.waitForFunction(()=>!busy&&document.querySelector('#delta-preview').textContent.includes('changed_cells'));
- await page.getByRole('button',{name:'Apply & Simulate Alternate'}).click();
- await page.waitForFunction(()=>!busy&&activeRolloutAlt?.length===3);
- const bundle=await page.evaluate(()=>api('/api/scenarios/export'));
- await page.locator('#replay-file').setInputFiles({name:'replay.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(bundle))});
- await page.waitForFunction(()=>!busy&&activeRolloutPrime?.length===3&&activeRolloutAlt===null);
- await page.getByRole('button',{name:'Rerun selected alternate',exact:true}).click();
- await page.waitForFunction(()=>!busy&&activeRolloutAlt?.length===3);
- assert((await page.locator('#context-info').textContent()).includes('New inference completed'));
- await page.locator('#wind-overlay').check();
- await page.locator('#channel-select').selectOption('4');
- assert((await page.locator('#map-legend').textContent()).includes('hPa'));
- const maxDelta=await page.evaluate(()=>Math.max(...subtractMatrices(activeRolloutAlt[currentDay][4],activeRolloutPrime[currentDay][4]).flat().map(v=>Math.abs(v/100))));
- if(maxDelta>0&&maxDelta<.01)assert((await page.locator('#diff-stat').textContent()).includes('e-'));
- assert.equal(await page.locator('#main-content').count(),1);
- if(process.env.BROWSER_EXPLORER_SCREENSHOT)await page.locator('#tab-explorer').screenshot({path:process.env.BROWSER_EXPLORER_SCREENSHOT});
-
- await page.locator('#input-file').setInputFiles({name:'invalid.json',mimeType:'application/json',buffer:Buffer.from('{bad')});
- await page.waitForFunction(()=>!busy&&activeRolloutPrime===null);
- assert(!(await page.locator('#impact-p-cum').textContent()).includes(' mm'));
- await page.getByRole('button',{name:'Load Genuine Training Sample'}).click();
- await page.waitForFunction(()=>!busy&&activeRolloutPrime?.length===3);
- if(process.env.BROWSER_ENGINE_PID){
-  process.kill(Number(process.env.BROWSER_ENGINE_PID),'SIGTERM');
-  await page.getByRole('button',{name:'Apply & Simulate Alternate'}).click();
-  await page.waitForFunction(()=>!busy&&document.querySelector('#context-info').textContent.includes('502'));
+  await page.goto(process.env.BROWSER_URL,{waitUntil:'networkidle'});
+  await page.waitForFunction(()=>geography?.features.some(f=>f.properties.code==='IND'));
+  assert(await page.getByRole('button',{name:'Run what-if',exact:true}).isDisabled());
+  assert.equal(await page.locator('#map-empty').isVisible(),true);
+  assert.equal(await page.locator('#main-content').count(),1);
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+  await load();
+  const fixture=JSON.parse(fs.readFileSync('demo_inputs/sample_initial_state.json','utf8'));
+  for(const date of fixture.provenance.dates)assert((await page.locator('#input-summary').textContent()).includes(date));
+  const dayBefore=await page.evaluate(()=>currentDay);await page.getByRole('button',{name:'Play forecast',exact:true}).click();await page.waitForFunction(day=>currentDay>day,dayBefore);await page.getByRole('button',{name:'Pause forecast',exact:true}).click();assert.equal(await page.evaluate(()=>playback===null),true);
+  // Real pointer selection on the projected Mumbai grid region.
+  const rect=await page.locator('#canvas-main').boundingBox();
+  await page.locator('#canvas-main').click({position:{x:(72.88-65)/36*rect.width,y:(38-19.08)/32*rect.height}});
+  await idle();
+  assert.deepEqual(await page.evaluate(()=>regionBounds()),{lat_min:18,lat_max:21,lon_min:71,lon_max:74});
+  assert.deepEqual(requests.at(-1).region_bounds,{lat_min:18,lat_max:21,lon_min:71,lon_max:74});
+  // Independently recompute the nine selected cells' weighted accumulated rain.
+  const independent=await page.evaluate(()=>{
+   const b=regionBounds();let total=0,weight=0;
+   for(let r=0;r<32;r++)for(let c=0;c<36;c++){const lat=6.5+r,lon=65.5+c;if(lat>=b.lat_min&&lat<=b.lat_max&&lon>=b.lon_min&&lon<=b.lon_max){const w=Math.cos(lat*Math.PI/180);weight+=w;for(const day of activeRolloutPrime)total+=day[1][r][c]*w;}}
+   return total/weight;
+  });
+  assert.equal(await page.locator('#impact-p-cum').textContent(),independent.toFixed(3)+' mm');
+  await page.route('**/api/impact/rainfall',route=>route.fulfill({status:503,contentType:'application/json',body:JSON.stringify({detail:'simulated busy response'})}),{times:1});
+  await page.locator('#location-select').selectOption('delhi');await idle();assert(await page.evaluate(()=>lastImpact===null));assert.equal(await page.locator('#impact-p-cum').textContent(),'—');
+  await page.locator('#location-select').selectOption('mumbai');await idle();assert(await page.evaluate(()=>lastImpact!==null));
+  await page.getByRole('button',{name:'Run what-if',exact:true}).click();await page.waitForFunction(()=>!busy&&!!activeRolloutAlt);
+  await nav('Compare worlds');
+  assert.equal(await page.locator('#prime-stat').textContent(),await page.locator('#alt-stat').textContent());
+  for(const channel of ['0','1','2','3','4','5']){await page.locator('#compare-channel').selectOption(channel);assert.equal(await page.locator('#channel-select').inputValue(),channel);}
+  await page.locator('#compare-channel').selectOption('4');
+  const maxDelta=await page.evaluate(()=>{let maximum=0;for(let r=0;r<32;r++)for(let c=0;c<36;c++)maximum=Math.max(maximum,Math.abs((activeRolloutAlt[currentDay][4][r][c]-activeRolloutPrime[currentDay][4][r][c])/100));return maximum;});
+  const label=await page.locator('#diff-stat').textContent();assert(label.includes('hPa'));assert(label.includes(await page.evaluate(value=>formatMagnitude(value),maxDelta)));
+  await page.locator('#compare-day').evaluate(input=>{input.value='4';input.dispatchEvent(new Event('input',{bubbles:true}));});
+  assert.equal(await page.evaluate(()=>currentDay),3);
+  await nav('Regional impact');assert(await page.locator('#impact-diff').textContent().then(text=>text.includes('mm')));
+  await nav('Explore India');await page.locator('#location-select').selectOption('guwahati');await idle();assert.equal(await page.locator('#region-name').textContent(),'Guwahati region');
+  await page.locator('#region-size').selectOption('1');await idle();assert((await page.locator('#region-footprint').textContent()).startsWith('1 model cells'));
+  // Keyboard selection: north-up coordinates, explicit Enter to aggregate.
+  await page.locator('#canvas-main').focus();const before=await page.evaluate(()=>selectedRegion.row);await page.keyboard.press('ArrowUp');assert.equal(await page.evaluate(()=>selectedRegion.row),before+1);await page.keyboard.press('Enter');await idle();
+  // Null shock equality, then independent slot/custom preview.
+  await page.locator('#preset-select').selectOption('null');await page.getByRole('button',{name:'Run what-if',exact:true}).click();await idle();
+  assert(await page.evaluate(()=>JSON.stringify(activeRolloutAlt)===JSON.stringify(activeRolloutPrime)));
+  await page.locator('#alternate-slot').selectOption('alt_2');await idle();
+  await page.locator('#preset-select').selectOption('custom');
+  await page.getByRole('button',{name:'Preview intervention',exact:true}).click();await idle();assert((await page.locator('#delta-preview').textContent()).includes('grid cells changed'));
+  await page.getByRole('button',{name:'Run what-if',exact:true}).click();await idle();assert(await page.evaluate(()=>!!alternateRuns.alt_2));
+  if(process.env.BROWSER_EXPLORER_SCREENSHOT)await page.locator('#view-explore').screenshot({path:process.env.BROWSER_EXPLORER_SCREENSHOT});
+  const bundle=await page.evaluate(()=>api('/api/scenarios/export'));
+  await page.getByRole('button',{name:'Your data & replay',exact:false}).click();
+  await page.locator('#replay-file').setInputFiles({name:'replay.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(bundle))});await idle();
   assert(await page.evaluate(()=>activeRolloutAlt===null));
-  assert(!(await page.locator('#impact-a-cum').textContent()).includes(' mm'));
- }
- await page.getByRole('button',{name:'Scientific Observatory',exact:true}).click();
- assert((await page.locator('#tab-observatory').textContent()).includes('recorded_validation'));
- await page.screenshot({path:process.env.BROWSER_SCREENSHOT,fullPage:false});
- assert.deepEqual(errors,[]);assert.deepEqual(external,[]);assert(await page.locator('#tab-observatory table tr').count()>1);
- console.log(JSON.stringify({browser:'Chrome headless',genuine_demo:true,change_preset_revision:true,shared_scales:true,prime_impact_label:true,cleared_stale_alternate:true,report_ingestion:true,json_upload:true,custom_preview:true,replay_import:true,imported_alternate_rerun:true,invalid_upload_recovery:true,offline_no_external_requests:true,readable_metrics_table:true,genuine_upstream_failure_clears_alternate:!!process.env.BROWSER_ENGINE_PID,page_errors:errors},null,2));
- }finally{await browser.close();}
-})().catch(e=>{console.error(e);process.exit(1)});
+  await page.locator('.technical-details').filter({hasText:'Name, rerun & reset'}).locator('summary').click();
+  await page.getByRole('button',{name:'Rerun saved scenario',exact:true}).click();await idle();assert(await page.evaluate(()=>!!activeRolloutAlt));
+  await page.getByRole('button',{name:'Your data & replay',exact:false}).click();
+  await page.locator('#input-file').setInputFiles({name:'invalid.json',mimeType:'application/json',buffer:Buffer.from('{bad')});await idle();
+  assert(await page.evaluate(()=>activeRolloutPrime===null&&lastImpact===null));await closeData();
+  await page.locator('#horizon').fill('3');await load();assert.equal(await page.evaluate(()=>activeRolloutPrime.length),3);
+  // Actual JSON upload remains available behind the data dialog.
+  await page.getByRole('button',{name:'Your data & replay',exact:false}).click();await page.locator('#input-file').setInputFiles('demo_inputs/sample_initial_state.json');await idle();assert.equal(await page.evaluate(()=>activeRolloutPrime.length),3);
+  if(process.env.BROWSER_ENGINE_PID){process.kill(Number(process.env.BROWSER_ENGINE_PID),'SIGTERM');await page.getByRole('button',{name:'Run what-if',exact:true}).click();await idle();assert((await page.locator('#context-info').textContent()).includes('502'));assert(await page.evaluate(()=>activeRolloutAlt===null&&lastImpact===null));}
+  await nav('Model evidence');await page.waitForFunction(()=>document.querySelector('#evidence-panel table tbody tr')?.children.length===5);assert.equal(await page.locator('#evidence-panel table tbody tr').count(),6);
+  if(process.env.BROWSER_SCREENSHOT)await page.screenshot({path:process.env.BROWSER_SCREENSHOT,fullPage:false});
+  // Responsive layout and native setup dialog on a narrow mobile viewport.
+  await page.setViewportSize({width:390,height:844});await nav('Explore India');
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+  assert(await page.getByRole('button',{name:'What-if setup',exact:true}).isVisible());
+  await page.getByRole('button',{name:'What-if setup',exact:true}).click();assert(await page.locator('#setup-dialog').evaluate(dialog=>dialog.open));
+  await page.locator('#setup-dialog').getByRole('button',{name:'Close simulation setup',exact:true}).click();
+  assert.equal(await page.locator('#setup-dialog').evaluate(dialog=>dialog.open),false);
+  assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
+  console.log(JSON.stringify({browser:'Chrome',offline_geographic_map:true,real_map_click:true,region_bounds_match_API:true,independent_regional_rainfall:true,region_failure_clears_values:true,keyboard_region_selection:true,preset_and_custom_live_inference:true,pressure_difference_converted_once:true,synchronized_comparison_controls:true,genuine_rollout_playback:true,zero_shock_exact:true,multiple_scenarios:true,replay_import_rerun:true,json_upload:true,invalid_upload_recovery:true,mobile_no_horizontal_overflow:true,mobile_setup_navigation:true,recorded_evidence:true,genuine_upstream_failure_clears_alternate:!!process.env.BROWSER_ENGINE_PID,page_errors:errors,external_requests:external},null,2));
+ }finally{try{await page.evaluate(()=>api('/api/context',undefined,'DELETE'));}catch{}await browser.close();}
+})().catch(error=>{console.error(error);process.exit(1)});

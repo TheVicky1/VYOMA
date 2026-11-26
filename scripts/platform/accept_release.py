@@ -173,6 +173,7 @@ def main():
             ('genuine_engine',[sys.executable,str(ROOT/'scripts/platform/smoke_real_engine.py')]),
             ('official_http',[sys.executable,str(ROOT/'scripts/platform/check_h1_http.py')]),
             ('product_http',[sys.executable,str(ROOT/'scripts/platform/check_product_http.py')]),
+            ('fresh_export',[sys.executable,str(ROOT/'scripts/platform/check_exported_bundle.py')]),
         ]
         for name,command in commands:
             stage=run_stage(name,command,output)

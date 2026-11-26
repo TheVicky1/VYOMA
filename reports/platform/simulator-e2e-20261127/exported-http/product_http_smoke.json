@@ -1,0 +1,14 @@
+{
+  "genuine_two_service_http": true,
+  "configured_origin_preflight_and_request": true,
+  "explicit_context_without_cookies": true,
+  "untrusted_origin_rejected": true,
+  "live_health_detects_upstream_loss": true,
+  "model_hash": "502956977a1bce67be2c512b5886c8c907b439dd57f86cd0926345622a55dde8",
+  "prime_exact_api_parity": true,
+  "export_replay_exact": true,
+  "prime_protected": true,
+  "alternate_compare_impact": true,
+  "upstream_unavailable_returns_502": true,
+  "scope": "API end-to-end only; no browser/UI acceptance"
+}

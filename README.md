@@ -35,7 +35,7 @@ The independent vyoma-frontend marketing tree is not the climate client served h
 
 ### Release preparation and acceptance
 
-The current application is locally tested, not a final qualified submission. See [release runbook](docs/submission/RELEASE_RUNBOOK.md), [checklist](docs/submission/CHECKLIST.md), [demo/recovery guide](docs/submission/DEMO_AND_TROUBLESHOOTING.md) and [attribution review](docs/submission/ATTRIBUTION.md). The two-page [brief draft](docs/submission/Monsoon_Twin_Brief_DRAFT.pdf) requires Vicky's scientific review and final release evidence.
+The current application is locally tested, not a final qualified submission. See [release runbook](docs/submission/RELEASE_RUNBOOK.md), [checklist](docs/submission/CHECKLIST.md), [demo/recovery guide](docs/submission/DEMO_AND_TROUBLESHOOTING.md) and [attribution review](docs/submission/ATTRIBUTION.md). The two-page [brief draft](docs/submission/Monsoon_Twin_Brief_DRAFT.pdf) reflects the committed C3-A retain decision; final release evidence and brief approval remain required.
 
 ```sh
 python scripts/platform/prepare_official.py --output /tmp/monsoon-official
@@ -43,3 +43,7 @@ python scripts/platform/accept_release.py --output /tmp/monsoon-acceptance-001 -
 ```
 
 Preparation downloads digest-checked pinned official sources. Acceptance uses local sources and genuine artifacts, records blocked gates explicitly and never installs a browser. Provide Node and `PLAYWRIGHT_MODULE` for browser checks. A development exit0 with `status=partial` is not final acceptance. Use `--final` only from a clean committed checkout with reviewed final evidence; see the runbook. Direct standalone smoke tools accept `MONSOON_EVIDENCE_DIR` to write outside a read-only repository. macOS dependency snapshots are explicitly platform-scoped; Linux lock/rehearsal evidence must come from Linux.
+
+## Post-training production decision
+
+Vicky's completed research freeze retains C3-A; C6-A is not promoted. Use [current integration instructions](docs/integration/POST_TRAINING_RECONCILIATION.md), which reconcile the older frontend/LAN handoffs with the merged HTTP adapter, explicit CORS and replay APIs. Current verification evidence and remaining phase gates are recorded in reports/platform/POST_TRAINING_VERIFICATION.md.

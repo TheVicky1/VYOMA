@@ -1,702 +1,169 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Monsoon Twin — Offline Interactive Dashboard</title>
-  <style>
-    :root {
-      --bg: #0f172a;
-      --card-bg: #1e293b;
-      --card-border: #334155;
-      --text: #f8fafc;
-      --text-muted: #94a3b8;
-      --primary: #38bdf8;
-      --primary-hover: #0ea5e9;
-      --accent: #10b981;
-      --danger: #ef4444;
-      --warning: #f59e0b;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
-      padding: 16px;
-    }
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding-bottom: 12px;
-      margin-bottom: 16px;
-      border-bottom: 1px solid var(--card-border);
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-    .badge {
-      display: inline-block;
-      padding: 3px 8px;
-      border-radius: 9999px;
-      font-size: 11px;
-      font-weight: 600;
-      background: #0284c7;
-      color: white;
-    }
-    .badge-offline { background: #059669; }
-    .nav-tabs {
-      display: flex;
-      gap: 8px;
-    }
-    .tab-btn {
-      background: var(--card-bg);
-      color: var(--text-muted);
-      border: 1px solid var(--card-border);
-      padding: 6px 14px;
-      border-radius: 6px;
-      cursor: pointer;
-      font-weight: 600;
-      font-size: 13px;
-    }
-    .tab-btn.active {
-      background: var(--primary);
-      color: #0f172a;
-      border-color: var(--primary);
-    }
-    .grid-container {
-      display: grid;
-      grid-template-columns: 320px 1fr;
-      gap: 16px;
-    }
-    @media (max-width: 1024px) {
-      .grid-container { grid-template-columns: 1fr; }
-    }
-    .panel {
-      background: var(--card-bg);
-      border: 1px solid var(--card-border);
-      border-radius: 8px;
-      padding: 14px;
-      margin-bottom: 14px;
-    }
-    .panel h3 {
-      font-size: 14px;
-      font-weight: 700;
-      margin-bottom: 10px;
-      color: var(--primary);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .btn {
-      display: inline-block;
-      background: var(--primary);
-      color: #0f172a;
-      padding: 8px 12px;
-      border-radius: 6px;
-      border: none;
-      cursor: pointer;
-      font-weight: 600;
-      font-size: 12px;
-      width: 100%;
-      text-align: center;
-      margin-top: 6px;
-      transition: background 0.2s;
-    }
-    .btn:hover { background: var(--primary-hover); }
-    .btn-secondary {
-      background: #334155;
-      color: var(--text);
-    }
-    .btn-secondary:hover { background: #475569; }
-    .form-group {
-      margin-bottom: 10px;
-    }
-    label {
-      display: block;
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--text-muted);
-      margin-bottom: 4px;
-      text-transform: uppercase;
-    }
-    select, input {
-      width: 100%;
-      background: #0f172a;
-      border: 1px solid var(--card-border);
-      color: var(--text);
-      padding: 6px 10px;
-      border-radius: 4px;
-      font-size: 12px;
-    }
-    .map-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 14px;
-    }
-    .map-card {
-      background: #0f172a;
-      border: 1px solid var(--card-border);
-      border-radius: 6px;
-      padding: 10px;
-      text-align: center;
-    }
-    .map-card h4 {
-      font-size: 12px;
-      margin-bottom: 8px;
-      color: var(--text-muted);
-    }
-    canvas {
-      width: 100%;
-      max-width: 320px;
-      height: 280px;
-      background: #000;
-      border: 1px solid #334155;
-      cursor: crosshair;
-      image-rendering: pixelated;
-    }
-    .slider-box {
-      background: var(--card-bg);
-      border: 1px solid var(--card-border);
-      border-radius: 8px;
-      padding: 12px;
-      margin-bottom: 14px;
-      display: flex;
-      align-items: center;
-      gap: 16px;
-    }
-    .slider-box input[type="range"] {
-      flex: 1;
-    }
-    .status-pill {
-      font-size: 11px;
-      padding: 2px 6px;
-      border-radius: 4px;
-    }
-    .status-success { background: #064e3b; color: #6ee7b7; }
-    .status-running { background: #78350f; color: #fde68a; }
-    .status-error { background: #7f1d1d; color: #fca5a5; }
-    .inspector-box {
-      font-size: 11px;
-      font-family: monospace;
-      background: #090d16;
-      padding: 8px;
-      border-radius: 4px;
-      border: 1px solid var(--card-border);
-      margin-top: 6px;
-      min-height: 50px;
-    }
-    .stat-row {
-      display: flex;
-      justify-content: space-between;
-      font-size: 12px;
-      padding: 4px 0;
-      border-bottom: 1px solid #1e293b;
-    }
-    .disclosure-banner {
-      background: #1e1b4b;
-      border: 1px solid #4338ca;
-      padding: 8px 12px;
-      border-radius: 6px;
-      font-size: 11px;
-      color: #c7d2fe;
-      margin-bottom: 14px;
-    }
-  </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#05070B">
+  <title>VYOMA · Atmospheric Digital Twin &amp; Monsoon Explorer</title>
+  <link rel="stylesheet" href="/static/explorer.css">
+  <script src="/static/explorer.js" defer></script>
 </head>
 <body>
-  <a href="#main-content" style="color:#7dd3fc">Skip to climate explorer</a>
-
-  <header>
-    <div>
-      <h1 style="font-size: 18px; font-weight: 800;">Monsoon Twin — Offline Multiverse Dashboard</h1>
-      <p style="font-size: 12px; color: var(--text-muted);">
-        Interactive Counterfactual Weather Simulation & Regional Rainfall Explorer
-      </p>
+<a class="skip-link" href="#main-content">Skip to explorer</a>
+<header class="app-header-container">
+  <div class="app-header">
+    <a class="brand" href="/" aria-label="Vyoma Monsoon Explorer home">
+      <span class="brand-mark" aria-hidden="true">◒</span>
+      <span class="brand-text-wrap">
+        <span class="brand-title">VYOMA</span>
+        <span class="brand-subtitle">MONSOON EXPLORER</span>
+      </span>
+    </a>
+    <nav class="main-nav" aria-label="Simulator navigation">
+      <button class="nav-item active" data-view="explore" aria-current="page">Explore India</button>
+      <button class="nav-item" data-view="compare">Compare worlds</button>
+      <button class="nav-item" data-view="impact">Regional impact</button>
+      <button class="nav-item" data-view="evidence">Model evidence</button>
+    </nav>
+    <div class="header-status">
+      <div class="status-indicator-group">
+        <span id="engine-indicator" class="status-dot"></span>
+        <span id="engine-label">Connecting</span>
+      </div>
+      <button class="header-action-btn" data-dialog="data-dialog" aria-label="Your data &amp; replay">Your data &amp; replay <span aria-hidden="true">↗</span></button>
+      <span class="offline-pill">OFFLINE READY</span>
     </div>
-    <div style="display: flex; gap: 8px; align-items: center;">
-      <span class="badge badge-offline">100% OFFLINE</span>
-      <span class="badge" id="model-badge">Model: Loading...</span>
-    </div>
-  </header>
-
-  <div class="disclosure-banner">
-    <strong>Spatial & Scientific Resolution:</strong> Coarse 1.0° ERA5-WB2 reanalysis grid (32 latitudes × 36 longitudes: 6.5°N–37.5°N, 65.5°E–100.5°E). Cells describe regional daily means, not point station observations.
   </div>
-
-  <div class="nav-tabs" style="margin-bottom: 14px;">
-    <button class="tab-btn active" onclick="switchTab('explorer')">Simulation & Maps</button>
-    <button class="tab-btn" onclick="switchTab('impact')">Rainfall Impact & Soil Proxy</button>
-    <button class="tab-btn" onclick="switchTab('observatory')">Scientific Observatory</button>
+</header>
+<div class="workspace-subbar">
+  <div class="subbar-heading">
+    <h1 id="page-title" class="subbar-title">Monsoon Explorer</h1>
+    <span class="subbar-divider" aria-hidden="true">/</span>
+    <p id="page-subtitle" class="subbar-subtitle">Load weather, change a condition, and discover what it means for a region.</p>
   </div>
-
-  <main id="main-content" tabindex="-1" class="grid-container">
-    <!-- Left Sidebar: Controls -->
-    <div>
-      <div class="panel">
-        <h3>1. Observed Input Context</h3>
-        <button class="btn" onclick="loadDemo()">Load Genuine Training Sample</button>
-        <div style="margin-top: 8px; font-size: 11px; color: var(--text-muted);" id="context-info" role="status" aria-live="polite">
-          No input initialized. Click button above to load demo sample.
-        </div>
-      </div>
-
-      <div class="panel">
-        <h3>2. Weather Layer & Unit</h3>
-        <div class="form-group">
-          <label for="channel-select">Variable</label>
-          <select id="channel-select" onchange="renderActiveMaps()">
-            <option value="1">Total Precipitation (tp) [mm/day]</option>
-            <option value="0">2m Temperature (t2m) [°C]</option>
-            <option value="2">10m Eastward Wind (u10) [m/s]</option>
-            <option value="3">10m Northward Wind (v10) [m/s]</option>
-            <option value="4">Mean Sea Level Pressure (msl) [hPa]</option>
-            <option value="5">Total Column Water Vapour (tcwv) [kg/m²]</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="panel">
-        <h3>3. Counterfactual Intervention</h3>
-        <div class="form-group">
-          <label for="preset-select">Official Presets</label>
-          <select id="preset-select">
-            <option value="bay_warm_ocean">Bay of Bengal (Warm Ocean: +3K 2m Temp, +15% TCWV)</option>
-            <option value="arabian_monsoon_stall">Arabian Sea (Monsoon Stall: -40% Winds)</option>
-            <option value="null">Null Shock (Zero Intervention Equivalence)</option>
-            <option value="custom">Custom Rectangle Box</option>
-          </select>
-        </div>
-        <button class="btn" onclick="applyIntervention()">Apply & Simulate Alternate</button>
-      </div>
-
-      <div class="panel">
-        <h3>Inputs and replay</h3>
-        <label>Three-day JSON input <input id="input-file" type="file" accept=".json,.nc" onchange="loadInputFile(this)"></label>
-        <label>Replay JSON <input id="replay-file" type="file" accept=".json" onchange="loadReplayFile(this)"></label>
-        <label>Horizon <input id="horizon" type="number" min="1" max="14" value="10"></label>
-        <div id="input-summary" style="white-space:pre-wrap"></div>
-        <div id="run-state" role="status" aria-live="polite">No run</div>
-        <label>Scenario name <input id="scenario-name" maxlength="100" value="Alternate"></label>
-        <button class="btn" onclick="rerunSelected()">Rerun selected alternate</button>
-        <button class="btn" onclick="resetIntervention()">Reset intervention controls</button>
-        <label>Alternate <select id="alternate-slot" onchange="selectAlternate()"><option value="alt_current">A</option><option value="alt_2">B</option><option value="alt_3">C</option></select></label>
-        <label><input id="wind-overlay" type="checkbox" onchange="renderActiveMaps()"> Show wind directions</label>
-        <fieldset><legend>Custom box and physical delta</legend>
-        <label>Latitude minimum <input id="lat-min" type="number" value="10" step="0.5"></label>
-        <label>Latitude maximum <input id="lat-max" type="number" value="20" step="0.5"></label>
-        <label>Longitude minimum <input id="lon-min" type="number" value="75" step="0.5"></label>
-        <label>Longitude maximum <input id="lon-max" type="number" value="85" step="0.5"></label>
-        <label>Channel index 0–5 <input id="delta-channel" type="number" min="0" max="5" value="0"></label>
-        <label>Physical delta <input id="delta-value" type="number" value="2" step="0.1"></label>
-        <button class="btn" onclick="previewDelta()">Preview intervention</button><pre id="delta-preview"></pre>
-        </fieldset>
-        <label><input id="impact-region" type="checkbox" onchange="runOperation(loadImpact)"> Use custom box for rainfall region</label>
-        <button class="btn" onclick="resetContext()">Delete current context</button>
-      </div>
-      <div class="panel">
-        <h3>4. Cell Inspector</h3>
-        <div class="inspector-box" id="inspector-output">
-          Hover over any map cell to inspect coordinates and physical values.
-        </div>
-        <button class="btn btn-secondary" onclick="exportReplay()">Export Replay Bundle (U07)</button>
-      </div>
-    </div>
-
-    <!-- Main Content Area -->
-    <div>
-      <!-- TAB 1: Maps & Explorer -->
-      <div id="tab-explorer">
-        <div class="slider-box">
-          <strong style="font-size: 13px;">Forecast Lead Day:</strong>
-          <input type="range" id="day-slider" min="1" max="10" value="1" oninput="onDaySliderChange(this.value)">
-          <span style="font-weight: 700; color: var(--primary);" id="day-label">Day 1</span>
-        </div>
-
-        <div class="map-grid">
-          <div class="map-card">
-            <h4>Prime World (Baseline Forecast)</h4>
-            <canvas id="canvas-prime" width="36" height="32" onmousemove="inspectCell(event, 'prime')"></canvas>
-            <div id="prime-stat" style="font-size: 11px; color: var(--text-muted); margin-top: 4px;">Min: - | Max: -</div>
+  <div id="context-info" class="status-message" role="status" aria-live="polite">Start with the sample forecast. Then click the map to explore a region.</div>
+  <div class="intro-actions">
+    <button class="button secondary mobile-setup-button" onclick="openSetup()">What-if setup</button>
+    <button id="load-demo" class="button primary" onclick="loadDemo()"><span aria-hidden="true">↻</span> Load sample forecast</button>
+  </div>
+</div>
+<main id="main-content" tabindex="-1" class="workspace">
+  <aside id="setup-sidebar" class="setup-sidebar" aria-label="Simulation setup">
+    <section class="card setup-card input-card">
+      <div class="section-kicker"><span class="step-number">1</span> Weather</div>
+      <h2>Starting weather</h2>
+      <div class="source-summary"><span class="source-icon" aria-hidden="true">▤</span><div><strong id="source-title">No weather loaded</strong><span id="source-dates">Use the sample or upload your data</span></div></div>
+      <div class="horizon-row"><label for="horizon">Forecast days<small id="horizon-help">Applied on next load</small></label><input id="horizon" type="number" min="1" max="14" step="1" value="10" aria-describedby="horizon-help"></div>
+      <div class="setup-links"><button class="text-button" data-dialog="data-dialog">Data &amp; model details</button><button class="text-button danger" data-dialog="reset-dialog">Clear</button></div>
+    </section>
+    <section class="card setup-card scenario-card">
+      <div class="section-kicker"><span class="step-number">2</span> What-if</div>
+      <h2>Change the weather</h2>
+      <label for="preset-select">Choose a change</label>
+      <select id="preset-select" onchange="presetChanged()"><option value="bay_warm_ocean">Warm the Bay of Bengal</option><option value="arabian_monsoon_stall">Weaken Arabian Sea winds</option><option value="custom">Create a custom change</option><option value="null">No change · compare with original</option></select>
+      <p id="preset-description" class="preset-note">Air temperature +3°C · moisture +15%.</p>
+      <button id="run-whatif" class="button primary full" onclick="applyIntervention()" data-needs-forecast>Run what-if <span aria-hidden="true">→</span></button>
+      <p id="run-help" class="micro">Load a forecast to enable this step.</p>
+      <details id="custom-controls" class="custom-controls"><summary>Custom change</summary><p class="micro">Choose the area and amount to change.</p><div class="field-pair"><label>South °N<input id="lat-min" type="number" min="6" max="38" step=".5" value="10"></label><label>North °N<input id="lat-max" type="number" min="6" max="38" step=".5" value="20"></label></div><div class="field-pair"><label>West °E<input id="lon-min" type="number" min="65" max="101" step=".5" value="75"></label><label>East °E<input id="lon-max" type="number" min="65" max="101" step=".5" value="85"></label></div><label for="delta-channel">Weather variable</label><select id="delta-channel"><option value="0">Air temperature · K change</option><option value="1">Rainfall · mm/day change</option><option value="2">Eastward wind · m/s change</option><option value="3">Northward wind · m/s change</option><option value="4">Pressure · Pa change</option><option value="5">Column moisture · kg/m² change</option></select><label for="delta-value">Amount to add</label><input id="delta-value" type="number" value="2" step=".1"><button class="button secondary compact" onclick="previewDelta()" data-needs-forecast>Preview intervention</button><pre id="delta-preview" class="micro"></pre></details>
+      <label for="alternate-slot">Save into scenario</label>
+      <select id="alternate-slot" onchange="selectAlternate()"><option value="alt_current">Scenario A</option><option value="alt_2">Scenario B</option><option value="alt_3">Scenario C</option></select>
+      <details class="technical-details"><summary>Name, rerun &amp; reset</summary><label for="scenario-name">Scenario name</label><input id="scenario-name" value="Bay warming" maxlength="100"><p id="run-state" class="micro">No scenario run yet.</p><button class="button secondary compact" onclick="rerunSelected()" data-needs-forecast>Rerun saved scenario</button><button class="text-button" onclick="resetIntervention()">Reset to no change</button></details>
+    </section>
+    <button class="text-button sidebar-help" data-dialog="help-dialog">How to use the simulator ↗</button>
+  </aside>
+  <div class="workspace-content">
+    <section id="view-explore" class="view-panel" aria-labelledby="explore-heading">
+      <div class="explore-layout">
+        <section class="card map-card" aria-label="Interactive forecast map">
+          <div class="map-toolbar">
+            <div class="segmented" aria-label="Map world"><button class="active" data-world="prime" aria-pressed="true">Baseline</button><button data-world="alternate" aria-pressed="false">Scenario</button><button data-world="difference" aria-pressed="false">Difference</button></div>
+            <label class="sr-only" for="channel-select">Weather layer</label>
+            <select id="channel-select" onchange="renderActiveMaps()"><option value="1">Rainfall · mm/day</option><option value="0">Temperature · °C</option><option value="2">Eastward wind · m/s</option><option value="3">Northward wind · m/s</option><option value="4">Pressure · hPa</option><option value="5">Column moisture · kg/m²</option></select>
+            <label class="inline-check"><input id="wind-overlay" type="checkbox" onchange="renderActiveMaps()"> Wind vectors</label>
+            <span class="resolution-chip">1° model grid · daily means</span>
           </div>
-
-          <div class="map-card">
-            <h4>Alternate World (Perturbed)</h4>
-            <canvas id="canvas-alt" width="36" height="32" onmousemove="inspectCell(event, 'alt')"></canvas>
-            <div id="alt-stat" style="font-size: 11px; color: var(--text-muted); margin-top: 4px;">Min: - | Max: -</div>
+          <div class="map-wrap">
+            <canvas id="canvas-main" width="900" height="800" tabindex="0" role="img" aria-label="Interactive weather map of India. Click to select a regional box, or use arrow keys and Enter." aria-describedby="map-help"></canvas>
+            <div id="map-empty" class="map-empty"><span class="empty-icon" aria-hidden="true">◉</span><strong>India is ready to explore.</strong><span>Load a sample forecast above to bring the weather into view.</span></div>
+            <div id="map-tooltip" class="map-tooltip" hidden></div>
+            <div class="map-attribution">Natural Earth · geographic reference</div>
           </div>
-
-          <div class="map-card">
-            <h4>Difference (Alternate − Prime)</h4>
-            <canvas id="canvas-diff" width="36" height="32" onmousemove="inspectCell(event, 'diff')"></canvas>
-            <div id="diff-stat" style="font-size: 11px; color: var(--text-muted); margin-top: 4px;">Net Change: -</div>
-          </div>
-        </div>
+          <div class="map-footer"><span id="map-help">Click anywhere to inspect a model-grid region.</span></div>
+          <div id="map-legend" class="legend"><div class="legend-gradient"></div><div class="legend-labels"><span id="legend-low">—</span><span id="legend-title">Load weather to show the scale</span><span id="legend-high">—</span></div></div>
+        </section>
+        <aside class="region-rail" aria-label="Selected region summary">
+          <section class="card region-card">
+            <div class="section-kicker"><span class="selection-dot"></span> Selected Region</div>
+            <h2 id="region-name">Central India</h2>
+            <p id="region-coordinates" class="muted small">22.5°N, 79.5°E</p>
+            <label for="location-select">Jump to location</label>
+            <select id="location-select" onchange="chooseLocation(this.value)"><option value="central">Central India</option><option value="mumbai">Mumbai region</option><option value="delhi">Delhi region</option><option value="kolkata">Kolkata region</option><option value="chennai">Chennai region</option><option value="bengaluru">Bengaluru region</option><option value="guwahati">Guwahati region</option><option value="custom" disabled>Map selection</option></select>
+            <label for="region-size">Region Size</label>
+            <select id="region-size" onchange="resizeRegion()"><option value="1">1 model cell · local grid value</option><option value="3" selected>3 × 3 cells · regional view</option><option value="5">5 × 5 cells · wider view</option></select>
+            <p id="region-footprint" class="micro">Nine coarse grid cells, not a city boundary.</p>
+            <div class="region-metric"><span>Baseline Accumulated Rain</span><strong id="region-prime-rain">—<small> mm</small></strong><span id="region-period" class="micro">Load a forecast to calculate</span></div>
+            <div class="region-change"><span>Scenario Change</span><strong id="region-change">No scenario yet</strong></div>
+            <div id="region-day-weather" class="micro">The selected day's local values will appear here.</div>
+            <button class="button secondary full" onclick="switchView('impact')">View regional impact <span aria-hidden="true">↗</span></button>
+          </section>
+          <div class="region-disclosure"><strong>Regional insight</strong><p>1° cells include land &amp; ocean. Daily means, not street-level warnings.</p></div>
+        </aside>
       </div>
-
-            <div id="map-legend" style="font-size:12px">Coordinate grid 65–101 E · 6–38 N · north up · one degree cells. Blue low, red high; difference blue negative, red positive.</div>
-
-      <!-- TAB 2: Rainfall Impact & Soil Proxy -->
-      <div id="tab-impact" style="display: none;">
-        <div class="panel">
-          <h3>Regional Rainfall Stress & Accumulation (I01, I02)</h3>
-          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 14px;">
-            <div style="background: #0f172a; padding: 10px; border-radius: 6px; border: 1px solid var(--card-border);">
-              <label>Prime Cumulative Rain</label>
-              <div style="font-size: 20px; font-weight: 800; color: var(--primary);" id="impact-p-cum">- mm</div>
-            </div>
-            <div style="background: #0f172a; padding: 10px; border-radius: 6px; border: 1px solid var(--card-border);">
-              <label>Alternate Cumulative Rain</label>
-              <div style="font-size: 20px; font-weight: 800; color: var(--accent);" id="impact-a-cum">- mm</div>
-            </div>
-            <div style="background: #0f172a; padding: 10px; border-radius: 6px; border: 1px solid var(--card-border);">
-              <label>Net Delta (% Change)</label>
-              <div style="font-size: 20px; font-weight: 800; color: var(--warning);" id="impact-diff">-</div>
-            </div>
-            <div style="background: #0f172a; padding: 10px; border-radius: 6px; border: 1px solid var(--card-border);">
-              <label>Heavy Rain Days (&gt;10 mm)</label>
-              <div style="font-size: 20px; font-weight: 800;" id="impact-heavy">- vs -</div>
-            </div>
-          </div>
-
-          <div style="margin-top: 14px;">
-            <h4>Daily Regional Mean Rainfall (mm/day)</h4>
-            <p id="impact-description"></p><canvas id="rain-chart" width="650" height="180" role="img" aria-label="Prime and alternate daily regional mean rainfall"></canvas><p id="impact-indicators"></p>
-            <div id="impact-timeseries-table" style="margin-top: 8px; font-size: 12px;"></div>
-          </div>
-        </div>
-
-        <div class="panel">
-          <h3>Soil Water Proxy Model (I03)</h3>
-          <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 8px;">
-            Mass balance bucket: $S_{t+1} = \text{clip}(S_t + \text{Rain}_t - \text{ET}_t, 0, \text{Capacity})$. Initial 50mm, Capacity 150mm, ET 4mm/day.
-          </p>
-          <div id="soil-proxy-output" style="font-size: 12px; font-family: monospace; background: #090d16; padding: 8px; border-radius: 4px;">
-            Run simulation to inspect soil moisture trajectory.
-          </div>
-        </div>
+      <div class="timeline card">
+        <button class="button secondary compact play-button" data-play-forecast onclick="togglePlayback()" aria-label="Play forecast" aria-pressed="false" data-needs-forecast>▶ Play</button>
+        <button class="icon-button" onclick="stepDay(-1)" aria-label="Previous forecast day">←</button>
+        <label for="day-slider">Forecast day <strong id="day-label">1</strong></label>
+        <input id="day-slider" type="range" min="1" max="10" value="1" oninput="onDaySliderChange(this.value)" disabled>
+        <button class="icon-button" onclick="stepDay(1)" aria-label="Next forecast day">→</button>
+        <span id="forecast-date" class="muted small">Load weather to begin</span>
       </div>
-
-      <!-- TAB 3: Scientific Observatory -->
-      <div id="tab-observatory" style="display: none;">
-        <div class="panel">
-          <h3>Scientific Benchmark Evaluation (U08)</h3>
-          <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px;">
-            Recorded checkpoint-matched validation evidence. Live scenario sensitivity is not forecast accuracy.
-          </p>
-          <div class="stat-row"><strong>Model Architecture:</strong> <span>Compact Residual CNN (CPU Optimized)</span></div>
-          <div class="stat-row"><strong>Grid Dimensions:</strong> <span>32 Latitudes × 36 Longitudes</span></div>
-          <div class="stat-row"><strong>Evaluation Targets:</strong> <span>Leads 1, 4, 8 days</span></div>
-          <div class="stat-row"><strong>Rainfall Event Score:</strong> <span>Critical Success Index (CSI &gt; 10 mm/day)</span></div>
-          <div class="stat-row"><strong>Perturbation Stability:</strong> <span>Bounded $|z| \le 5.0$, Teleport &lt; 0.05</span></div>
-          <div class="stat-row"><strong>Zero-Shock Check:</strong> <span>Tolerance $\le 0.001$</span></div>
-        </div>
+    </section>
+    <section id="view-compare" class="view-panel" hidden aria-labelledby="compare-heading">
+      <div class="compare-controls card">
+        <button class="button secondary compact play-button" data-play-forecast onclick="togglePlayback()" aria-label="Play forecast" aria-pressed="false" data-needs-forecast>▶ Play</button>
+        <label for="compare-channel">Weather layer</label>
+        <select id="compare-channel" onchange="document.getElementById('channel-select').value=this.value;renderActiveMaps()"><option value="1">Rainfall · mm/day</option><option value="0">Temperature · °C</option><option value="2">Eastward wind · m/s</option><option value="3">Northward wind · m/s</option><option value="4">Pressure · hPa</option><option value="5">Column moisture · kg/m²</option></select>
+        <label for="compare-day">Day <strong id="compare-day-label">1</strong></label>
+        <input id="compare-day" type="range" min="1" max="10" value="1" oninput="onDaySliderChange(this.value)" disabled>
+        <button class="button secondary compact" onclick="switchView('explore')" style="margin-left: auto;">Back to map</button>
       </div>
-    </div>
-  </main>
-
-  <script>
-    let activeRolloutPrime=null, activeRolloutAlt=null, currentDay=0, currentSteps=10;
-    let revisions={}, alternateRuns={}, busy=false;
-    const API_BASE=window.location.origin;
-    const unitLabels=['°C','mm/day','m/s','m/s','hPa','kg/m²'];
-    const formatMagnitude=v=>v!==0&&Math.abs(v)<0.01?v.toExponential(2):v.toFixed(2);
-    const displayValue=(value,channel,isDelta=false)=>channel===0&&!isDelta?value-273.15:channel===4?value/100:value;
-    async function refreshScenarioList(){
-      const response=await fetch(API_BASE+'/api/scenarios');if(!response.ok)throw Error('Scenario state unavailable; reload context');
-      const data=await response.json();revisions={};
-      data.scenarios.forEach(x=>{revisions[x.config.scenario_id]=x.config.revision;});
-      const selected=data.scenarios.find(x=>x.config.scenario_id===selectedId());
-      document.getElementById('run-state').textContent=selected?`${selected.config.name} · revision ${selected.config.revision} · ${selected.latest_run?.state??'not run or evicted'} · ${selected.latest_run?.timing?.inference_ms??'—'} ms · run ${selected.latest_run?.run_id??'none'}`:'New alternate';
-      document.getElementById('scenario-name').value=selected?selected.config.name:'Alternate '+selectedId();
-    }
-    async function rerunSelected(){if(!activeRolloutPrime)return;await runOperation(async()=>{
-      const id=selectedId();await refreshScenarioList();if(!revisions[id])throw Error('Create this alternate first');
-      activeRolloutAlt=null;delete alternateRuns[id];clearImpact();renderActiveMaps();
-      const data=await api('/api/scenarios/'+encodeURIComponent(id)+'/run',{expected_revision:revisions[id],force:true});
-      activeRolloutAlt=data.run.rollout;alternateRuns[id]=data.run.rollout;renderActiveMaps();await loadImpact();await refreshScenarioList();statusText('New inference completed · '+data.run.run_id);
-    });}
-    function resetIntervention(){document.getElementById('preset-select').value='null';document.getElementById('delta-value').value=0;document.getElementById('delta-preview').textContent='Zero intervention selected; run to compute it';}
-    async function engineStatus(){try{const r=await fetch(API_BASE+'/api/health');const h=await r.json();document.getElementById('model-badge').textContent=`Engine ${h.status} · ${(h.model_hash??'').slice(0,12)}`;}catch{document.getElementById('model-badge').textContent='Engine unreachable; displayed outputs are previous results';}}
-    setInterval(()=>{if(!document.hidden)engineStatus();},15000);
-
-    const selectedId=()=>document.getElementById('alternate-slot').value;
-    const statusText=t=>document.getElementById('context-info').textContent=t;
-    const number=id=>Number(document.getElementById(id).value);
-    async function api(path,body,method='POST') {
-      const response=await fetch(API_BASE+path,{method,headers:{'Content-Type':'application/json'},body:method==='DELETE'?undefined:JSON.stringify(body??{})});
-      if(!response.ok){const text=await response.text();let message=text;try{message=JSON.parse(text).detail??text;}catch{}if(response.status===409)message='Scenario changed. Refresh or select the scenario and retry.';if(response.status===404)message='Context expired or result evicted. Reload inputs or rerun the scenario.';if(response.status===503)message='Service busy or context capacity reached; retry or delete an unused context.';throw new Error(`${response.status}: ${message}`);}
-      return response.json();
-    }
-    async function runOperation(fn) {
-      if(busy) return;
-      busy=true;
-      document.querySelectorAll('button,input,select').forEach(e=>e.disabled=true);
-      try {await fn();} catch(e){statusText(e.message);try{await refreshScenarioList();}catch{}}
-      finally {busy=false; document.querySelectorAll('button,input,select').forEach(e=>e.disabled=false);}
-    }
-    function clearImpact(){
-      for(const id of ['impact-p-cum','impact-a-cum','impact-diff','impact-heavy','impact-timeseries-table','soil-proxy-output','impact-description','impact-indicators'])document.getElementById(id).textContent='No current result';
-      const c=document.getElementById('rain-chart');c.getContext('2d').clearRect(0,0,c.width,c.height);
-    }
-    function clearResults(){
-      activeRolloutPrime=null;activeRolloutAlt=null;revisions={};alternateRuns={};currentDay=0;const chart=document.getElementById('rain-chart');chart.getContext('2d').clearRect(0,0,chart.width,chart.height);
-      ['canvas-prime','canvas-alt','canvas-diff'].forEach(id=>{const c=document.getElementById(id);c.getContext('2d').clearRect(0,0,36,32);});
-      ['impact-p-cum','impact-a-cum','impact-diff','impact-heavy','impact-timeseries-table','soil-proxy-output','impact-description','impact-indicators','input-summary','run-state','map-legend','prime-stat','alt-stat','diff-stat','inspector-output'].forEach(id=>document.getElementById(id).textContent='No current result');
-    }
-    function acceptPrime(data){
-      clearResults();activeRolloutPrime=data.prime_run.rollout;currentSteps=activeRolloutPrime.length;
-      document.getElementById('day-slider').max=currentSteps;document.getElementById('day-slider').value=1;document.getElementById('day-label').textContent='Day 1';
-      statusText(`Ready · ${data.context.source_provenance} · model ${data.context.model_hash.slice(0,12)}`);document.getElementById('input-summary').textContent=`Dates: ${(data.context.observed_dates??['not supplied']).join(' → ')}\nPhase: ${data.context.phase.join(', ')} · horizon ${data.context.steps} days\nChannels: t2m K, tp mm/day, u10/v10 m/s, msl Pa, tcwv kg/m²\nGrid: 32 × 36, one degree · source ${data.context.source_provenance}`;
-      renderActiveMaps();
-    }
-    async function loadMetadata(){
-      try {
-        const res=await fetch(API_BASE+'/api/metadata'); if(!res.ok)throw Error('Metadata unavailable');
-        const data=await res.json();document.getElementById('model-badge').textContent=`Model: ${data.model.model_name}`;
-        const report=await fetch(API_BASE+'/api/science-report');
-        const panel=document.querySelector('#tab-observatory .panel');
-        panel.replaceChildren();const heading=document.createElement('h3');heading.textContent='Recorded validation evidence';panel.append(heading);
-        const text=document.createElement('pre');text.style.whiteSpace='pre-wrap';
-        if(report.ok){
-          const result=await report.json(),r=result.report;
-          const info=document.createElement('p');info.textContent=`${result.kind} · source ${result.source} · checkpoint ${r.checkpoint_hash}`;panel.append(info);
-          const table=document.createElement('table');table.style.width='100%';
-          const caption=document.createElement('caption');caption.textContent='Per-lead validation: RMSE in each physical channel unit; skill versus best baseline';table.append(caption);
-          const header=document.createElement('tr');for(const label of ['Lead','Channel','RMSE','Skill versus best']){const th=document.createElement('th');th.scope='col';th.textContent=label;header.append(th);}table.append(header);
-          const format=v=>typeof v==='number'?v.toPrecision(5):v==null?'Not recorded':JSON.stringify(v);
-          for(const [lead,m] of Object.entries(r.per_lead_metrics??{})){
-            for(const [channel,value] of Object.entries(m.lat_weighted_rmse??{})){
-              const tr=document.createElement('tr');for(const v of [lead,channel+' ('+(({t2m:'K',tp:'mm/day',u10:'m/s',v10:'m/s',msl:'Pa',tcwv:'kg/m²'}[channel]??'physical unit'))+')',format(value),format(m.skill_vs_best?.[channel])]){const td=document.createElement('td');td.textContent=v;tr.append(td);}table.append(tr);
-            }
-          }
-          panel.append(table);
-          text.textContent=JSON.stringify({dataset_split:r.dataset_split_hashes,forecast_diagnostic:r.official_forecast_points_diagnostic,rain_contingency:r.rain_contingency,structure:Object.fromEntries(Object.entries(r.per_lead_metrics??{}).map(([lead,m])=>[lead,Object.fromEntries(Object.entries(m.spatial_variance??{}).filter(([k])=>!k.includes("per_window")))])),ablations:r.ablations,limitations:r.limitations},null,2);
-        }else{text.textContent='No compatible scientific report is available';}
-        text.style.maxHeight='500px';text.style.overflow='auto';panel.append(text);
-        const shocks=await fetch(API_BASE+'/api/science-report?kind=shocks');
-        const details=document.createElement('details'),summary=document.createElement('summary');summary.textContent='Recorded shock diagnostics (same checkpoint)';details.append(summary);
-        const shockText=document.createElement('pre');shockText.style.cssText='white-space:pre-wrap;max-height:400px;overflow:auto';
-        const compact=(v,depth=0)=>depth>7?'Nested detail omitted; see report API':Array.isArray(v)?(v.length>20?{record_count:v.length,note:'Detailed records available from report API'}:v.map(x=>compact(x,depth+1))):v&&typeof v==='object'?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,compact(x,depth+1)])):v;
-        if(shocks.ok){const evidence=await shocks.json();shockText.textContent=JSON.stringify(compact({source:evidence.source,dataset_split:evidence.report.dataset_split_hashes,diagnostics:evidence.report.shock_diagnostics,ablations:evidence.report.ablations,limitations:evidence.report.limitations}),null,2);}else shockText.textContent='No compatible recorded shock report available. This does not imply a passed shock benchmark.';
-        details.append(shockText);panel.append(details);
-      } catch(e){statusText(e.message);}
-    }
-    async function loadDemo(){await runOperation(async()=>{clearResults();statusText('Running genuine training-sample forecast');const data=await api('/api/inputs/demo',{steps:number('horizon')});acceptPrime(data);await refreshScenarioList();await loadImpact();});}
-    async function readJSON(file){if(!file||file.size>12*1024*1024)throw Error('Select a JSON file under 12 MiB');return JSON.parse(await file.text());}
-    async function loadInputFile(input){await runOperation(async()=>{const file=input.files[0];let result;clearResults();if(file&&file.name.endsWith('.nc')){if(file.size>8*1024*1024)throw Error('NetCDF limit 8 MiB');const bytes=new Uint8Array(await file.arrayBuffer());let raw='';for(let i=0;i<bytes.length;i+=8192)raw+=String.fromCharCode(...bytes.subarray(i,i+8192));result=await api('/api/inputs/netcdf',{file_b64:btoa(raw),steps:number('horizon')});}else{const raw=await readJSON(file);if(raw.perturbation)throw Error('Use replay import for perturbed scenarios');const data={init_states:raw.init_states,doy_sincos:raw.doy_sincos,steps:number('horizon'),provenance:typeof raw.provenance==='object'?raw.provenance.source:(raw.provenance??'User JSON')};if(raw.observed_dates??raw.provenance?.dates)data.observed_dates=raw.observed_dates??raw.provenance.dates;result=await api('/api/inputs/validate',data);}acceptPrime(result);await refreshScenarioList();await loadImpact();});}
-    async function loadReplayFile(input){await runOperation(async()=>{const bundle=await readJSON(input.files[0]);clearResults();acceptPrime(await api('/api/scenarios/import',{bundle}));await refreshScenarioList();await loadImpact();});}
-    function intervention(){
-      const id=selectedId(), preset=document.getElementById('preset-select').value;
-      const body={scenario_id:id,name:document.getElementById('scenario-name').value.trim()||('Alternate '+id),preset_type:preset};
-      if(revisions[id])body.expected_revision=revisions[id];
-      if(preset==='custom')Object.assign(body,{lat_min:number('lat-min'),lat_max:number('lat-max'),lon_min:number('lon-min'),lon_max:number('lon-max'),channel_idx:number('delta-channel'),delta_val:number('delta-value'),is_relative:false});
-      return body;
-    }
-    async function previewDelta(){if(!activeRolloutPrime)return;await runOperation(async()=>{const result=await api('/api/interventions/preview',(()=>{const x=intervention();delete x.expected_revision;return x;})());delete result.delta;document.getElementById('delta-preview').textContent=JSON.stringify(result,null,2);});}
-    async function applyIntervention(){
-      if(!activeRolloutPrime){statusText('Load valid input first');return;}
-      await runOperation(async()=>{const id=selectedId();activeRolloutAlt=null;delete alternateRuns[id];clearImpact();renderActiveMaps();
-        const result=await api('/api/scenarios',intervention());revisions[id]=result.scenario.revision;alternateRuns[id]=result.run.rollout;activeRolloutAlt=result.run.rollout;renderActiveMaps();await loadImpact();await refreshScenarioList();statusText('Forecast completed for '+id+' · '+result.run.run_id);});
-    }
-    async function selectAlternate(){await runOperation(async()=>{activeRolloutAlt=alternateRuns[selectedId()]??null;renderActiveMaps();await refreshScenarioList();await loadImpact();});}
-    async function resetContext(){await runOperation(async()=>{await api('/api/context',undefined,'DELETE');clearResults();statusText('Context deleted');});}
-    async function loadImpact(){
-      if(!activeRolloutPrime)return;
-      const body={scenario_id:activeRolloutAlt?selectedId():'prime',compare_with_prime:!!activeRolloutAlt};if(document.getElementById('impact-region').checked)body.region_bounds={lat_min:number('lat-min'),lat_max:number('lat-max'),lon_min:number('lon-min'),lon_max:number('lon-max')};const data=await api('/api/impact/rainfall',body);
-      const fixed=v=>Number(v).toFixed(3);
-      document.getElementById('impact-p-cum').textContent=fixed(data.comparison?data.comparison.prime_cumulative_mm:data.impact.cumulative_rainfall_mm)+' mm';
-      document.getElementById('impact-a-cum').textContent=data.comparison?fixed(data.comparison.alternate_cumulative_mm)+' mm':'—';
-      document.getElementById('impact-diff').textContent=data.comparison?fixed(data.comparison.delta_cumulative_mm)+' mm ('+(data.comparison.percentage_change===null?'percentage undefined at zero baseline':fixed(data.comparison.percentage_change)+'%')+')':'Baseline';
-      document.getElementById('impact-heavy').textContent=data.impact.benchmark_heavy_days+' regional-mean days';
-      document.getElementById('impact-timeseries-table').textContent=data.impact.timeseries.daily_mean_rainfall_mm_day.map((v,i)=>`Day ${i+1}: ${fixed(v)} mm`).join(' · ');
-      document.getElementById('soil-proxy-output').textContent=JSON.stringify(data.impact.soil_water_proxy,null,2);
-      document.getElementById('impact-description').textContent=(body.region_bounds?'Custom centre-selected box '+JSON.stringify(body.region_bounds):'Full provided grid, including ocean')+' · latitude-weighted regional mean; daily accumulation in mm; heavy threshold strictly >10 mm/day. Blue line Prime; orange line alternate.';
-      document.getElementById('impact-indicators').textContent=`Longest low-rain streak ${data.impact.longest_low_rain_streak_days} days; heavy-rain streak ${data.impact.longest_heavy_rain_streak_days} days; regional daily-mean temperature >35°C ${data.impact.daily_mean_temperature_above_35C_days} days. Not official flood/heatwave/agricultural warnings.`;
-      const alt=data.impact.timeseries.daily_mean_rainfall_mm_day;
-      const prime=data.comparison?alt.map((x,i)=>x-data.comparison.daily_differences_mm_day[i]):alt;
-      plotRain(prime,data.comparison?alt:null);
-    }
-
-    function plotRain(prime,alt){
-      const canvas=document.getElementById('rain-chart'),ctx=canvas.getContext('2d');ctx.clearRect(0,0,canvas.width,canvas.height);
-      const max=Math.max(1,...prime,...(alt??[]));ctx.fillStyle='#cbd5e1';ctx.font='12px sans-serif';ctx.fillText(`0 to ${max.toFixed(2)} mm/day · days 1–${prime.length}`,20,16);
-      [prime,alt].forEach((values,index)=>{if(!values)return;ctx.strokeStyle=index?'#fb923c':'#38bdf8';ctx.beginPath();values.forEach((value,i)=>{const x=25+i*600/Math.max(1,values.length-1),y=160-value/max*130;i?ctx.lineTo(x,y):ctx.moveTo(x,y);});ctx.stroke();});
-    }
-    function annotateMap(canvasId,world){
-      const c=document.getElementById(canvasId),ctx=c.getContext('2d');ctx.strokeStyle='#ffffff55';ctx.lineWidth=.08;
-      for(let i=0;i<=36;i+=4){ctx.beginPath();ctx.moveTo(i,0);ctx.lineTo(i,32);ctx.stroke();}
-      for(let i=0;i<=32;i+=4){ctx.beginPath();ctx.moveTo(0,i);ctx.lineTo(36,i);ctx.stroke();}
-      const bounds=document.getElementById('preset-select').value==='bay_warm_ocean'?[8,20,82,94]:document.getElementById('preset-select').value==='arabian_monsoon_stall'?[8,20,65,75]:[number('lat-min'),number('lat-max'),number('lon-min'),number('lon-max')];
-      if(activeRolloutAlt||document.getElementById('impact-region').checked){ctx.strokeStyle='#fff';ctx.lineWidth=.18;ctx.strokeRect(bounds[2]-65,38-bounds[1],bounds[3]-bounds[2],bounds[1]-bounds[0]);}
-      if(document.getElementById('wind-overlay').checked&&world){ctx.strokeStyle='#fff';ctx.lineWidth=.12;for(let r=2;r<32;r+=4)for(let col=2;col<36;col+=4){let u=world[currentDay][2][r][col],v=world[currentDay][3][r][col],length=Math.hypot(u,v);if(length<.01)continue;u=u/length*.8;v=v/length*.8;const x=col+.5,y=31-r+.5;ctx.beginPath();ctx.moveTo(x-u,y+v);ctx.lineTo(x+u,y-v);ctx.lineTo(x+u-v*.3-u*.35,y-v-u*.3+v*.35);ctx.stroke();}}
-    }
-
-    function onDaySliderChange(val) {
-      currentDay = parseInt(val, 10) - 1;
-      document.getElementById('day-label').innerText = `Day ${val}`;
-      renderActiveMaps();
-    }
-
-    let sharedScale=[0,1];
-    function renderActiveMaps() {
-      const channel = parseInt(document.getElementById('channel-select').value, 10);
-      const matrices=[activeRolloutPrime,activeRolloutAlt].filter(Boolean).map(x=>x[currentDay][channel]);
-      let low=Infinity,high=-Infinity;
-      matrices.forEach(m=>m.forEach(row=>row.forEach(v=>{const display=channel===0?v-273.15:channel===4?v/100:v;low=Math.min(low,display);high=Math.max(high,display);} )));
-      sharedScale=[low,high];
-      ['canvas-alt','canvas-diff'].forEach(id=>{if(!activeRolloutAlt){const c=document.getElementById(id);c.getContext('2d').clearRect(0,0,36,32);}});
-      if (activeRolloutPrime) {
-        renderCanvas('canvas-prime', activeRolloutPrime[currentDay][channel], channel, 'prime-stat');
-      }
-      if (activeRolloutAlt) {
-        renderCanvas('canvas-alt', activeRolloutAlt[currentDay][channel], channel, 'alt-stat');
-      }
-      if (activeRolloutPrime && activeRolloutAlt) {
-        const diff = subtractMatrices(activeRolloutAlt[currentDay][channel], activeRolloutPrime[currentDay][channel]);
-        renderDiffCanvas('canvas-diff', diff.map(row=>row.map(v=>displayValue(v,channel,true))), 'diff-stat');
-      }
-      if(activeRolloutPrime)annotateMap('canvas-prime',activeRolloutPrime);if(activeRolloutAlt)annotateMap('canvas-alt',activeRolloutAlt);
-      const unit=unitLabels[channel];document.getElementById('map-legend').textContent=`North up · west65 to east101°E · south6 to north38°N · coarse1° grid · common absolute scale ${sharedScale[0].toFixed(2)} to ${sharedScale[1].toFixed(2)} ${unit}. Blue low/red high; difference blue negative/red positive in ${unit}. Wind arrows normalized for direction, not speed; white outline previews current control bounds, not saved scenario geometry.`;
-    }
-
-    function subtractMatrices(a, b) {
-      const channel=Number(document.getElementById('channel-select').value);
-      return a.map((row,r)=>row.map((val,c)=>(val-b[r][c])/(channel===4?100:1)));
-    }
-
-    // Canvas Raster Rendering with North-up Orientation (Row 31 is North -> row 0 in canvas)
-    function renderCanvas(canvasId, matrix, channelIdx, statId) {
-      const canvas = document.getElementById(canvasId);
-      const ctx = canvas.getContext('2d');
-      const imgData = ctx.createImageData(36, 32);
-
-      let min = Infinity, max = -Infinity;
-      for (let r = 0; r < 32; r++) {
-        for (let c = 0; c < 36; c++) {
-          let v = matrix[r][c];
-          if (channelIdx === 0) v -= 273.15; // K -> C
-          if (channelIdx === 4) v /= 100.0;  // Pa -> hPa
-          if (v < min) min = v;
-          if (v > max) max = v;
-        }
-      }
-
-      document.getElementById(statId).innerText = `Min: ${min.toFixed(1)} | Max: ${max.toFixed(1)}`;
-      [min,max]=sharedScale;
-      document.getElementById(statId).textContent=`Common scale: ${min.toFixed(2)} to ${max.toFixed(2)}`;
-      const range = Math.max(max - min, 1e-4);
-
-      for (let r = 0; r < 32; r++) {
-        const renderRow = 31 - r; // North up!
-        for (let c = 0; c < 36; c++) {
-          let v = matrix[r][c];
-          if (channelIdx === 0) v -= 273.15;
-          if (channelIdx === 4) v /= 100.0;
-          const norm = (v - min) / range;
-          const idx = (renderRow * 36 + c) * 4;
-
-          // Color palette (blue-green-red)
-          imgData.data[idx] = Math.floor(norm * 255);
-          imgData.data[idx + 1] = Math.floor((1.0 - Math.abs(norm - 0.5) * 2.0) * 200);
-          imgData.data[idx + 2] = Math.floor((1.0 - norm) * 255);
-          imgData.data[idx + 3] = 255;
-        }
-      }
-      ctx.putImageData(imgData, 0, 0);
-    }
-
-    function renderDiffCanvas(canvasId, diffMatrix, statId) {
-      const canvas = document.getElementById(canvasId);
-      const ctx = canvas.getContext('2d');
-      const imgData = ctx.createImageData(36, 32);
-
-      let maxAbs = 0.0;
-      for (let r = 0; r < 32; r++) {
-        for (let c = 0; c < 36; c++) {
-          const absV = Math.abs(diffMatrix[r][c]);
-          if (absV > maxAbs) maxAbs = absV;
-        }
-      }
-      document.getElementById(statId).innerText = `Max |Δ|: ${formatMagnitude(maxAbs)}`;
-      const scale = Math.max(maxAbs, 1e-4);
-
-      for (let r = 0; r < 32; r++) {
-        const renderRow = 31 - r;
-        for (let c = 0; c < 36; c++) {
-          const v = diffMatrix[r][c];
-          const idx = (renderRow * 36 + c) * 4;
-          if (v > 0) {
-            // Red positive
-            imgData.data[idx] = Math.min(255, Math.floor((v / scale) * 255));
-            imgData.data[idx + 1] = 40;
-            imgData.data[idx + 2] = 40;
-          } else if (v < 0) {
-            // Blue negative
-            imgData.data[idx] = 40;
-            imgData.data[idx + 1] = 40;
-            imgData.data[idx + 2] = Math.min(255, Math.floor((Math.abs(v) / scale) * 255));
-          } else {
-            imgData.data[idx] = 20;
-            imgData.data[idx + 1] = 20;
-            imgData.data[idx + 2] = 20;
-          }
-          imgData.data[idx + 3] = 255;
-        }
-      }
-      ctx.putImageData(imgData, 0, 0);
-    }
-
-    function inspectCell(evt, world) {
-      const rect = evt.target.getBoundingClientRect();
-      const x = evt.clientX - rect.left;
-      const y = evt.clientY - rect.top;
-      const c = Math.floor((x / rect.width) * 36);
-      const renderRow = Math.floor((y / rect.height) * 32);
-      const r = 31 - renderRow; // Invert to south-to-north row
-
-      if (r >= 0 && r < 32 && c >= 0 && c < 36) {
-        const lat = 6.5 + r;
-        const lon = 65.5 + c;
-        const channel = parseInt(document.getElementById('channel-select').value, 10);
-        let valP = activeRolloutPrime ? displayValue(activeRolloutPrime[currentDay][channel][r][c],channel).toFixed(2) : '-';
-        let valA = activeRolloutAlt ? displayValue(activeRolloutAlt[currentDay][channel][r][c],channel).toFixed(2) : '-';
-        const difference=activeRolloutPrime&&activeRolloutAlt?formatMagnitude(displayValue(activeRolloutAlt[currentDay][channel][r][c]-activeRolloutPrime[currentDay][channel][r][c],channel,true)):'-';
-        document.getElementById('inspector-output').textContent = `
-          Coord: ${lat.toFixed(1)}°N, ${lon.toFixed(1)}°E [row ${r}, col ${c}]
-
-          Prime: ${valP} | Alternate: ${valA} ${unitLabels[channel]} | Δ: ${difference} ${unitLabels[channel]}
-        `;
-      }
-    }
-
-    async function exportReplay() {
-      try {
-        const res = await fetch(`${API_BASE}/api/scenarios/export`, { method: 'POST' });
-        if (!res.ok) throw new Error(await res.text());
-        const data = await res.json();
-        const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `monsoon_scenario_bundle_${data.bundle_hash.slice(0, 8)}.json`;
-        a.click();
-        setTimeout(()=>URL.revokeObjectURL(url),1000);
-      } catch (e) {
-        alert(`Export failed: ${e.message}`);
-      }
-    }
-
-    function switchTab(tabId) {
-      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
-      event.target.classList.add('active');
-      document.getElementById('tab-explorer').style.display = tabId === 'explorer' ? 'block' : 'none';
-      document.getElementById('tab-impact').style.display = tabId === 'impact' ? 'block' : 'none';
-      document.getElementById('tab-observatory').style.display = tabId === 'observatory' ? 'block' : 'none';
-    }
-
-    // Init
-    window.addEventListener('DOMContentLoaded', loadMetadata);
-  </script>
+      <div id="compare-prompt" class="inline-empty">Load a forecast, then run a what-if from the left panel to compare.</div>
+      <div class="comparison-grid">
+        <article class="card comparison-card"><span class="world-label"><i class="world-dot prime"></i> BASELINE · ORIGINAL</span><canvas id="canvas-prime" width="720" height="640" role="img" aria-label="Original forecast on geographic map"></canvas><p id="prime-stat" class="micro">No forecast loaded.</p></article>
+        <article class="card comparison-card"><span class="world-label"><i class="world-dot alternate"></i> SCENARIO · ALTERNATE</span><canvas id="canvas-alt" width="720" height="640" role="img" aria-label="What-if forecast on geographic map"></canvas><p id="alt-stat" class="micro">Run a what-if to compare.</p></article>
+        <article class="card comparison-card"><span class="world-label">Δ &nbsp; DIFFERENCE (SCENARIO − BASELINE)</span><canvas id="canvas-diff" width="720" height="640" role="img" aria-label="Forecast difference on geographic map"></canvas><p id="diff-stat" class="micro">No difference available.</p></article>
+      </div>
+      <div class="card compare-guide"><p id="compare-scale">Geographic reference is visible before a forecast is loaded.</p><p class="micro">Controls stay synchronized with Explore India. Difference scale is centered on zero.</p></div>
+    </section>
+    <section id="view-impact" class="view-panel" hidden aria-labelledby="impact-heading">
+      <div class="view-heading"><div><h2 id="impact-heading">Regional Impact · <span id="impact-region-name">Central India</span></h2><p id="impact-description" class="muted">Select an area on the India map to inspect its rainfall.</p></div><button class="button secondary compact" onclick="switchView('explore')">Change region on map ↗</button></div>
+      <div id="impact-empty" class="inline-empty">Load weather to calculate this region's impact. A what-if is optional.</div>
+      <div class="impact-metrics">
+        <article class="card metric-card"><span>Baseline Rainfall</span><strong id="impact-p-cum">—</strong><small>Latitude-weighted regional mean</small></article>
+        <article class="card metric-card"><span>Scenario Rainfall</span><strong id="impact-a-cum">—</strong><small>Same region and forecast period</small></article>
+        <article class="card metric-card accent-metric"><span>Rainfall Change</span><strong id="impact-diff">—</strong><small id="impact-percent">Run a what-if to compare</small></article>
+      </div>
+      <section class="card chart-card">
+        <div class="chart-heading"><div><h3>Daily Rainfall</h3><p class="micro">Regional mean rainfall · mm/day</p></div><div class="chart-key"><span><i class="world-dot prime"></i> Baseline</span><span><i class="world-dot alternate"></i> Scenario</span></div></div>
+        <canvas id="rain-chart" width="1000" height="300" role="img" aria-label="Daily regional mean rainfall. The same values are available in the daily table below."></canvas>
+        <details><summary>View daily values</summary><div class="table-scroll"><table><caption class="sr-only">Daily regional rainfall in mm/day</caption><thead><tr><th>Day</th><th>Original</th><th>What-if</th><th>Change</th></tr></thead><tbody id="impact-timeseries-table"></tbody></table></div></details>
+      </section>
+      <div class="impact-bottom">
+        <article class="card insight-card"><h3>Forecast Patterns</h3><p id="impact-heavy">No current result.</p><p id="impact-indicators" class="muted small">Low rain: below 1 mm/day. Heavy rain: above 10 mm/day.</p></article>
+        <article class="card insight-card"><h3>Scientific Interpretation</h3><p class="muted small">Forecast rain is averaged over your selected model cells using latitude weights. Not flood depth or official advisory.</p></article>
+      </div>
+      <details class="card soil-details"><summary>Soil-water proxy (illustrative)</summary><pre id="soil-proxy-output">Load a forecast to calculate the proxy.</pre></details>
+    </section>
+    <section id="view-evidence" class="view-panel" hidden aria-labelledby="evidence-heading">
+      <div class="view-heading"><div><h2 id="evidence-heading">Model Validation &amp; Evidence</h2><p class="muted">Recorded benchmark validation on held-out test partitions. Limitations are stated transparently.</p></div></div>
+      <section id="evidence-panel" class="card evidence-card"><p>Loading checkpoint-matched scientific evidence…</p></section>
+    </section>
+    <footer class="workspace-footer"><span>VYOMA / Monsoon Twin · deterministic local inference</span><span>Natural Earth geographic outlines · no external map tiles</span></footer>
+  </div>
+</main>
+<dialog id="setup-dialog"><div class="dialog-heading"><h2>Simulation setup</h2><button class="icon-button" data-close-dialog aria-label="Close simulation setup">×</button></div><div id="setup-dialog-body"></div></dialog>
+<dialog id="data-dialog"><div class="dialog-heading"><h2>Weather data &amp; replay</h2><button class="icon-button" data-close-dialog aria-label="Close data dialog">×</button></div><p class="muted">Use the bundled sample for a quick start, or bring compatible physical weather data.</p><label for="input-file">Upload three observed days (.json or .nc)</label><input id="input-file" type="file" accept=".json,.nc" onchange="loadInputFile(this)"><p class="micro">JSON up to 12 MiB; NetCDF up to 8 MiB. Required: 3 days × 6 variables × 32 latitudes × 36 longitudes in model physical units.</p>      <details class="technical-details"><summary>Input &amp; model details</summary><pre id="input-summary">Load a forecast to see its source, dates and model identity.</pre><p id="model-badge" class="micro">Verifying model…</p></details><hr><label for="replay-file">Import a saved replay (.json)</label><input id="replay-file" type="file" accept=".json" onchange="loadReplayFile(this)"><p class="micro">The model, grid and transforms must match. Original output is recomputed; saved alternates can be rerun.</p><button class="button secondary full" onclick="exportReplay()" data-needs-forecast>Export current replay</button><details><summary>Input format &amp; physical units</summary><p class="small">Channels in order: t2m (K), tp (mm/day), u10 and v10 (m/s), msl (Pa), tcwv (kg/m²). Grid centres: 6.5–37.5°N, 65.5–100.5°E. Include seasonal phase [sin, cos]. NetCDF uses data(time, channel, lat, lon) and explicit unit metadata. No silent regridding.</p></details><button class="button primary" data-close-dialog>Done</button></dialog>
+<dialog id="reset-dialog"><div class="dialog-heading"><h2>Clear this workspace?</h2><button class="icon-button" data-close-dialog aria-label="Close reset dialog">×</button></div><p class="muted">This removes the current input and in-memory scenarios. Export a replay first if you want to keep them.</p><div class="dialog-actions"><button class="button secondary" data-close-dialog>Keep working</button><button class="button danger-button" onclick="resetContext()">Clear workspace</button></div></dialog>
+<dialog id="help-dialog"><div class="dialog-heading"><h2>One weather story. Two worlds.</h2><button class="icon-button" data-close-dialog aria-label="Close help">×</button></div><ol class="help-steps"><li><strong>Load weather.</strong><p>The sample contains real historical input. The engine computes a new forecast; it is not live weather.</p></li><li><strong>Run a what-if.</strong><p>Change temperature, moisture or wind in a region. Your original forecast stays unchanged.</p></li><li><strong>Click India.</strong><p>Select model cells and compare the regional rainfall response. Use a named location or arrow keys as an alternative.</p></li><li><strong>Inspect and share.</strong><p>Review the daily values, scientific limitations and export a replay. No prediction is an official warning.</p></li></ol><button class="button primary" data-close-dialog>Let's explore</button></dialog>
 </body>
 </html>

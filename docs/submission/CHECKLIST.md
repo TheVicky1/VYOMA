@@ -19,10 +19,10 @@ Unchecked boxes are open gates, not implied failures or completed work.
 
 ## Vicky — science and execution evidence needed
 
-- [ ] Deliver promoted checkpoint, static fields, transforms and manifest as a compatible bundle.
+- [x] Deliver selected production checkpoint, static fields, transforms and manifest as a compatible bundle: committed C3-A is retained per final_model_research_audit.md.
 - [ ] Confirm data audit, chronological partition integrity, training provenance and permitted data/asset usage.
 - [ ] Review matched forecast, heavy-rain, structure and shock reports; explain failed windows, negative skill and stability failures without suppressing them.
-- [ ] Provide explicit scientific review and final model promotion decision.
+- [x] Provide scientific comparison/research freeze and candidate decision: c6a_final_candidate_decision.md and final_model_research_audit.md retain C3-A. Final release-inventory attestation remains separate.
 - [ ] Run final constrained Linux/offline/read-only rehearsal; provide summary, logs, image ID, environment constraints and docker inspect JSON; resolve failures by file owner.
 - [ ] Review scientific page of brief and final science claims.
 
