@@ -1,0 +1,70 @@
+{
+  "hardware": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.10",
+    "torch": "2.15.0+cpu",
+    "cuda_available_in_venv": false,
+    "cpu_count": 28,
+    "nvidia_smi": "NVIDIA GeForce RTX 4060 Laptop GPU, 8188 MiB, 617.42"
+  },
+  "model": {
+    "name": "MonsoonResCNN",
+    "total_params": 179286
+  },
+  "assumptions": {
+    "batch_size": 32,
+    "train_samples_approx": 4732,
+    "batches_per_epoch": 148,
+    "curriculum_epochs": {
+      "1": 6,
+      "2": 4,
+      "4": 4,
+      "8": 4,
+      "10": 4
+    },
+    "note": "Measured on active CPU torch 2.15.0+cpu; RTX 4060 Laptop GPU (8188 MiB) is present on host if CUDA torch is installed in a dedicated training venv."
+  },
+  "profile_by_horizon": {
+    "h_1": {
+      "batch_size": 32,
+      "mean_step_ms": 127.38,
+      "throughput_samples_per_sec": 251.2,
+      "tracemalloc_peak_mb": 0.052,
+      "gradients_finite": true,
+      "est_stage_minutes": 1.89
+    },
+    "h_2": {
+      "batch_size": 32,
+      "mean_step_ms": 248.64,
+      "throughput_samples_per_sec": 128.7,
+      "tracemalloc_peak_mb": 0.012,
+      "gradients_finite": true,
+      "est_stage_minutes": 2.45
+    },
+    "h_4": {
+      "batch_size": 32,
+      "mean_step_ms": 578.58,
+      "throughput_samples_per_sec": 55.3,
+      "tracemalloc_peak_mb": 0.019,
+      "gradients_finite": true,
+      "est_stage_minutes": 5.71
+    },
+    "h_8": {
+      "batch_size": 32,
+      "mean_step_ms": 1182.14,
+      "throughput_samples_per_sec": 27.1,
+      "tracemalloc_peak_mb": 0.034,
+      "gradients_finite": true,
+      "est_stage_minutes": 11.66
+    },
+    "h_10": {
+      "batch_size": 32,
+      "mean_step_ms": 1571.86,
+      "throughput_samples_per_sec": 20.4,
+      "tracemalloc_peak_mb": 0.042,
+      "gradients_finite": true,
+      "est_stage_minutes": 15.51
+    }
+  },
+  "estimated_total_cpu_minutes": 37.22
+}

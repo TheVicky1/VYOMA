@@ -1,0 +1,190 @@
+{
+  "best_val_loss": 0.283234,
+  "elapsed_seconds": 298.69,
+  "device": "cuda",
+  "peak_vram_mb": 2648.5,
+  "history": [
+    {
+      "stage": 1,
+      "horizon": 1,
+      "epoch": 1,
+      "global_step": 149,
+      "train_loss": 0.199706,
+      "val_loss": 0.16339
+    },
+    {
+      "stage": 1,
+      "horizon": 1,
+      "epoch": 2,
+      "global_step": 298,
+      "train_loss": 0.149884,
+      "val_loss": 0.149323
+    },
+    {
+      "stage": 1,
+      "horizon": 1,
+      "epoch": 3,
+      "global_step": 447,
+      "train_loss": 0.140388,
+      "val_loss": 0.141656
+    },
+    {
+      "stage": 1,
+      "horizon": 1,
+      "epoch": 4,
+      "global_step": 596,
+      "train_loss": 0.133869,
+      "val_loss": 0.135909
+    },
+    {
+      "stage": 1,
+      "horizon": 1,
+      "epoch": 5,
+      "global_step": 745,
+      "train_loss": 0.128577,
+      "val_loss": 0.132901
+    },
+    {
+      "stage": 1,
+      "horizon": 1,
+      "epoch": 6,
+      "global_step": 894,
+      "train_loss": 0.125268,
+      "val_loss": 0.129918
+    },
+    {
+      "stage": 2,
+      "horizon": 2,
+      "epoch": 1,
+      "global_step": 1043,
+      "train_loss": 0.182174,
+      "val_loss": 0.182807
+    },
+    {
+      "stage": 2,
+      "horizon": 2,
+      "epoch": 2,
+      "global_step": 1192,
+      "train_loss": 0.176438,
+      "val_loss": 0.181294
+    },
+    {
+      "stage": 2,
+      "horizon": 2,
+      "epoch": 3,
+      "global_step": 1341,
+      "train_loss": 0.171146,
+      "val_loss": 0.178671
+    },
+    {
+      "stage": 2,
+      "horizon": 2,
+      "epoch": 4,
+      "global_step": 1490,
+      "train_loss": 0.166726,
+      "val_loss": 0.171609
+    },
+    {
+      "stage": 3,
+      "horizon": 4,
+      "epoch": 1,
+      "global_step": 1639,
+      "train_loss": 0.235173,
+      "val_loss": 0.235757
+    },
+    {
+      "stage": 3,
+      "horizon": 4,
+      "epoch": 2,
+      "global_step": 1788,
+      "train_loss": 0.226405,
+      "val_loss": 0.230583
+    },
+    {
+      "stage": 3,
+      "horizon": 4,
+      "epoch": 3,
+      "global_step": 1937,
+      "train_loss": 0.221145,
+      "val_loss": 0.226908
+    },
+    {
+      "stage": 3,
+      "horizon": 4,
+      "epoch": 4,
+      "global_step": 2086,
+      "train_loss": 0.216763,
+      "val_loss": 0.223308
+    },
+    {
+      "stage": 4,
+      "horizon": 8,
+      "epoch": 1,
+      "global_step": 2235,
+      "train_loss": 0.277227,
+      "val_loss": 0.278352
+    },
+    {
+      "stage": 4,
+      "horizon": 8,
+      "epoch": 2,
+      "global_step": 2384,
+      "train_loss": 0.268945,
+      "val_loss": 0.279834
+    },
+    {
+      "stage": 4,
+      "horizon": 8,
+      "epoch": 3,
+      "global_step": 2533,
+      "train_loss": 0.265573,
+      "val_loss": 0.273365
+    },
+    {
+      "stage": 4,
+      "horizon": 8,
+      "epoch": 4,
+      "global_step": 2682,
+      "train_loss": 0.26114,
+      "val_loss": 0.271612
+    },
+    {
+      "stage": 5,
+      "horizon": 10,
+      "epoch": 1,
+      "global_step": 2830,
+      "train_loss": 0.281211,
+      "val_loss": 0.289508
+    },
+    {
+      "stage": 5,
+      "horizon": 10,
+      "epoch": 2,
+      "global_step": 2978,
+      "train_loss": 0.277542,
+      "val_loss": 0.285654
+    },
+    {
+      "stage": 5,
+      "horizon": 10,
+      "epoch": 3,
+      "global_step": 3126,
+      "train_loss": 0.274795,
+      "val_loss": 0.285244
+    },
+    {
+      "stage": 5,
+      "horizon": 10,
+      "epoch": 4,
+      "global_step": 3274,
+      "train_loss": 0.271458,
+      "val_loss": 0.283234
+    }
+  ],
+  "manifest_path": "C:\\Users\\Vicky Patel\\Desktop\\1st Year\\DevForge\\artifacts\\candidates\\c1\\manifest.json",
+  "checkpoint_sha256": "2d0de7a9c20e0883b6eb1c9e25550c44e3900d8f7463dc38f3738272c140f61a",
+  "demo_input_path": "C:\\Users\\Vicky Patel\\Desktop\\1st Year\\DevForge\\demo_inputs\\sample_initial_state.json",
+  "gpu_name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "cuda_version": "12.6",
+  "torch_version": "2.14.1+cu126"
+}

@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "model_name": "MonsoonResCNN-1.0.0",
-  "model_hash": "b27bcf19ee324ed5ba478bf7b929b65ed6579d920f21cea508f47e5c91c7fc9a",
+  "model_hash": "502956977a1bce67be2c512b5886c8c907b439dd57f86cd0926345622a55dde8",
   "architecture": {
     "name": "MonsoonResCNN",
     "version": "1.0.0",
@@ -16,7 +16,7 @@
     "predict_residual": true
   },
   "checkpoint_path": "../checkpoints/model.pt",
-  "checkpoint_sha256": "b27bcf19ee324ed5ba478bf7b929b65ed6579d920f21cea508f47e5c91c7fc9a",
+  "checkpoint_sha256": "502956977a1bce67be2c512b5886c8c907b439dd57f86cd0926345622a55dde8",
   "static_path": "static.npz",
   "static_sha256": "fa31be8cea8b8dd3a6fa4ce7a680ce75efbee5b57c23c1375ef285cc519031bd",
   "transforms_path": "transforms.json",

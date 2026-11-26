@@ -1,0 +1,58 @@
+# V4-C3 Candidate C3-B Ablation Configuration (RTX 4060 GPU)
+# Single-factor ablation: modest t2m-only channel weight (1.25) with C1's exact
+# 6/4/4/4/4 curriculum and uniform step weighting (avoiding C2's linear step
+# weighting and tcwv boost that degraded Arabian Sea wind propagation).
+candidate_id: "c3b"
+baseline_candidate: "c1"
+seed: 42
+deterministic: true
+
+data_config: "configs/ml/data.yaml"
+model_config: "configs/ml/model.yaml"
+
+output:
+  checkpoint_dir: "checkpoints/candidates/c3/c3b"
+  artifacts_dir: "artifacts/candidates/c3/c3b"
+  preserve_h1_checkpoint: "checkpoints/model.pt"
+  preserve_c1_checkpoint: "checkpoints/candidates/c1/model.pt"
+  preserve_c2_checkpoint: "checkpoints/candidates/c2/model.pt"
+
+optimizer:
+  name: "AdamW"
+  learning_rate: 0.001
+  weight_decay: 0.0001
+
+scheduler:
+  name: "CosineAnnealingLR"
+  per_stage: true
+
+batch_size: 32
+grad_clip_norm: 1.0
+checkpoint_interval_epochs: 1
+validation_interval_epochs: 1
+early_stopping_patience: 3
+
+# Exact C1 1 -> 2 -> 4 -> 8 -> 10 curriculum
+stage1_epochs: 6
+rollout_curriculum:
+  - horizon: 2
+    epochs: 4
+    lr_scale: 0.5
+  - horizon: 4
+    epochs: 4
+    lr_scale: 0.3
+  - horizon: 8
+    epochs: 4
+    lr_scale: 0.15
+  - horizon: 10
+    epochs: 4
+    lr_scale: 0.1
+
+loss_weights:
+  state_mse: 1.0
+  tp_l1: 0.15
+  gradient_l1: 0.10
+  tp_var: 0.05
+  channel_weights: [1.25, 1.0, 1.0, 1.0, 1.0, 1.0]
+  step_weighting: "uniform"
+

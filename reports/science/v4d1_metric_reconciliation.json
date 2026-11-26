@@ -1,0 +1,1607 @@
+{
+  "provenance": {
+    "git_rev": "1384b49b8336ed70418a68e98fdaf6a1e0ac41ee",
+    "official_ref_sha256": "6df908b3b3507a4d6144eb4fd219929071d4b25b1cca29e92b23a42caa63d65e",
+    "investigate_v4d_sha256": "f700ec569fc9af07c50f58dc6af2ea575917d9ae4b400cf669547151e3f5f634",
+    "v4d_lead_json_sha256": "4f3a5f21823f12f4c5912f8310e523c59227197d6b4c5a35ce1dca1959e1fdb2",
+    "v4d_seasonal_json_sha256": "fb32f56ce9aa6aa97df350c758f65f2c2ac7bc8765f89e7770a20bdcbca71a3d"
+  },
+  "official_constants": {
+    "DILATE": 3,
+    "MAX_SPEED_CELLS_PER_DAY": 8.0,
+    "LOCAL_MIN_FRAC": 0.6,
+    "PROPAGATES_OUT_GROWTH_MULT": 1.5,
+    "PROPAGATES_LATE_OUT_MIN_FRAC_OF_PEAK": 0.02,
+    "TELEPORT_MAX_FAR_FRAC": 0.05
+  },
+  "mask_geometry": {
+    "arabian_sea": {
+      "total_grid_cells": 1152,
+      "box_cells": 120,
+      "near_cells": 212,
+      "outside_near_cells": 940,
+      "by_lead": {
+        "day_1": {
+          "radius_cells": 11.0,
+          "box_cells": 120,
+          "near_cells": 212,
+          "outside_near_cells": 940,
+          "reachable_outside_near_cells": 273,
+          "far_cells": 667
+        },
+        "day_2": {
+          "radius_cells": 19.0,
+          "box_cells": 120,
+          "near_cells": 212,
+          "outside_near_cells": 940,
+          "reachable_outside_near_cells": 635,
+          "far_cells": 305
+        },
+        "day_3": {
+          "radius_cells": 27.0,
+          "box_cells": 120,
+          "near_cells": 212,
+          "outside_near_cells": 940,
+          "reachable_outside_near_cells": 906,
+          "far_cells": 34
+        },
+        "day_4": {
+          "radius_cells": 35.0,
+          "box_cells": 120,
+          "near_cells": 212,
+          "outside_near_cells": 940,
+          "reachable_outside_near_cells": 940,
+          "far_cells": 0
+        },
+        "day_5": {
+          "radius_cells": 43.0,
+          "box_cells": 120,
+          "near_cells": 212,
+          "outside_near_cells": 940,
+          "reachable_outside_near_cells": 940,
+          "far_cells": 0
+        },
+        "day_6": {
+          "radius_cells": 51.0,
+          "box_cells": 120,
+          "near_cells": 212,
+          "outside_near_cells": 940,
+          "reachable_outside_near_cells": 940,
+          "far_cells": 0
+        },
+        "day_7": {
+          "radius_cells": 59.0,
+          "box_cells": 120,
+          "near_cells": 212,
+          "outside_near_cells": 940,
+          "reachable_outside_near_cells": 940,
+          "far_cells": 0
+        },
+        "day_8": {
+          "radius_cells": 67.0,
+          "box_cells": 120,
+          "near_cells": 212,
+          "outside_near_cells": 940,
+          "reachable_outside_near_cells": 940,
+          "far_cells": 0
+        },
+        "day_9": {
+          "radius_cells": 75.0,
+          "box_cells": 120,
+          "near_cells": 212,
+          "outside_near_cells": 940,
+          "reachable_outside_near_cells": 940,
+          "far_cells": 0
+        },
+        "day_10": {
+          "radius_cells": 83.0,
+          "box_cells": 120,
+          "near_cells": 212,
+          "outside_near_cells": 940,
+          "reachable_outside_near_cells": 940,
+          "far_cells": 0
+        }
+      }
+    },
+    "bay_of_bengal": {
+      "total_grid_cells": 1152,
+      "box_cells": 144,
+      "near_cells": 288,
+      "outside_near_cells": 864,
+      "by_lead": {
+        "day_1": {
+          "radius_cells": 11.0,
+          "box_cells": 144,
+          "near_cells": 288,
+          "outside_near_cells": 864,
+          "reachable_outside_near_cells": 411,
+          "far_cells": 453
+        },
+        "day_2": {
+          "radius_cells": 19.0,
+          "box_cells": 144,
+          "near_cells": 288,
+          "outside_near_cells": 864,
+          "reachable_outside_near_cells": 814,
+          "far_cells": 50
+        },
+        "day_3": {
+          "radius_cells": 27.0,
+          "box_cells": 144,
+          "near_cells": 288,
+          "outside_near_cells": 864,
+          "reachable_outside_near_cells": 864,
+          "far_cells": 0
+        },
+        "day_4": {
+          "radius_cells": 35.0,
+          "box_cells": 144,
+          "near_cells": 288,
+          "outside_near_cells": 864,
+          "reachable_outside_near_cells": 864,
+          "far_cells": 0
+        },
+        "day_5": {
+          "radius_cells": 43.0,
+          "box_cells": 144,
+          "near_cells": 288,
+          "outside_near_cells": 864,
+          "reachable_outside_near_cells": 864,
+          "far_cells": 0
+        },
+        "day_6": {
+          "radius_cells": 51.0,
+          "box_cells": 144,
+          "near_cells": 288,
+          "outside_near_cells": 864,
+          "reachable_outside_near_cells": 864,
+          "far_cells": 0
+        },
+        "day_7": {
+          "radius_cells": 59.0,
+          "box_cells": 144,
+          "near_cells": 288,
+          "outside_near_cells": 864,
+          "reachable_outside_near_cells": 864,
+          "far_cells": 0
+        },
+        "day_8": {
+          "radius_cells": 67.0,
+          "box_cells": 144,
+          "near_cells": 288,
+          "outside_near_cells": 864,
+          "reachable_outside_near_cells": 864,
+          "far_cells": 0
+        },
+        "day_9": {
+          "radius_cells": 75.0,
+          "box_cells": 144,
+          "near_cells": 288,
+          "outside_near_cells": 864,
+          "reachable_outside_near_cells": 864,
+          "far_cells": 0
+        },
+        "day_10": {
+          "radius_cells": 83.0,
+          "box_cells": 144,
+          "near_cells": 288,
+          "outside_near_cells": 864,
+          "reachable_outside_near_cells": 864,
+          "far_cells": 0
+        }
+      }
+    }
+  },
+  "energy_trajectories": {
+    "arabian_stall": {
+      "H1": {
+        "by_lead": {
+          "day_1": {
+            "total_energy": 100.472963,
+            "near_energy": 100.250083,
+            "outside_near_energy": 0.22288,
+            "reachable_outside_energy": 0.22288,
+            "far_energy": 0.0,
+            "near_pct": 99.7782,
+            "outside_near_pct": 0.2218,
+            "wind_energy": 93.288478,
+            "thermo_energy": 7.184486
+          },
+          "day_2": {
+            "total_energy": 75.65861,
+            "near_energy": 75.107912,
+            "outside_near_energy": 0.550698,
+            "reachable_outside_energy": 0.550698,
+            "far_energy": 0.0,
+            "near_pct": 99.2721,
+            "outside_near_pct": 0.7279,
+            "wind_energy": 68.28275,
+            "thermo_energy": 7.37586
+          },
+          "day_3": {
+            "total_energy": 60.057436,
+            "near_energy": 59.243475,
+            "outside_near_energy": 0.813961,
+            "reachable_outside_energy": 0.813961,
+            "far_energy": 0.0,
+            "near_pct": 98.6447,
+            "outside_near_pct": 1.3553,
+            "wind_energy": 53.584072,
+            "thermo_energy": 6.473363
+          },
+          "day_4": {
+            "total_energy": 53.783862,
+            "near_energy": 52.626407,
+            "outside_near_energy": 1.157455,
+            "reachable_outside_energy": 1.157455,
+            "far_energy": 0.0,
+            "near_pct": 97.848,
+            "outside_near_pct": 2.152,
+            "wind_energy": 44.807688,
+            "thermo_energy": 8.976174
+          },
+          "day_5": {
+            "total_energy": 53.870919,
+            "near_energy": 52.421227,
+            "outside_near_energy": 1.449692,
+            "reachable_outside_energy": 1.449692,
+            "far_energy": 0.0,
+            "near_pct": 97.309,
+            "outside_near_pct": 2.691,
+            "wind_energy": 40.221637,
+            "thermo_energy": 13.649281
+          },
+          "day_6": {
+            "total_energy": 56.083251,
+            "near_energy": 54.349069,
+            "outside_near_energy": 1.734182,
+            "reachable_outside_energy": 1.734182,
+            "far_energy": 0.0,
+            "near_pct": 96.9078,
+            "outside_near_pct": 3.0922,
+            "wind_energy": 38.153413,
+            "thermo_energy": 17.929838
+          },
+          "day_7": {
+            "total_energy": 57.92222,
+            "near_energy": 55.901423,
+            "outside_near_energy": 2.020797,
+            "reachable_outside_energy": 2.020797,
+            "far_energy": 0.0,
+            "near_pct": 96.5112,
+            "outside_near_pct": 3.4888,
+            "wind_energy": 36.995552,
+            "thermo_energy": 20.926668
+          },
+          "day_8": {
+            "total_energy": 59.002319,
+            "near_energy": 56.674794,
+            "outside_near_energy": 2.327525,
+            "reachable_outside_energy": 2.327525,
+            "far_energy": 0.0,
+            "near_pct": 96.0552,
+            "outside_near_pct": 3.9448,
+            "wind_energy": 36.191027,
+            "thermo_energy": 22.811292
+          },
+          "day_9": {
+            "total_energy": 59.45517,
+            "near_energy": 56.825448,
+            "outside_near_energy": 2.629722,
+            "reachable_outside_energy": 2.629722,
+            "far_energy": 0.0,
+            "near_pct": 95.577,
+            "outside_near_pct": 4.423,
+            "wind_energy": 35.737036,
+            "thermo_energy": 23.718134
+          },
+          "day_10": {
+            "total_energy": 59.1986,
+            "near_energy": 56.293485,
+            "outside_near_energy": 2.905116,
+            "reachable_outside_energy": 2.905116,
+            "far_energy": 0.0,
+            "near_pct": 95.0926,
+            "outside_near_pct": 4.9074,
+            "wind_energy": 35.534254,
+            "thermo_energy": 23.664347
+          }
+        },
+        "strictly_monotone_decreasing": false,
+        "lead_to_lead_deltas": [
+          -24.814353,
+          -15.601174,
+          -6.273573,
+          0.087056,
+          2.212332,
+          1.838969,
+          1.080099,
+          0.452851,
+          -0.25657
+        ],
+        "rebounds": [
+          {
+            "from_day": 4,
+            "to_day": 5,
+            "delta": 0.087056
+          },
+          {
+            "from_day": 5,
+            "to_day": 6,
+            "delta": 2.212332
+          },
+          {
+            "from_day": 6,
+            "to_day": 7,
+            "delta": 1.838969
+          },
+          {
+            "from_day": 7,
+            "to_day": 8,
+            "delta": 1.080099
+          },
+          {
+            "from_day": 8,
+            "to_day": 9,
+            "delta": 0.452851
+          }
+        ]
+      },
+      "C1": {
+        "by_lead": {
+          "day_1": {
+            "total_energy": 104.542017,
+            "near_energy": 104.196733,
+            "outside_near_energy": 0.345284,
+            "reachable_outside_energy": 0.345284,
+            "far_energy": 0.0,
+            "near_pct": 99.6697,
+            "outside_near_pct": 0.3303,
+            "wind_energy": 90.525266,
+            "thermo_energy": 14.016751
+          },
+          "day_2": {
+            "total_energy": 81.780107,
+            "near_energy": 81.220284,
+            "outside_near_energy": 0.559823,
+            "reachable_outside_energy": 0.559823,
+            "far_energy": 0.0,
+            "near_pct": 99.3155,
+            "outside_near_pct": 0.6845,
+            "wind_energy": 67.091949,
+            "thermo_energy": 14.688159
+          },
+          "day_3": {
+            "total_energy": 59.974271,
+            "near_energy": 59.218235,
+            "outside_near_energy": 0.756037,
+            "reachable_outside_energy": 0.756037,
+            "far_energy": 0.0,
+            "near_pct": 98.7394,
+            "outside_near_pct": 1.2606,
+            "wind_energy": 50.521979,
+            "thermo_energy": 9.452292
+          },
+          "day_4": {
+            "total_energy": 44.464439,
+            "near_energy": 43.394099,
+            "outside_near_energy": 1.07034,
+            "reachable_outside_energy": 1.07034,
+            "far_energy": 0.0,
+            "near_pct": 97.5928,
+            "outside_near_pct": 2.4072,
+            "wind_energy": 37.040645,
+            "thermo_energy": 7.423794
+          },
+          "day_5": {
+            "total_energy": 36.585343,
+            "near_energy": 35.246917,
+            "outside_near_energy": 1.338425,
+            "reachable_outside_energy": 1.338425,
+            "far_energy": 0.0,
+            "near_pct": 96.3416,
+            "outside_near_pct": 3.6584,
+            "wind_energy": 28.361285,
+            "thermo_energy": 8.224058
+          },
+          "day_6": {
+            "total_energy": 33.903658,
+            "near_energy": 32.328617,
+            "outside_near_energy": 1.575041,
+            "reachable_outside_energy": 1.575041,
+            "far_energy": 0.0,
+            "near_pct": 95.3544,
+            "outside_near_pct": 4.6456,
+            "wind_energy": 23.282395,
+            "thermo_energy": 10.621262
+          },
+          "day_7": {
+            "total_energy": 33.066693,
+            "near_energy": 31.186925,
+            "outside_near_energy": 1.879768,
+            "reachable_outside_energy": 1.879768,
+            "far_energy": 0.0,
+            "near_pct": 94.3152,
+            "outside_near_pct": 5.6848,
+            "wind_energy": 20.00078,
+            "thermo_energy": 13.065913
+          },
+          "day_8": {
+            "total_energy": 31.74133,
+            "near_energy": 29.453513,
+            "outside_near_energy": 2.287817,
+            "reachable_outside_energy": 2.287817,
+            "far_energy": 0.0,
+            "near_pct": 92.7923,
+            "outside_near_pct": 7.2077,
+            "wind_energy": 17.36984,
+            "thermo_energy": 14.371491
+          },
+          "day_9": {
+            "total_energy": 29.565361,
+            "near_energy": 26.882948,
+            "outside_near_energy": 2.682412,
+            "reachable_outside_energy": 2.682412,
+            "far_energy": 0.0,
+            "near_pct": 90.9272,
+            "outside_near_pct": 9.0728,
+            "wind_energy": 15.154748,
+            "thermo_energy": 14.410613
+          },
+          "day_10": {
+            "total_energy": 27.086484,
+            "near_energy": 24.156586,
+            "outside_near_energy": 2.929898,
+            "reachable_outside_energy": 2.929898,
+            "far_energy": 0.0,
+            "near_pct": 89.1832,
+            "outside_near_pct": 10.8168,
+            "wind_energy": 13.39991,
+            "thermo_energy": 13.686574
+          }
+        },
+        "strictly_monotone_decreasing": true,
+        "lead_to_lead_deltas": [
+          -22.76191,
+          -21.805836,
+          -15.509832,
+          -7.879096,
+          -2.681685,
+          -0.836965,
+          -1.325363,
+          -2.17597,
+          -2.478877
+        ],
+        "rebounds": []
+      },
+      "C2": {
+        "by_lead": {
+          "day_1": {
+            "total_energy": 103.593507,
+            "near_energy": 103.152312,
+            "outside_near_energy": 0.441195,
+            "reachable_outside_energy": 0.441195,
+            "far_energy": 0.0,
+            "near_pct": 99.5741,
+            "outside_near_pct": 0.4259,
+            "wind_energy": 82.643099,
+            "thermo_energy": 20.950408
+          },
+          "day_2": {
+            "total_energy": 73.459972,
+            "near_energy": 72.906805,
+            "outside_near_energy": 0.553167,
+            "reachable_outside_energy": 0.553167,
+            "far_energy": 0.0,
+            "near_pct": 99.247,
+            "outside_near_pct": 0.753,
+            "wind_energy": 55.813664,
+            "thermo_energy": 17.646308
+          },
+          "day_3": {
+            "total_energy": 48.414518,
+            "near_energy": 47.703907,
+            "outside_near_energy": 0.710612,
+            "reachable_outside_energy": 0.710612,
+            "far_energy": 0.0,
+            "near_pct": 98.5322,
+            "outside_near_pct": 1.4678,
+            "wind_energy": 39.35864,
+            "thermo_energy": 9.055878
+          },
+          "day_4": {
+            "total_energy": 34.127504,
+            "near_energy": 33.409909,
+            "outside_near_energy": 0.717595,
+            "reachable_outside_energy": 0.717595,
+            "far_energy": 0.0,
+            "near_pct": 97.8973,
+            "outside_near_pct": 2.1027,
+            "wind_energy": 27.843253,
+            "thermo_energy": 6.284251
+          },
+          "day_5": {
+            "total_energy": 27.707025,
+            "near_energy": 26.924488,
+            "outside_near_energy": 0.782538,
+            "reachable_outside_energy": 0.782538,
+            "far_energy": 0.0,
+            "near_pct": 97.1757,
+            "outside_near_pct": 2.8243,
+            "wind_energy": 21.227197,
+            "thermo_energy": 6.479828
+          },
+          "day_6": {
+            "total_energy": 26.066071,
+            "near_energy": 25.166548,
+            "outside_near_energy": 0.899523,
+            "reachable_outside_energy": 0.899523,
+            "far_energy": 0.0,
+            "near_pct": 96.5491,
+            "outside_near_pct": 3.4509,
+            "wind_energy": 17.910893,
+            "thermo_energy": 8.155178
+          },
+          "day_7": {
+            "total_energy": 25.643818,
+            "near_energy": 24.529932,
+            "outside_near_energy": 1.113887,
+            "reachable_outside_energy": 1.113887,
+            "far_energy": 0.0,
+            "near_pct": 95.6563,
+            "outside_near_pct": 4.3437,
+            "wind_energy": 15.942063,
+            "thermo_energy": 9.701755
+          },
+          "day_8": {
+            "total_energy": 24.809341,
+            "near_energy": 23.440886,
+            "outside_near_energy": 1.368455,
+            "reachable_outside_energy": 1.368455,
+            "far_energy": 0.0,
+            "near_pct": 94.4841,
+            "outside_near_pct": 5.5159,
+            "wind_energy": 14.295886,
+            "thermo_energy": 10.513455
+          },
+          "day_9": {
+            "total_energy": 23.61366,
+            "near_energy": 21.994405,
+            "outside_near_energy": 1.619255,
+            "reachable_outside_energy": 1.619255,
+            "far_energy": 0.0,
+            "near_pct": 93.1427,
+            "outside_near_pct": 6.8573,
+            "wind_energy": 12.823853,
+            "thermo_energy": 10.789807
+          },
+          "day_10": {
+            "total_energy": 22.387007,
+            "near_energy": 20.541707,
+            "outside_near_energy": 1.8453,
+            "reachable_outside_energy": 1.8453,
+            "far_energy": 0.0,
+            "near_pct": 91.7573,
+            "outside_near_pct": 8.2427,
+            "wind_energy": 11.574843,
+            "thermo_energy": 10.812164
+          }
+        },
+        "strictly_monotone_decreasing": true,
+        "lead_to_lead_deltas": [
+          -30.133535,
+          -25.045453,
+          -14.287014,
+          -6.420479,
+          -1.640954,
+          -0.422253,
+          -0.834478,
+          -1.195681,
+          -1.226653
+        ],
+        "rebounds": []
+      },
+      "C3-A": {
+        "by_lead": {
+          "day_1": {
+            "total_energy": 114.524231,
+            "near_energy": 114.176816,
+            "outside_near_energy": 0.347415,
+            "reachable_outside_energy": 0.347415,
+            "far_energy": 0.0,
+            "near_pct": 99.6966,
+            "outside_near_pct": 0.3034,
+            "wind_energy": 94.611752,
+            "thermo_energy": 19.912479
+          },
+          "day_2": {
+            "total_energy": 91.561161,
+            "near_energy": 90.971182,
+            "outside_near_energy": 0.58998,
+            "reachable_outside_energy": 0.589979,
+            "far_energy": 0.0,
+            "near_pct": 99.3556,
+            "outside_near_pct": 0.6444,
+            "wind_energy": 70.299515,
+            "thermo_energy": 21.261646
+          },
+          "day_3": {
+            "total_energy": 66.441297,
+            "near_energy": 65.698018,
+            "outside_near_energy": 0.743278,
+            "reachable_outside_energy": 0.743278,
+            "far_energy": 0.0,
+            "near_pct": 98.8813,
+            "outside_near_pct": 1.1187,
+            "wind_energy": 52.769053,
+            "thermo_energy": 13.672244
+          },
+          "day_4": {
+            "total_energy": 49.601225,
+            "near_energy": 48.617092,
+            "outside_near_energy": 0.984133,
+            "reachable_outside_energy": 0.984133,
+            "far_energy": 0.0,
+            "near_pct": 98.0159,
+            "outside_near_pct": 1.9841,
+            "wind_energy": 39.267348,
+            "thermo_energy": 10.333877
+          },
+          "day_5": {
+            "total_energy": 39.996891,
+            "near_energy": 38.854393,
+            "outside_near_energy": 1.142498,
+            "reachable_outside_energy": 1.142498,
+            "far_energy": 0.0,
+            "near_pct": 97.1435,
+            "outside_near_pct": 2.8565,
+            "wind_energy": 30.168707,
+            "thermo_energy": 9.828184
+          },
+          "day_6": {
+            "total_energy": 35.600719,
+            "near_energy": 34.315475,
+            "outside_near_energy": 1.285244,
+            "reachable_outside_energy": 1.285244,
+            "far_energy": 0.0,
+            "near_pct": 96.3898,
+            "outside_near_pct": 3.6102,
+            "wind_energy": 24.443845,
+            "thermo_energy": 11.156874
+          },
+          "day_7": {
+            "total_energy": 33.562276,
+            "near_energy": 32.042967,
+            "outside_near_energy": 1.519309,
+            "reachable_outside_energy": 1.519309,
+            "far_energy": 0.0,
+            "near_pct": 95.4732,
+            "outside_near_pct": 4.5268,
+            "wind_energy": 20.677951,
+            "thermo_energy": 12.884325
+          },
+          "day_8": {
+            "total_energy": 31.941633,
+            "near_energy": 30.035866,
+            "outside_near_energy": 1.905767,
+            "reachable_outside_energy": 1.905767,
+            "far_energy": 0.0,
+            "near_pct": 94.0336,
+            "outside_near_pct": 5.9664,
+            "wind_energy": 17.951496,
+            "thermo_energy": 13.990138
+          },
+          "day_9": {
+            "total_energy": 29.897596,
+            "near_energy": 27.555471,
+            "outside_near_energy": 2.342126,
+            "reachable_outside_energy": 2.342126,
+            "far_energy": 0.0,
+            "near_pct": 92.1662,
+            "outside_near_pct": 7.8338,
+            "wind_energy": 15.815866,
+            "thermo_energy": 14.08173
+          },
+          "day_10": {
+            "total_energy": 27.753026,
+            "near_energy": 25.031666,
+            "outside_near_energy": 2.72136,
+            "reachable_outside_energy": 2.72136,
+            "far_energy": 0.0,
+            "near_pct": 90.1944,
+            "outside_near_pct": 9.8056,
+            "wind_energy": 14.180877,
+            "thermo_energy": 13.572149
+          }
+        },
+        "strictly_monotone_decreasing": true,
+        "lead_to_lead_deltas": [
+          -22.96307,
+          -25.119865,
+          -16.840071,
+          -9.604334,
+          -4.396173,
+          -2.038443,
+          -1.620643,
+          -2.044037,
+          -2.14457
+        ],
+        "rebounds": []
+      },
+      "C3-B": {
+        "by_lead": {
+          "day_1": {
+            "total_energy": 110.081444,
+            "near_energy": 109.652022,
+            "outside_near_energy": 0.429422,
+            "reachable_outside_energy": 0.429422,
+            "far_energy": 0.0,
+            "near_pct": 99.6099,
+            "outside_near_pct": 0.3901,
+            "wind_energy": 93.172718,
+            "thermo_energy": 16.908726
+          },
+          "day_2": {
+            "total_energy": 86.194569,
+            "near_energy": 85.618857,
+            "outside_near_energy": 0.575712,
+            "reachable_outside_energy": 0.575712,
+            "far_energy": 0.0,
+            "near_pct": 99.3321,
+            "outside_near_pct": 0.6679,
+            "wind_energy": 67.994922,
+            "thermo_energy": 18.199647
+          },
+          "day_3": {
+            "total_energy": 58.916672,
+            "near_energy": 58.143514,
+            "outside_near_energy": 0.773159,
+            "reachable_outside_energy": 0.773159,
+            "far_energy": 0.0,
+            "near_pct": 98.6877,
+            "outside_near_pct": 1.3123,
+            "wind_energy": 48.33534,
+            "thermo_energy": 10.581332
+          },
+          "day_4": {
+            "total_energy": 42.191513,
+            "near_energy": 41.207396,
+            "outside_near_energy": 0.984117,
+            "reachable_outside_energy": 0.984117,
+            "far_energy": 0.0,
+            "near_pct": 97.6675,
+            "outside_near_pct": 2.3325,
+            "wind_energy": 34.282488,
+            "thermo_energy": 7.909025
+          },
+          "day_5": {
+            "total_energy": 34.269353,
+            "near_energy": 33.097602,
+            "outside_near_energy": 1.171751,
+            "reachable_outside_energy": 1.171751,
+            "far_energy": 0.0,
+            "near_pct": 96.5808,
+            "outside_near_pct": 3.4192,
+            "wind_energy": 26.163285,
+            "thermo_energy": 8.106068
+          },
+          "day_6": {
+            "total_energy": 30.631286,
+            "near_energy": 29.273993,
+            "outside_near_energy": 1.357293,
+            "reachable_outside_energy": 1.357293,
+            "far_energy": 0.0,
+            "near_pct": 95.5689,
+            "outside_near_pct": 4.4311,
+            "wind_energy": 21.904559,
+            "thermo_energy": 8.726728
+          },
+          "day_7": {
+            "total_energy": 28.519144,
+            "near_energy": 26.960148,
+            "outside_near_energy": 1.558997,
+            "reachable_outside_energy": 1.558997,
+            "far_energy": 0.0,
+            "near_pct": 94.5335,
+            "outside_near_pct": 5.4665,
+            "wind_energy": 19.191966,
+            "thermo_energy": 9.327179
+          },
+          "day_8": {
+            "total_energy": 26.600413,
+            "near_energy": 24.849147,
+            "outside_near_energy": 1.751265,
+            "reachable_outside_energy": 1.751265,
+            "far_energy": 0.0,
+            "near_pct": 93.4164,
+            "outside_near_pct": 6.5836,
+            "wind_energy": 16.8894,
+            "thermo_energy": 9.711013
+          },
+          "day_9": {
+            "total_energy": 24.500425,
+            "near_energy": 22.606541,
+            "outside_near_energy": 1.893885,
+            "reachable_outside_energy": 1.893885,
+            "far_energy": 0.0,
+            "near_pct": 92.27,
+            "outside_near_pct": 7.73,
+            "wind_energy": 14.778742,
+            "thermo_energy": 9.721683
+          },
+          "day_10": {
+            "total_energy": 22.505775,
+            "near_energy": 20.530556,
+            "outside_near_energy": 1.975219,
+            "reachable_outside_energy": 1.975219,
+            "far_energy": 0.0,
+            "near_pct": 91.2235,
+            "outside_near_pct": 8.7765,
+            "wind_energy": 13.065154,
+            "thermo_energy": 9.440621
+          }
+        },
+        "strictly_monotone_decreasing": true,
+        "lead_to_lead_deltas": [
+          -23.886875,
+          -27.277897,
+          -16.725159,
+          -7.92216,
+          -3.638067,
+          -2.112142,
+          -1.918732,
+          -2.099987,
+          -1.99465
+        ],
+        "rebounds": []
+      }
+    },
+    "bay_warm": {
+      "H1": {
+        "by_lead": {
+          "day_1": {
+            "total_energy": 45.941807,
+            "near_energy": 45.668944,
+            "outside_near_energy": 0.272862,
+            "reachable_outside_energy": 0.272862,
+            "far_energy": 0.0,
+            "near_pct": 99.4061,
+            "outside_near_pct": 0.5939,
+            "wind_energy": 3.992026,
+            "thermo_energy": 41.949781
+          },
+          "day_2": {
+            "total_energy": 62.446816,
+            "near_energy": 61.087802,
+            "outside_near_energy": 1.359014,
+            "reachable_outside_energy": 1.359014,
+            "far_energy": 0.0,
+            "near_pct": 97.8237,
+            "outside_near_pct": 2.1763,
+            "wind_energy": 12.329551,
+            "thermo_energy": 50.117266
+          },
+          "day_3": {
+            "total_energy": 68.870792,
+            "near_energy": 66.135506,
+            "outside_near_energy": 2.735285,
+            "reachable_outside_energy": 2.735285,
+            "far_energy": 0.0,
+            "near_pct": 96.0284,
+            "outside_near_pct": 3.9716,
+            "wind_energy": 20.00939,
+            "thermo_energy": 48.861402
+          },
+          "day_4": {
+            "total_energy": 74.203501,
+            "near_energy": 70.123636,
+            "outside_near_energy": 4.079866,
+            "reachable_outside_energy": 4.079866,
+            "far_energy": 0.0,
+            "near_pct": 94.5018,
+            "outside_near_pct": 5.4982,
+            "wind_energy": 26.056932,
+            "thermo_energy": 48.146569
+          },
+          "day_5": {
+            "total_energy": 78.013062,
+            "near_energy": 72.904564,
+            "outside_near_energy": 5.108499,
+            "reachable_outside_energy": 5.108499,
+            "far_energy": 0.0,
+            "near_pct": 93.4517,
+            "outside_near_pct": 6.5483,
+            "wind_energy": 29.861277,
+            "thermo_energy": 48.151786
+          },
+          "day_6": {
+            "total_energy": 80.646888,
+            "near_energy": 74.821815,
+            "outside_near_energy": 5.825073,
+            "reachable_outside_energy": 5.825073,
+            "far_energy": 0.0,
+            "near_pct": 92.7771,
+            "outside_near_pct": 7.2229,
+            "wind_energy": 32.243802,
+            "thermo_energy": 48.403086
+          },
+          "day_7": {
+            "total_energy": 83.250601,
+            "near_energy": 76.700358,
+            "outside_near_energy": 6.550242,
+            "reachable_outside_energy": 6.550242,
+            "far_energy": 0.0,
+            "near_pct": 92.1319,
+            "outside_near_pct": 7.8681,
+            "wind_energy": 34.11496,
+            "thermo_energy": 49.13564
+          },
+          "day_8": {
+            "total_energy": 86.148905,
+            "near_energy": 78.731275,
+            "outside_near_energy": 7.41763,
+            "reachable_outside_energy": 7.41763,
+            "far_energy": 0.0,
+            "near_pct": 91.3898,
+            "outside_near_pct": 8.6102,
+            "wind_energy": 35.926312,
+            "thermo_energy": 50.222593
+          },
+          "day_9": {
+            "total_energy": 89.088289,
+            "near_energy": 80.714143,
+            "outside_near_energy": 8.374146,
+            "reachable_outside_energy": 8.374146,
+            "far_energy": 0.0,
+            "near_pct": 90.6002,
+            "outside_near_pct": 9.3998,
+            "wind_energy": 37.69606,
+            "thermo_energy": 51.392229
+          },
+          "day_10": {
+            "total_energy": 91.579166,
+            "near_energy": 82.312022,
+            "outside_near_energy": 9.267144,
+            "reachable_outside_energy": 9.267144,
+            "far_energy": 0.0,
+            "near_pct": 89.8807,
+            "outside_near_pct": 10.1193,
+            "wind_energy": 39.155648,
+            "thermo_energy": 52.423518
+          }
+        },
+        "strictly_monotone_decreasing": false,
+        "lead_to_lead_deltas": [
+          16.50501,
+          6.423976,
+          5.332709,
+          3.809561,
+          2.633826,
+          2.603712,
+          2.898305,
+          2.939383,
+          2.490878
+        ],
+        "rebounds": [
+          {
+            "from_day": 1,
+            "to_day": 2,
+            "delta": 16.50501
+          },
+          {
+            "from_day": 2,
+            "to_day": 3,
+            "delta": 6.423976
+          },
+          {
+            "from_day": 3,
+            "to_day": 4,
+            "delta": 5.332709
+          },
+          {
+            "from_day": 4,
+            "to_day": 5,
+            "delta": 3.809561
+          },
+          {
+            "from_day": 5,
+            "to_day": 6,
+            "delta": 2.633826
+          },
+          {
+            "from_day": 6,
+            "to_day": 7,
+            "delta": 2.603712
+          },
+          {
+            "from_day": 7,
+            "to_day": 8,
+            "delta": 2.898305
+          },
+          {
+            "from_day": 8,
+            "to_day": 9,
+            "delta": 2.939383
+          },
+          {
+            "from_day": 9,
+            "to_day": 10,
+            "delta": 2.490878
+          }
+        ]
+      },
+      "C1": {
+        "by_lead": {
+          "day_1": {
+            "total_energy": 44.203184,
+            "near_energy": 43.710775,
+            "outside_near_energy": 0.492409,
+            "reachable_outside_energy": 0.492409,
+            "far_energy": 0.0,
+            "near_pct": 98.886,
+            "outside_near_pct": 1.114,
+            "wind_energy": 3.772995,
+            "thermo_energy": 40.430189
+          },
+          "day_2": {
+            "total_energy": 65.174779,
+            "near_energy": 62.134087,
+            "outside_near_energy": 3.040693,
+            "reachable_outside_energy": 3.040693,
+            "far_energy": 0.0,
+            "near_pct": 95.3346,
+            "outside_near_pct": 4.6654,
+            "wind_energy": 10.697942,
+            "thermo_energy": 54.476838
+          },
+          "day_3": {
+            "total_energy": 74.494117,
+            "near_energy": 68.963585,
+            "outside_near_energy": 5.530532,
+            "reachable_outside_energy": 5.530532,
+            "far_energy": 0.0,
+            "near_pct": 92.5759,
+            "outside_near_pct": 7.4241,
+            "wind_energy": 15.894114,
+            "thermo_energy": 58.600003
+          },
+          "day_4": {
+            "total_energy": 73.871873,
+            "near_energy": 67.405007,
+            "outside_near_energy": 6.466865,
+            "reachable_outside_energy": 6.466865,
+            "far_energy": 0.0,
+            "near_pct": 91.2458,
+            "outside_near_pct": 8.7542,
+            "wind_energy": 19.791243,
+            "thermo_energy": 54.08063
+          },
+          "day_5": {
+            "total_energy": 68.597028,
+            "near_energy": 61.705891,
+            "outside_near_energy": 6.891138,
+            "reachable_outside_energy": 6.891138,
+            "far_energy": 0.0,
+            "near_pct": 89.9542,
+            "outside_near_pct": 10.0458,
+            "wind_energy": 21.499278,
+            "thermo_energy": 47.097751
+          },
+          "day_6": {
+            "total_energy": 62.556004,
+            "near_energy": 55.510726,
+            "outside_near_energy": 7.045278,
+            "reachable_outside_energy": 7.045278,
+            "far_energy": 0.0,
+            "near_pct": 88.7376,
+            "outside_near_pct": 11.2624,
+            "wind_energy": 21.512695,
+            "thermo_energy": 41.043309
+          },
+          "day_7": {
+            "total_energy": 57.066065,
+            "near_energy": 50.08052,
+            "outside_near_energy": 6.985545,
+            "reachable_outside_energy": 6.985545,
+            "far_energy": 0.0,
+            "near_pct": 87.7588,
+            "outside_near_pct": 12.2412,
+            "wind_energy": 20.690813,
+            "thermo_energy": 36.375252
+          },
+          "day_8": {
+            "total_energy": 52.300496,
+            "near_energy": 45.496698,
+            "outside_near_energy": 6.803798,
+            "reachable_outside_energy": 6.803798,
+            "far_energy": 0.0,
+            "near_pct": 86.9909,
+            "outside_near_pct": 13.0091,
+            "wind_energy": 19.617317,
+            "thermo_energy": 32.683179
+          },
+          "day_9": {
+            "total_energy": 48.260471,
+            "near_energy": 41.660376,
+            "outside_near_energy": 6.600095,
+            "reachable_outside_energy": 6.600095,
+            "far_energy": 0.0,
+            "near_pct": 86.324,
+            "outside_near_pct": 13.676,
+            "wind_energy": 18.534614,
+            "thermo_energy": 29.725857
+          },
+          "day_10": {
+            "total_energy": 44.940771,
+            "near_energy": 38.580092,
+            "outside_near_energy": 6.360679,
+            "reachable_outside_energy": 6.360679,
+            "far_energy": 0.0,
+            "near_pct": 85.8465,
+            "outside_near_pct": 14.1535,
+            "wind_energy": 17.441121,
+            "thermo_energy": 27.499649
+          }
+        },
+        "strictly_monotone_decreasing": false,
+        "lead_to_lead_deltas": [
+          20.971596,
+          9.319338,
+          -0.622245,
+          -5.274844,
+          -6.041025,
+          -5.489938,
+          -4.765569,
+          -4.040025,
+          -3.3197
+        ],
+        "rebounds": [
+          {
+            "from_day": 1,
+            "to_day": 2,
+            "delta": 20.971596
+          },
+          {
+            "from_day": 2,
+            "to_day": 3,
+            "delta": 9.319338
+          }
+        ]
+      },
+      "C2": {
+        "by_lead": {
+          "day_1": {
+            "total_energy": 43.611064,
+            "near_energy": 42.973982,
+            "outside_near_energy": 0.637082,
+            "reachable_outside_energy": 0.637082,
+            "far_energy": 0.0,
+            "near_pct": 98.5392,
+            "outside_near_pct": 1.4608,
+            "wind_energy": 3.859247,
+            "thermo_energy": 39.751817
+          },
+          "day_2": {
+            "total_energy": 60.822608,
+            "near_energy": 56.504887,
+            "outside_near_energy": 4.317721,
+            "reachable_outside_energy": 4.317721,
+            "far_energy": 0.0,
+            "near_pct": 92.9011,
+            "outside_near_pct": 7.0989,
+            "wind_energy": 9.568177,
+            "thermo_energy": 51.254432
+          },
+          "day_3": {
+            "total_energy": 67.590059,
+            "near_energy": 59.430523,
+            "outside_near_energy": 8.159536,
+            "reachable_outside_energy": 8.159536,
+            "far_energy": 0.0,
+            "near_pct": 87.9279,
+            "outside_near_pct": 12.0721,
+            "wind_energy": 14.180259,
+            "thermo_energy": 53.4098
+          },
+          "day_4": {
+            "total_energy": 65.604966,
+            "near_energy": 56.568875,
+            "outside_near_energy": 9.036091,
+            "reachable_outside_energy": 9.036091,
+            "far_energy": 0.0,
+            "near_pct": 86.2265,
+            "outside_near_pct": 13.7735,
+            "wind_energy": 18.075492,
+            "thermo_energy": 47.529474
+          },
+          "day_5": {
+            "total_energy": 60.998912,
+            "near_energy": 51.739471,
+            "outside_near_energy": 9.259441,
+            "reachable_outside_energy": 9.259441,
+            "far_energy": 0.0,
+            "near_pct": 84.8203,
+            "outside_near_pct": 15.1797,
+            "wind_energy": 20.475662,
+            "thermo_energy": 40.523249
+          },
+          "day_6": {
+            "total_energy": 56.877904,
+            "near_energy": 47.435704,
+            "outside_near_energy": 9.4422,
+            "reachable_outside_energy": 9.4422,
+            "far_energy": 0.0,
+            "near_pct": 83.3992,
+            "outside_near_pct": 16.6008,
+            "wind_energy": 21.744842,
+            "thermo_energy": 35.133062
+          },
+          "day_7": {
+            "total_energy": 53.394772,
+            "near_energy": 43.782212,
+            "outside_near_energy": 9.61256,
+            "reachable_outside_energy": 9.61256,
+            "far_energy": 0.0,
+            "near_pct": 81.9972,
+            "outside_near_pct": 18.0028,
+            "wind_energy": 22.223314,
+            "thermo_energy": 31.171458
+          },
+          "day_8": {
+            "total_energy": 50.215724,
+            "near_energy": 40.628685,
+            "outside_near_energy": 9.587039,
+            "reachable_outside_energy": 9.587039,
+            "far_energy": 0.0,
+            "near_pct": 80.9083,
+            "outside_near_pct": 19.0917,
+            "wind_energy": 22.158248,
+            "thermo_energy": 28.057476
+          },
+          "day_9": {
+            "total_energy": 47.486333,
+            "near_energy": 37.937917,
+            "outside_near_energy": 9.548416,
+            "reachable_outside_energy": 9.548416,
+            "far_energy": 0.0,
+            "near_pct": 79.8923,
+            "outside_near_pct": 20.1077,
+            "wind_energy": 21.729332,
+            "thermo_energy": 25.757001
+          },
+          "day_10": {
+            "total_energy": 45.066828,
+            "near_energy": 35.535278,
+            "outside_near_energy": 9.531549,
+            "reachable_outside_energy": 9.531549,
+            "far_energy": 0.0,
+            "near_pct": 78.8502,
+            "outside_near_pct": 21.1498,
+            "wind_energy": 21.001613,
+            "thermo_energy": 24.065214
+          }
+        },
+        "strictly_monotone_decreasing": false,
+        "lead_to_lead_deltas": [
+          17.211544,
+          6.767451,
+          -1.985093,
+          -4.606055,
+          -4.121007,
+          -3.483132,
+          -3.179048,
+          -2.729391,
+          -2.419505
+        ],
+        "rebounds": [
+          {
+            "from_day": 1,
+            "to_day": 2,
+            "delta": 17.211544
+          },
+          {
+            "from_day": 2,
+            "to_day": 3,
+            "delta": 6.767451
+          }
+        ]
+      },
+      "C3-A": {
+        "by_lead": {
+          "day_1": {
+            "total_energy": 46.441405,
+            "near_energy": 45.721619,
+            "outside_near_energy": 0.719786,
+            "reachable_outside_energy": 0.719786,
+            "far_energy": 0.0,
+            "near_pct": 98.4501,
+            "outside_near_pct": 1.5499,
+            "wind_energy": 4.009689,
+            "thermo_energy": 42.431716
+          },
+          "day_2": {
+            "total_energy": 70.240035,
+            "near_energy": 66.848869,
+            "outside_near_energy": 3.391166,
+            "reachable_outside_energy": 3.391166,
+            "far_energy": 0.0,
+            "near_pct": 95.172,
+            "outside_near_pct": 4.828,
+            "wind_energy": 11.241725,
+            "thermo_energy": 58.99831
+          },
+          "day_3": {
+            "total_energy": 77.675059,
+            "near_energy": 72.085502,
+            "outside_near_energy": 5.589557,
+            "reachable_outside_energy": 5.589557,
+            "far_energy": 0.0,
+            "near_pct": 92.8039,
+            "outside_near_pct": 7.1961,
+            "wind_energy": 16.736667,
+            "thermo_energy": 60.938392
+          },
+          "day_4": {
+            "total_energy": 76.218029,
+            "near_energy": 69.384353,
+            "outside_near_energy": 6.833676,
+            "reachable_outside_energy": 6.833676,
+            "far_energy": 0.0,
+            "near_pct": 91.034,
+            "outside_near_pct": 8.966,
+            "wind_energy": 20.924485,
+            "thermo_energy": 55.293544
+          },
+          "day_5": {
+            "total_energy": 71.112739,
+            "near_energy": 63.147898,
+            "outside_near_energy": 7.964841,
+            "reachable_outside_energy": 7.964841,
+            "far_energy": 0.0,
+            "near_pct": 88.7997,
+            "outside_near_pct": 11.2003,
+            "wind_energy": 22.918779,
+            "thermo_energy": 48.19396
+          },
+          "day_6": {
+            "total_energy": 65.58024,
+            "near_energy": 56.734554,
+            "outside_near_energy": 8.845686,
+            "reachable_outside_energy": 8.845686,
+            "far_energy": 0.0,
+            "near_pct": 86.5117,
+            "outside_near_pct": 13.4883,
+            "wind_energy": 23.234705,
+            "thermo_energy": 42.345535
+          },
+          "day_7": {
+            "total_energy": 60.48536,
+            "near_energy": 51.002487,
+            "outside_near_energy": 9.482872,
+            "reachable_outside_energy": 9.482872,
+            "far_energy": 0.0,
+            "near_pct": 84.322,
+            "outside_near_pct": 15.678,
+            "wind_energy": 22.548386,
+            "thermo_energy": 37.936974
+          },
+          "day_8": {
+            "total_energy": 55.140012,
+            "near_energy": 45.296152,
+            "outside_near_energy": 9.84386,
+            "reachable_outside_energy": 9.84386,
+            "far_energy": 0.0,
+            "near_pct": 82.1475,
+            "outside_near_pct": 17.8525,
+            "wind_energy": 21.311567,
+            "thermo_energy": 33.828445
+          },
+          "day_9": {
+            "total_energy": 50.618732,
+            "near_energy": 40.84858,
+            "outside_near_energy": 9.770152,
+            "reachable_outside_energy": 9.770152,
+            "far_energy": 0.0,
+            "near_pct": 80.6985,
+            "outside_near_pct": 19.3015,
+            "wind_energy": 20.031518,
+            "thermo_energy": 30.587213
+          },
+          "day_10": {
+            "total_energy": 47.038081,
+            "near_energy": 37.619686,
+            "outside_near_energy": 9.418395,
+            "reachable_outside_energy": 9.418395,
+            "far_energy": 0.0,
+            "near_pct": 79.9771,
+            "outside_near_pct": 20.0229,
+            "wind_energy": 18.69377,
+            "thermo_energy": 28.34431
+          }
+        },
+        "strictly_monotone_decreasing": false,
+        "lead_to_lead_deltas": [
+          23.79863,
+          7.435024,
+          -1.45703,
+          -5.10529,
+          -5.532499,
+          -5.09488,
+          -5.345347,
+          -4.52128,
+          -3.580651
+        ],
+        "rebounds": [
+          {
+            "from_day": 1,
+            "to_day": 2,
+            "delta": 23.79863
+          },
+          {
+            "from_day": 2,
+            "to_day": 3,
+            "delta": 7.435024
+          }
+        ]
+      },
+      "C3-B": {
+        "by_lead": {
+          "day_1": {
+            "total_energy": 45.286849,
+            "near_energy": 44.661038,
+            "outside_near_energy": 0.625811,
+            "reachable_outside_energy": 0.625811,
+            "far_energy": 0.0,
+            "near_pct": 98.6181,
+            "outside_near_pct": 1.3819,
+            "wind_energy": 4.37927,
+            "thermo_energy": 40.907579
+          },
+          "day_2": {
+            "total_energy": 64.276241,
+            "near_energy": 61.021116,
+            "outside_near_energy": 3.255125,
+            "reachable_outside_energy": 3.255125,
+            "far_energy": 0.0,
+            "near_pct": 94.9357,
+            "outside_near_pct": 5.0643,
+            "wind_energy": 11.037098,
+            "thermo_energy": 53.239143
+          },
+          "day_3": {
+            "total_energy": 67.754675,
+            "near_energy": 62.44664,
+            "outside_near_energy": 5.308035,
+            "reachable_outside_energy": 5.308035,
+            "far_energy": 0.0,
+            "near_pct": 92.1658,
+            "outside_near_pct": 7.8342,
+            "wind_energy": 15.69005,
+            "thermo_energy": 52.064625
+          },
+          "day_4": {
+            "total_energy": 66.990254,
+            "near_energy": 60.598389,
+            "outside_near_energy": 6.391864,
+            "reachable_outside_energy": 6.391864,
+            "far_energy": 0.0,
+            "near_pct": 90.4585,
+            "outside_near_pct": 9.5415,
+            "wind_energy": 19.676973,
+            "thermo_energy": 47.313281
+          },
+          "day_5": {
+            "total_energy": 64.888822,
+            "near_energy": 57.571809,
+            "outside_near_energy": 7.317013,
+            "reachable_outside_energy": 7.317013,
+            "far_energy": 0.0,
+            "near_pct": 88.7238,
+            "outside_near_pct": 11.2762,
+            "wind_energy": 22.211575,
+            "thermo_energy": 42.677247
+          },
+          "day_6": {
+            "total_energy": 63.497553,
+            "near_energy": 55.270993,
+            "outside_near_energy": 8.22656,
+            "reachable_outside_energy": 8.22656,
+            "far_energy": 0.0,
+            "near_pct": 87.0443,
+            "outside_near_pct": 12.9557,
+            "wind_energy": 23.458552,
+            "thermo_energy": 40.039
+          },
+          "day_7": {
+            "total_energy": 62.753256,
+            "near_energy": 53.66174,
+            "outside_near_energy": 9.091516,
+            "reachable_outside_energy": 9.091516,
+            "far_energy": 0.0,
+            "near_pct": 85.5123,
+            "outside_near_pct": 14.4877,
+            "wind_energy": 23.909052,
+            "thermo_energy": 38.844203
+          },
+          "day_8": {
+            "total_energy": 62.579202,
+            "near_energy": 52.78566,
+            "outside_near_energy": 9.793542,
+            "reachable_outside_energy": 9.793542,
+            "far_energy": 0.0,
+            "near_pct": 84.3502,
+            "outside_near_pct": 15.6498,
+            "wind_energy": 24.066929,
+            "thermo_energy": 38.512273
+          },
+          "day_9": {
+            "total_energy": 62.685297,
+            "near_energy": 52.318877,
+            "outside_near_energy": 10.36642,
+            "reachable_outside_energy": 10.36642,
+            "far_energy": 0.0,
+            "near_pct": 83.4628,
+            "outside_near_pct": 16.5372,
+            "wind_energy": 24.140103,
+            "thermo_energy": 38.545194
+          },
+          "day_10": {
+            "total_energy": 62.677195,
+            "near_energy": 51.91444,
+            "outside_near_energy": 10.762755,
+            "reachable_outside_energy": 10.762755,
+            "far_energy": 0.0,
+            "near_pct": 82.8283,
+            "outside_near_pct": 17.1717,
+            "wind_energy": 24.155764,
+            "thermo_energy": 38.521431
+          }
+        },
+        "strictly_monotone_decreasing": false,
+        "lead_to_lead_deltas": [
+          18.989392,
+          3.478434,
+          -0.764421,
+          -2.101432,
+          -1.391269,
+          -0.744297,
+          -0.174053,
+          0.106094,
+          -0.008102
+        ],
+        "rebounds": [
+          {
+            "from_day": 1,
+            "to_day": 2,
+            "delta": 18.989392
+          },
+          {
+            "from_day": 2,
+            "to_day": 3,
+            "delta": 3.478434
+          },
+          {
+            "from_day": 8,
+            "to_day": 9,
+            "delta": 0.106094
+          }
+        ]
+      }
+    }
+  },
+  "subgroup_overlap_audit": {
+    "n_windows": 718,
+    "jjas_count": 244,
+    "non_jjas_count": 474,
+    "sw_monsoon_count": 204,
+    "ne_winter_count": 263,
+    "high_wind_count": 239,
+    "jjas_and_sw_monsoon": 187,
+    "non_jjas_and_sw_monsoon": 17,
+    "jjas_and_ne_winter": 0,
+    "non_jjas_and_ne_winter": 263,
+    "jjas_and_high_wind": 193,
+    "sw_monsoon_and_high_wind": 181,
+    "overlap_autocorrelation_note": "Consecutive daily 3+10-day windows overlap by 12/13 days (effective independent samples << 718)."
+  }
+}
