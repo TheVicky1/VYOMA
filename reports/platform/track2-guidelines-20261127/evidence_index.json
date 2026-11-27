@@ -45,8 +45,9 @@
   },
   "submission_pdf": {
     "path": "docs/submission/Monsoon_Twin_Brief.pdf",
-    "sha256": "cf67beefa0c7b64db151ed31b17b802ab347549444cc8f9dce2f48199f1baf2e",
-    "pages": 2
+    "sha256": "4ba5150d7b6cc4f055567c0899b91ca6cb852e57c098536b3ec22ce71d932342",
+    "pages": 2,
+    "tested_source": "cee273b22ab13a7a5741176fe2684cef87ff0544"
   },
   "bundled/official_shock_probe.json": {
     "path": "reports/platform/track2-guidelines-20261127/official_shock_probe.json",
@@ -59,5 +60,29 @@
   "bundled/browser_check.txt": {
     "path": "reports/platform/track2-guidelines-20261127/browser_check.txt",
     "sha256": "35bc3a8e9d19fa5b0b8259acbaa3570253c4605441fa50ba85b95ef72f91c44b"
+  },
+  "final_linux/summary.json": {
+    "retained_path": "/tmp/monsoon-judge-linux-cee273b/summary.json",
+    "sha256": "7f6c47325bb9c56dd9a3d44fe4afb74bda7b409907413ef99392171e62274c75"
+  },
+  "final_linux/docker-inspect.json": {
+    "retained_path": "/tmp/monsoon-judge-linux-cee273b/docker-inspect.json",
+    "sha256": "0cf420e5af39a15cb565db6261924687714f896d8d407a08ab0584eb4c40c690"
+  },
+  "final_linux/image-id.txt": {
+    "retained_path": "/tmp/monsoon-judge-linux-cee273b/image-id.txt",
+    "sha256": "dd1bd80f54d81668ecfd77e1052be48f752a0194e4823c189555f7e5d44a01b8"
+  },
+  "final_local/summary.json": {
+    "retained_path": "/tmp/monsoon-guidelines-final-cee273b/summary.json",
+    "sha256": "d9bab19ae33b5b852f7f01e0bfbfda2246c39703bb20d54a009c0bb77647bea2"
+  },
+  "final_local/tests.log": {
+    "retained_path": "/tmp/monsoon-guidelines-final-cee273b/tests.log",
+    "sha256": "056efe0c43b776ea6d3ac35aabc0b17385fe78a51f68253a2136763afc94167c"
+  },
+  "final_local/release_manifest.json": {
+    "retained_path": "/tmp/monsoon-guidelines-final-cee273b/release_manifest.json",
+    "sha256": "81045f4461f1318a6376e02efa9c5b5a9b3b63555d87a2b11f7339fb87d87587"
   }
 }

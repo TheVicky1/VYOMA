@@ -68,7 +68,7 @@ Fresh execution checks and a constrained Linux rehearsal are recorded below. The
 | **API Contract Endpoints** | ✅ Verified | Implements `POST /health` (and `GET /health`), `POST /simulate`, and `GET /metadata` matching the official contract. |
 | **Plain Git Weights (No LFS)** | ✅ Verified | `checkpoints/model.pt` is committed directly as a binary file ([`.gitattributes`](.gitattributes): `*.pt binary`, no `filter=lfs`). |
 | **Offline / Zero Downloads** | ✅ Verified | All model weights, static fields, and transforms load locally from `checkpoints/` with SHA-256 integrity checks. |
-| **CPU / Memory Sandbox Budget** | ✅ Constrained Linux pass | Four-CPU quota, strict 6 GB cap, network none, read-only repo, no GPU. Eleven 10-day HTTP calls: max `0.255453 s`; peak container memory `527 MiB`. Linux amd64 emulated on Apple Silicon; [actual evidence](reports/platform/track2-guidelines-20261127/linux_summary.json). A supplementary eight-call sample/shock probe stayed under `0.342 s`; these are not hidden-window timings. |
+| **CPU / Memory Sandbox Budget** | ✅ Constrained Linux pass | Four-CPU quota, strict 6 GB cap, network none, read-only repo, no GPU. Eleven 10-day HTTP calls: max `0.388226 s`; peak container memory `934 MiB`. Linux amd64 emulated on Apple Silicon; [actual evidence](reports/platform/track2-guidelines-20261127/final_linux_summary.json). A supplementary eight-call sample/shock probe stayed under `0.342 s`; these are not hidden-window timings. |
 | **2-Page Brief PDF** | ✅ Prepared | [Download the separate submission PDF](docs/submission/Monsoon_Twin_Brief.pdf). Two pages rendered and verified; upload it separately before the organizer deadline. |
 
 ---
