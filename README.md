@@ -5,7 +5,7 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./assets/vyora-logo-dark.svg" />
   <source media="(prefers-color-scheme: light)" srcset="./assets/vyora-logo-light.svg" />
-  <img src="./assets/vyora-logo-dark.svg" alt="VYORA Wordmark Logo" width="400" />
+  <img src="./assets/vyora-logo-dark.svg" alt="VYORA Wordmark Logo" width="800" />
 </picture>
 
 # VYORA - Atmospheric Intelligence. Reimagined.
