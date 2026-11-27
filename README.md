@@ -89,7 +89,7 @@ flowchart LR
 | [`configs/`](configs/) | ML configs (`configs/ml/c3a.yaml`, `data.yaml`, `model.yaml`) and platform configs |
 | [`evaluation/`](evaluation/) | V4-B shock causality pipeline (`shocks.py`), benchmark (`benchmark.py`), and use-case sensitivity (`use_case_shocks.py`) |
 | [`scripts/`](scripts/) | Science training/eval scripts (`scripts/science/`) and platform smoke/manifest/rehearsal tools (`scripts/platform/`) |
-| [`docs/`](docs/) | Scientific guardrails, CPU benchmarks, release runbook, and submission brief (`docs/submission/Monsoon_Twin_Brief.pdf`) |
+| [`docs/`](docs/) | Scientific guardrails, CPU benchmarks, release runbook, and compliance audit |
 | [`reports/`](reports/) | Verified science benchmarks (`reports/science/`) and Track 2 guideline/Linux rehearsal evidence (`reports/platform/`) |
 | [`tests/`](tests/) | `110` science tests (`tests/science/`), platform API/tooling tests (`tests/platform/`), and Playwright audit (`tests/e2e/`) |
 
@@ -329,7 +329,7 @@ python scripts/science/evaluate_use_case_shocks.py
 | --- | --- |
 | **Root Inference Server** | [`serve.py`](serve.py) |
 | **Production Weights & Manifest** | [`checkpoints/model.pt`](checkpoints/model.pt), [`artifacts/manifest.json`](artifacts/manifest.json) |
-| **2-Page Submission Brief PDF** | [`docs/submission/Monsoon_Twin_Brief.pdf`](docs/submission/Monsoon_Twin_Brief.pdf) |
+| **2-Page Project Brief** | [Project 2-Page Document (Google Docs)](https://docs.google.com/document/d/1fYWyQUnEi0QHYiXYv00G8wATmLFBoIQnJ1d5dYBu--A/edit?usp=sharing) |
 | **Track 2 Compliance Audit** | [`docs/submission/TRACK2_COMPLIANCE_AUDIT.md`](docs/submission/TRACK2_COMPLIANCE_AUDIT.md) |
 | **CPU & Scientific Guardrails** | [`docs/science/CPU_BENCHMARKS.md`](docs/science/CPU_BENCHMARKS.md), [`docs/science/USE_CASE_LIMITATIONS.md`](docs/science/USE_CASE_LIMITATIONS.md) |
 
