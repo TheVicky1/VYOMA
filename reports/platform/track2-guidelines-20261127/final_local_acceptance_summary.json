@@ -1,0 +1,81 @@
+{
+  "source": {
+    "commit": "cee273b22ab13a7a5741176fe2684cef87ff0544",
+    "dirty": false,
+    "branch": "codex/track2-submission-audit"
+  },
+  "model_hash": "502956977a1bce67be2c512b5886c8c907b439dd57f86cd0926345622a55dde8",
+  "local_acceptance_passed": true,
+  "final_release_accepted": false,
+  "stages": [
+    {
+      "name": "release_inventory",
+      "status": "passed"
+    },
+    {
+      "name": "dependencies",
+      "status": "passed"
+    },
+    {
+      "name": "environment",
+      "status": "passed"
+    },
+    {
+      "name": "lint",
+      "status": "passed"
+    },
+    {
+      "name": "tests",
+      "status": "passed",
+      "counts": {
+        "tests": 227,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 2
+      }
+    },
+    {
+      "name": "genuine_engine",
+      "status": "passed"
+    },
+    {
+      "name": "official_http",
+      "status": "passed"
+    },
+    {
+      "name": "product_http",
+      "status": "passed"
+    },
+    {
+      "name": "fresh_export",
+      "status": "passed"
+    },
+    {
+      "name": "official_tooling",
+      "status": "passed"
+    },
+    {
+      "name": "browser",
+      "status": "passed"
+    },
+    {
+      "name": "inventory_unchanged",
+      "status": "passed"
+    },
+    {
+      "name": "science_review",
+      "status": "blocked",
+      "reason": "No reviewed final evidence supplied"
+    },
+    {
+      "name": "constrained_linux",
+      "status": "blocked",
+      "reason": "No reviewed final evidence supplied"
+    },
+    {
+      "name": "submission_review",
+      "status": "blocked",
+      "reason": "No reviewed final evidence supplied"
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "scope": "Eight-call contract rehearsal on ONE real training sample, not hidden skill evaluation.",
+  "passed": true,
+  "requests": [
+    {
+      "name": "repeated_baseline_1",
+      "wall_s": 0.3411050830000022,
+      "bytes": 1228286,
+      "physical_valid": true
+    },
+    {
+      "name": "repeated_baseline_2",
+      "wall_s": 0.24691474999997354,
+      "bytes": 1228285,
+      "physical_valid": true,
+      "exact_baseline_match": true
+    },
+    {
+      "name": "repeated_baseline_3",
+      "wall_s": 0.24477120900007776,
+      "bytes": 1228286,
+      "physical_valid": true,
+      "exact_baseline_match": true
+    },
+    {
+      "name": "repeated_baseline_4",
+      "wall_s": 0.24855662499999198,
+      "bytes": 1228286,
+      "physical_valid": true,
+      "exact_baseline_match": true
+    },
+    {
+      "name": "repeated_baseline_5",
+      "wall_s": 0.24092991699990307,
+      "bytes": 1228286,
+      "physical_valid": true,
+      "exact_baseline_match": true
+    },
+    {
+      "name": "warm_ocean",
+      "wall_s": 0.2497915420000254,
+      "bytes": 1228178,
+      "physical_valid": true,
+      "causality": {
+        "finite": true,
+        "nonzero": true,
+        "stable": true,
+        "near_frac_day1": 0.9852042198181152,
+        "localized": true,
+        "far_frac_max": 9.461232491903004e-11,
+        "no_teleport": true,
+        "propagates": true
+      }
+    },
+    {
+      "name": "monsoon_stall",
+      "wall_s": 0.24856470899999294,
+      "bytes": 1227186,
+      "physical_valid": true,
+      "causality": {
+        "finite": true,
+        "nonzero": true,
+        "stable": true,
+        "near_frac_day1": 0.990838885307312,
+        "localized": true,
+        "far_frac_max": 6.903406665759171e-12,
+        "no_teleport": true,
+        "propagates": false
+      }
+    },
+    {
+      "name": "null",
+      "wall_s": 0.2587290839999241,
+      "bytes": 1228286,
+      "physical_valid": true,
+      "exact_baseline_match": true
+    }
+  ]
+}

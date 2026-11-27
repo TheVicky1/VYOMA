@@ -1,0 +1,8 @@
+health: OK
+  [JSON lists (canonical)] no perturbation  OK   0.32s  
+  [JSON lists (canonical)] warm_ocean       OK   0.23s  
+  [JSON lists (canonical)] zeros            OK   0.22s  
+  [base64 (also tolerated)] no perturbation  OK   0.15s  
+  [base64 (also tolerated)] warm_ocean       OK   0.16s  
+  [base64 (also tolerated)] zeros            OK   0.19s  
+RESULT: all checks passed

@@ -32,6 +32,8 @@ const fs=require('node:fs');
   assert.equal(await page.locator('#main-content').count(),1);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
   await load();
+  const drySummary=await page.evaluate(()=>{const savedPrime=activeRolloutPrime,savedAlt=activeRolloutAlt;try{activeRolloutPrime=[Array.from({length:6},()=>Array.from({length:32},()=>Array(36).fill(0)))];activeRolloutAlt=null;return computeExtremeDeluge(100);}finally{activeRolloutPrime=savedPrime;activeRolloutAlt=savedAlt;}});
+  assert.equal(drySummary.prime.cells,0);assert.equal(drySummary.prime.peak,0);assert.equal(drySummary.prime.lat,null);assert.equal(drySummary.prime.lon,null,'A dry domain must not invent a hotspot at 0,0');
   const originalCell=await page.evaluate(()=>activeRolloutPrime[0][1][16][14]);
   await page.locator('#surface-select').selectOption('terrain');
   await page.locator('#weather-opacity').fill('0');
