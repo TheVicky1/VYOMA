@@ -60,16 +60,16 @@ Given a 3-day physical history and day-of-year phase, VYORA autoregressively for
   <h2>Track 2 Judge & Sandbox Compliance</h2>
 </div>
 
-Every Track 2 submission and offline sandbox requirement is verified against the repository:
+Fresh execution checks and a constrained Linux rehearsal are recorded below. The separate PDF is prepared; portal submission, deadline confirmation and hidden qualification remain separate actions. See the [complete compliance audit](docs/submission/TRACK2_COMPLIANCE_AUDIT.md).
 
 | Requirement | Status | Implementation / Evidence |
 | --- | --- | --- |
-| **Root `serve.py` Entrypoint** | ✅ Verified | [`serve.py`](serve.py) sits at the repository root (`python serve.py --port 8000`) and loads `MonsoonResCNN-1.0.0` via [`inference/loader.py`](inference/loader.py). |
+| **Root `serve.py` Entrypoint** | ✅ Verified | [`serve.py`](serve.py) sits at the repository root (`python serve.py --port 8000`) and loads `MonsoonResCNN-1.0.0` via [`inference/engine.py`](inference/engine.py). |
 | **API Contract Endpoints** | ✅ Verified | Implements `POST /health` (and `GET /health`), `POST /simulate`, and `GET /metadata` matching the official contract. |
 | **Plain Git Weights (No LFS)** | ✅ Verified | `checkpoints/model.pt` is committed directly as a binary file ([`.gitattributes`](.gitattributes): `*.pt binary`, no `filter=lfs`). |
 | **Offline / Zero Downloads** | ✅ Verified | All model weights, static fields, and transforms load locally from `checkpoints/` with SHA-256 integrity checks. |
-| **CPU / Memory Sandbox Budget** | ✅ Verified (Host) | Direct engine: `22.06 ms` p50 (`steps=10`), `30.65 ms` p50 (`steps=14`), `212.95 MiB` peak RSS (`4` threads). See [CPU Benchmarks](docs/science/CPU_BENCHMARKS.md) for container scope notes. |
-| **2-Page Brief PDF** | ⚠️ Draft Present | [`docs/submission/Monsoon_Twin_Brief_DRAFT.pdf`](docs/submission/Monsoon_Twin_Brief_DRAFT.pdf) is committed in the repo (confirm final naming/approval before submission). |
+| **CPU / Memory Sandbox Budget** | ✅ Constrained Linux pass | Four-CPU quota, strict 6 GB cap, network none, read-only repo, no GPU. Eleven 10-day HTTP calls: max `0.388226 s`; peak container memory `934 MiB`. Linux amd64 emulated on Apple Silicon; [actual evidence](reports/platform/track2-guidelines-20261127/final_linux_summary.json). A supplementary eight-call sample/shock probe stayed under `0.342 s`; these are not hidden-window timings. |
+| **2-Page Brief PDF** | ✅ Prepared | [Download the separate submission PDF](docs/submission/Monsoon_Twin_Brief.pdf). Two pages rendered and verified; upload it separately before the organizer deadline. |
 
 ---
 
@@ -150,7 +150,7 @@ Open **`http://127.0.0.1:8080`** to run 14-day interactive rollouts, test pertur
 | Endpoint | Method(s) | Purpose |
 | --- | --- | --- |
 | `/health` | `POST`, `GET` | Readiness probe returning `{"status": "ready", "model_name": "MonsoonResCNN-1.0.0"}` (`503` if unready). |
-| `/simulate` | `POST` | Runs 1–14 day autoregressive rollout from 3-day physical history `(3, 6, 32, 36)`, `doy_sincos`, and optional `delta_physical`. |
+| `/simulate` | `POST` | Runs 1–14 day autoregressive rollout from 3-day physical history `(3, 6, 32, 36)`, `doy_sincos`, and optional physical `perturbation` tensor (the internal engine calls it `delta_physical`). |
 | `/metadata` | `GET` | Returns grid coordinates, channel order (`t2m`, `tp`, `u10`, `v10`, `msl`, `tcwv`), units, `grid_hash`, and `model_hash`. |
 
 ---
@@ -169,6 +169,8 @@ Measured directly via [`scripts/science/benchmark_c3a_cpu.py`](scripts/science/b
 | `steps = 14` | `11.36 ms` | `30.65 ms` | `32.31 ms` | `33.61 ms` | `212.95 MiB` |
 
 > **Scope Note:** Direct `ClimateEngine.rollout()` timings exclude FastAPI/HTTP serialization overhead and were collected on a 28-CPU Windows 11 host with PyTorch capped to 4 threads. See [`docs/science/CPU_BENCHMARKS.md`](docs/science/CPU_BENCHMARKS.md) for full details.
+
+Recorded full-validation limitations: day-8 skill is negative for temperature, rainfall and column moisture against the better baseline; Arabian shock propagation passes only 55/718 windows. The forecast-points diagnostic in the stored validation report is 9.635/45, not a hidden-score prediction. See the [audit](docs/submission/TRACK2_COMPLIANCE_AUDIT.md) for the complete counts and scope.
 
 ### Counterfactual Shock & Stability Verification
 
@@ -208,7 +210,8 @@ python scripts/platform/release_manifest.py verify --manifest /tmp/monsoon-relea
 
 | Document | Description |
 | --- | --- |
-| 📄 [**Submission Brief (Draft PDF)**](docs/submission/Monsoon_Twin_Brief_DRAFT.pdf) | 2-page technical brief for Track 2 review |
+| 📄 [**Submission Brief (2-page PDF)**](docs/submission/Monsoon_Twin_Brief.pdf) | 2-page technical brief for Track 2 review |
+| 🔎 [**Track 2 Compliance Audit**](docs/submission/TRACK2_COMPLIANCE_AUDIT.md) | Verified gates, sandbox evidence, scoring risks and final submission actions |
 | 📊 [**CPU Benchmarks**](docs/science/CPU_BENCHMARKS.md) | 4-thread CPU latency, cold load, and peak RSS profile |
 | 🧭 [**Use-Case Scientific Limitations**](docs/science/USE_CASE_LIMITATIONS.md) | Resolution, counterfactual scope, soil-water bucket, and 10m wind guardrails |
 | 🧪 [**Use-Case Shock Report**](reports/science/use_case_shocks.json) | 4 counterfactual intervention measurements & 14-day stability results |

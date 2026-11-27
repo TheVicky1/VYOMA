@@ -1,0 +1,112 @@
+{
+  "platform": "Linux-7.0.14-linuxkit-x86_64-with-glibc2.41",
+  "machine": "x86_64",
+  "python_version": "3.12.16",
+  "passed": true,
+  "failure_stage": null,
+  "scope": "Linux runtime and contract rehearsal; not forecast qualification",
+  "source": {
+    "commit": "7fa0a07e004860dbafbe8cac36443d36fd09d2bc",
+    "dirty": false,
+    "branch": "main"
+  },
+  "model_hash": "502956977a1bce67be2c512b5886c8c907b439dd57f86cd0926345622a55dde8",
+  "inventory_sha256": "5f70f4c7890fee7ad784d1d8c83399d83070c3bc762d3d647ba7f54e06eb375e",
+  "uid": 10001,
+  "non_root_execution": "PASS",
+  "tmp_writable": "PASS",
+  "rootfs_read_only": "PASS",
+  "repo_write_denied": true,
+  "external_network_blocked": "PASS",
+  "cpu_quota": "400000 100000",
+  "memory_limit": "5999996928",
+  "official_source_manifest": {
+    "commit": "689c8798bbff7f318a1e74878a6985abc646080a",
+    "sha256": {
+      "__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "contract.py": "0a92394817c0a9750784e34ca628bd86cbf6d5e072eda8da7cb17b8f91dad938",
+      "client.py": "e56e221f4f4f4933a1186dd9aecef135ca64649eaac86a4e3b683c5f30861b36",
+      "scoring.py": "7302dcfcdc4bf137967209e5ac5aabb99e6600476d52e5db46c50be86a55ce92",
+      "schema_validator.py": "eba74441e4e52b502c5e01a0e7a110d72c558bd44bb751b6cf6e7902d224b152",
+      "repo_scan.py": "e2afa6191c8c2731cf5325c6a54a1dfc7ce5f885072d81045894630fde8fb626"
+    }
+  },
+  "readiness_s": 6.314340544999993,
+  "official_validator": "pass",
+  "scanner_points": 15.0,
+  "requests": [
+    {
+      "steps": 1,
+      "wall_s": 0.08673595800001976,
+      "bytes": 122977
+    },
+    {
+      "steps": 10,
+      "wall_s": 0.2551526249999938,
+      "bytes": 1228286
+    },
+    {
+      "steps": 14,
+      "wall_s": 0.3157320840000466,
+      "bytes": 1719413
+    },
+    {
+      "steps": 10,
+      "wall_s": 0.24169833400003427,
+      "bytes": 1228286
+    },
+    {
+      "steps": 10,
+      "wall_s": 0.2401927920000162,
+      "bytes": 1228286
+    },
+    {
+      "steps": 10,
+      "wall_s": 0.2554527080000071,
+      "bytes": 1228286
+    },
+    {
+      "steps": 10,
+      "wall_s": 0.23962045799999032,
+      "bytes": 1228286
+    },
+    {
+      "steps": 10,
+      "wall_s": 0.23700908299997536,
+      "bytes": 1228286
+    },
+    {
+      "steps": 10,
+      "wall_s": 0.2452012919999902,
+      "bytes": 1228286
+    },
+    {
+      "steps": 10,
+      "wall_s": 0.2368335419999994,
+      "bytes": 1228286
+    },
+    {
+      "steps": 10,
+      "wall_s": 0.23654391700000588,
+      "bytes": 1228286
+    },
+    {
+      "steps": 10,
+      "wall_s": 0.2372606250000331,
+      "bytes": 1228284
+    },
+    {
+      "steps": 10,
+      "wall_s": 0.23842400000000907,
+      "bytes": 1228286
+    }
+  ],
+  "memory_peak_bytes": "552640512",
+  "ten_step_timing": {
+    "samples": 11,
+    "p50_s": 0.23962045799999032,
+    "p95_s": 0.25530266650000044,
+    "max_s": 0.2554527080000071,
+    "scope": "Full client-observed HTTP request including decode/validation; not engine-only time"
+  }
+}

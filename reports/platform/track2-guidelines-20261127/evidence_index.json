@@ -1,0 +1,88 @@
+{
+  "local_acceptance/summary.json": {
+    "retained_path": "/tmp/monsoon-guidelines-audit/summary.json",
+    "sha256": "9bdb94cee3a73943f2a5a573f3975d579b95d60028ccada4810e31fcb6f99353"
+  },
+  "local_acceptance/tests.log": {
+    "retained_path": "/tmp/monsoon-guidelines-audit/tests.log",
+    "sha256": "10f529dd9f7b5eb1e94fee0d8263d8dd4221de6aba7ca52829c0e9278c1449f2"
+  },
+  "local_acceptance/release_manifest.json": {
+    "retained_path": "/tmp/monsoon-guidelines-audit/release_manifest.json",
+    "sha256": "57ab1f5ff6a0bc53eae9a24bd64517aea67e31b04eb22f35063575356ca67905"
+  },
+  "local_acceptance/h1_http_smoke.json": {
+    "retained_path": "/tmp/monsoon-guidelines-audit/h1_http_smoke.json",
+    "sha256": "b7404176a0ef4218d107a465f71b4a7fffeccf1b0a7816bc1a153d8b032da647"
+  },
+  "linux_rehearsal/summary.json": {
+    "retained_path": "/tmp/monsoon-judge-linux-7fa0a07/summary.json",
+    "sha256": "db47ee3348b31ab925ddbd951297a6573cd95613f25673989d8bb470249541d8"
+  },
+  "linux_rehearsal/docker-inspect.json": {
+    "retained_path": "/tmp/monsoon-judge-linux-7fa0a07/docker-inspect.json",
+    "sha256": "c1f95f4032fe28f11d404b2c6fd4a545038b22c8b76b03c8767b17a288f5f668"
+  },
+  "linux_rehearsal/image-id.txt": {
+    "retained_path": "/tmp/monsoon-judge-linux-7fa0a07/image-id.txt",
+    "sha256": "1ee4315cefa1afe30c23210b61e8414de3e6c1cabc57e1a6fd0166eb5979f572"
+  },
+  "linux_rehearsal/Dockerfile.prepared": {
+    "retained_path": "/tmp/monsoon-judge-linux-7fa0a07/Dockerfile.prepared",
+    "sha256": "54a2e01f659a52c94cf6cc4ec6da29640c81b0d8dc687457353804d9f98b8ee7"
+  },
+  "supplementary_probe/official_shock_probe.json": {
+    "retained_path": "/tmp/monsoon-judge-linux-7fa0a07/official_shock_probe.json",
+    "sha256": "e7d3302482e6a66499a53e7e1eaf5188b39f79ffcd964ef03b3cb1c306c44ecb"
+  },
+  "supplementary_probe/probe_official_shocks.py": {
+    "retained_path": "/tmp/monsoon-judge-linux-7fa0a07/probe_official_shocks.py",
+    "sha256": "addae3842ffaf42b4602314532e62d11b25b710cdbf6206dcac59c43751f48fb"
+  },
+  "supplementary_probe/probe_wrapper_box_format_failure.json": {
+    "retained_path": "/tmp/monsoon-judge-linux-7fa0a07/probe_wrapper_box_format_failure.json",
+    "sha256": "8c276b67e7fe4414a975e543089243a824fc09d57ddecff8dbcb3e5af2c705d7"
+  },
+  "submission_pdf": {
+    "path": "docs/submission/Monsoon_Twin_Brief.pdf",
+    "sha256": "4ba5150d7b6cc4f055567c0899b91ca6cb852e57c098536b3ec22ce71d932342",
+    "pages": 2,
+    "tested_source": "cee273b22ab13a7a5741176fe2684cef87ff0544"
+  },
+  "bundled/official_shock_probe.json": {
+    "path": "reports/platform/track2-guidelines-20261127/official_shock_probe.json",
+    "sha256": "e7d3302482e6a66499a53e7e1eaf5188b39f79ffcd964ef03b3cb1c306c44ecb"
+  },
+  "bundled/probe_official_shocks.py": {
+    "path": "reports/platform/track2-guidelines-20261127/probe_official_shocks.py",
+    "sha256": "cbe63b986894ae3cb24a108eaa4c9b1d3cc9208915e38d394ce48ab5fb9b5136"
+  },
+  "bundled/browser_check.txt": {
+    "path": "reports/platform/track2-guidelines-20261127/browser_check.txt",
+    "sha256": "35bc3a8e9d19fa5b0b8259acbaa3570253c4605441fa50ba85b95ef72f91c44b"
+  },
+  "final_linux/summary.json": {
+    "retained_path": "/tmp/monsoon-judge-linux-cee273b/summary.json",
+    "sha256": "7f6c47325bb9c56dd9a3d44fe4afb74bda7b409907413ef99392171e62274c75"
+  },
+  "final_linux/docker-inspect.json": {
+    "retained_path": "/tmp/monsoon-judge-linux-cee273b/docker-inspect.json",
+    "sha256": "0cf420e5af39a15cb565db6261924687714f896d8d407a08ab0584eb4c40c690"
+  },
+  "final_linux/image-id.txt": {
+    "retained_path": "/tmp/monsoon-judge-linux-cee273b/image-id.txt",
+    "sha256": "dd1bd80f54d81668ecfd77e1052be48f752a0194e4823c189555f7e5d44a01b8"
+  },
+  "final_local/summary.json": {
+    "retained_path": "/tmp/monsoon-guidelines-final-cee273b/summary.json",
+    "sha256": "d9bab19ae33b5b852f7f01e0bfbfda2246c39703bb20d54a009c0bb77647bea2"
+  },
+  "final_local/tests.log": {
+    "retained_path": "/tmp/monsoon-guidelines-final-cee273b/tests.log",
+    "sha256": "056efe0c43b776ea6d3ac35aabc0b17385fe78a51f68253a2136763afc94167c"
+  },
+  "final_local/release_manifest.json": {
+    "retained_path": "/tmp/monsoon-guidelines-final-cee273b/release_manifest.json",
+    "sha256": "81045f4461f1318a6376e02efa9c5b5a9b3b63555d87a2b11f7339fb87d87587"
+  }
+}
