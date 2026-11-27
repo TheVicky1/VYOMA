@@ -1512,11 +1512,11 @@ body[data-hero-ready="true"] .aurora-hero-brand {
   background: transparent;
   border: 0;
   margin: 0;
-  padding: clamp(24px, 2.8vw, 32px) 0;
+  padding: clamp(24px, 2.8vw, 32px) 16px;
   width: 100%;
   display: grid;
   grid-template-columns: 48px 1fr 32px;
-  align-items: baseline;
+  align-items: center;
   text-align: left;
   cursor: pointer;
   color: inherit;
@@ -1638,7 +1638,7 @@ body[data-hero-ready="true"] .aurora-hero-brand {
   .faq-trigger {
     grid-template-columns: 36px 1fr 28px;
     gap: 16px;
-    padding: 22px 0;
+    padding: 22px 12px;
   }
   .faq-answer-inner {
     padding-left: 52px;
@@ -1657,7 +1657,7 @@ body[data-hero-ready="true"] .aurora-hero-brand {
   .faq-trigger {
     grid-template-columns: 28px 1fr 24px;
     gap: 12px;
-    padding: 18px 0;
+    padding: 18px 8px;
   }
   .faq-number {
     font-size: 0.82rem;
@@ -1702,11 +1702,11 @@ body[data-hero-ready="true"] .aurora-hero-brand {
     transparent 100%
   );
   text-align: center;
-  padding: clamp(64px, 7vw, 112px) 24px clamp(48px, 4.5vw, 72px);
+  padding: clamp(72px, 8.5vh, 92px) 24px clamp(12px, 1.5vh, 20px);
 }
 .atmospheric-arc {
-  width: min(100%, 1000px);
-  margin: 0 auto clamp(24px, 3vw, 48px);
+  width: min(100%, 830px);
+  margin: 0 auto 10px;
   pointer-events: none;
   user-select: none;
 }
@@ -1717,7 +1717,7 @@ body[data-hero-ready="true"] .aurora-hero-brand {
   overflow: visible;
 }
 .lunar-halo-content { position: relative; max-width: 1050px; margin-inline: auto; }
-.lunar-halo h2 { max-width: 900px; margin: 0 auto 40px; font: 700 clamp(3rem, 6vw, 6.25rem)/1.03 var(--font-display); letter-spacing: -.055em; color: var(--text-primary); text-wrap: balance; }
+.lunar-halo h2 { max-width: 820px; margin: 0 auto 20px; font: 700 clamp(2.4rem, 4.8vw, 4.4rem)/1.04 var(--font-display); letter-spacing: -.05em; color: var(--text-primary); text-wrap: balance; }
 /* ==========================================================================
    TECHNICAL EXPLORER BUTTON (EXOSAT-MATCHED ARCHITECTURAL FRAME)
    Thin charcoal/silver-gray outlines, corner crosshair ticks, vertical divider,
@@ -1742,12 +1742,13 @@ body[data-hero-ready="true"] .aurora-hero-brand {
   justify-content: center;
   margin: 0;
   padding: 0;
-  border: 1px solid var(--btn-tech-border);
+  border: 1px solid rgba(255, 255, 255, 0.22);
   border-radius: var(--btn-tech-radius, 10px);
   overflow: hidden;
-  background: var(--btn-tech-bg);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  background: rgba(255, 255, 255, 0.025);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: none;
   color: var(--btn-tech-text);
   font-family: var(--font-body, Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
   font-weight: 500;
@@ -1816,7 +1817,7 @@ body[data-hero-ready="true"] .aurora-hero-brand {
   display: block;
   width: 1px;
   align-self: stretch;
-  background: var(--btn-tech-border);
+  background: rgba(255, 255, 255, 0.22);
   transition: background-color 220ms ease;
   flex-shrink: 0;
 }
@@ -1868,13 +1869,13 @@ body[data-hero-ready="true"] .aurora-hero-brand {
 
 /* Hover interactions */
 .aurora-btn-technical:hover {
-  background: var(--btn-tech-bg-hover);
-  border-color: var(--btn-tech-border-hover);
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.36);
   color: #ffffff;
 }
 
 .aurora-btn-technical:hover .aurora-btn-divider {
-  background: var(--btn-tech-border-hover);
+  background: rgba(255, 255, 255, 0.36);
 }
 
 /* Synchronized vertical rolling transition for text and arrow together */
@@ -2087,8 +2088,11 @@ body[data-hero-ready="true"] .aurora-nav-header { visibility: visible; opacity: 
   border-radius: var(--btn-tech-radius, 10px);
   margin-left: 10px;
   gap: 0;
-  border: 1px solid var(--btn-tech-border);
-  background: var(--btn-tech-bg);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.025);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: none;
   color: var(--btn-tech-text);
   font-size: 12px;
   letter-spacing: 0.08em;
@@ -2108,8 +2112,8 @@ body[data-hero-ready="true"] .aurora-nav-header { visibility: visible; opacity: 
   height: 100%;
 }
 .aurora-nav-links .aurora-nav-explorer.aurora-btn-technical:hover {
-  background: var(--btn-tech-bg-hover);
-  border-color: var(--btn-tech-border-hover);
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.36);
   color: #ffffff;
 }
 .aurora-nav-brand:focus-visible, .aurora-nav-links a:focus-visible, .aurora-nav-explorer:focus-visible, .aurora-nav-toggle:focus-visible {
@@ -2191,9 +2195,9 @@ body[data-hero-ready="true"] .aurora-nav-header { visibility: visible; opacity: 
   box-sizing: border-box;
 
   /* Responsive typography and calibrated height for ~26-30% intentional bottom glyph cropping */
-  --aurora-wordmark-size: clamp(3.6rem, 21.8vw, 26.5rem);
-  --aurora-footer-visible-ratio: 0.52;
-  --aurora-footer-utility-space: clamp(48px, 5.5vw, 68px);
+  --aurora-wordmark-size: clamp(3.6rem, 20.5vw, 19.5rem);
+  --aurora-footer-visible-ratio: 0.60;
+  --aurora-footer-utility-space: 42px;
   height: calc(var(--aurora-wordmark-size) * var(--aurora-footer-visible-ratio) + var(--aurora-footer-utility-space));
 }
 
@@ -2284,7 +2288,7 @@ body[data-hero-ready="true"] .aurora-nav-header { visibility: visible; opacity: 
   font-weight: 900;
   font-size: var(--aurora-wordmark-size);
   line-height: 0.72;
-  letter-spacing: -0.055em;
+  letter-spacing: -0.02em;
   text-transform: uppercase;
   text-align: center;
   white-space: nowrap;
@@ -4578,12 +4582,13 @@ body[data-hero-ready="true"] .aurora-nav-header { visibility: visible; opacity: 
   }
 }
 
-/* Ensure fixed header has solid legibility over scrolling text */
+/* Reference-matched smoky translucent glass navbar */
 .aurora-nav {
-  background: rgba(8, 10, 16, 0.78) !important;
-  backdrop-filter: blur(16px) saturate(140%) !important;
-  -webkit-backdrop-filter: blur(16px) saturate(140%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  background: linear-gradient(110deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.02)), rgba(14, 12, 20, 0.34) !important;
+  backdrop-filter: blur(12px) saturate(115%) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(115%) !important;
+  border: none !important;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.16) !important;
 }
 
 /* Ensure #our-vision title has ample breathing room */
