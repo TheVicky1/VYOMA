@@ -13,7 +13,7 @@ from reportlab.lib import colors
 from reportlab.lib.enums import TA_LEFT
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
-from reportlab.platypus import Image, PageBreak, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+from reportlab.platypus import PageBreak, Paragraph, SimpleDocTemplate, Table, TableStyle
 
 
 def build(root, evidence, output, linux=None):
@@ -25,7 +25,6 @@ def build(root, evidence, output, linux=None):
     shocks = read("reports/science/c3a_shock_benchmark.json")
     if report["checkpoint_hash"] != manifest["model_hash"] or shocks["checkpoint_hash"] != manifest["model_hash"]:
         raise ValueError("Scientific reports must match the submitted checkpoint")
-    runtime = json.loads((evidence / "h1_http_smoke.json").read_text())
     acceptance = json.loads((evidence / "summary.json").read_text())
     if not acceptance["local_acceptance_passed"] or acceptance["model_hash"] != manifest["model_hash"]:
         raise ValueError("Matching local acceptance evidence is required")
@@ -95,99 +94,116 @@ def build(root, evidence, output, linux=None):
         )
         story.append(item)
 
-    para("MONSOON TWIN", "BriefTitle")
+    para("VYOMA", "BriefTitle")
     para(
-        "<b>Track 2: Multiverse of Monsoon</b><br/>Harshita Gupta and Vicky | github.com/TheVicky1/DevForge",
+        "<b>India's monsoon, with a what-if.</b> | Track 2 submission<br/>Harshita Gupta and Vicky | github.com/TheVicky1/DevForge",
         "BriefSmall",
     )
     para(
-        "An offline, learned weather simulator for India. Three observed days produce a daily forecast; a physical change to the final input creates an alternate world. Compare the resulting weather and rainfall for a selected model-grid region."
+        "VYOMA is an offline weather simulator for India. It takes three observed days, forecasts the days ahead, then lets a user change a weather condition and compare the result. The same trained model produces both forecasts; the difference shows how that model responds to the change."
     )
-    heading("1. A learned transition, not a cached forecast")
+    heading("What a user does")
     para(
-        "The submitted C3-A model is <b>MonsoonResCNN-1.0.0</b>: a residual convolutional network with 48 hidden channels and four blocks. Each step uses three days of six dynamic fields, land-sea mask, orography and seasonal phase. Its prediction slides into the next three-day context for a deterministic autoregressive rollout."
+        "<b>1. Load weather.</b> Use the bundled historical sample or upload compatible data.<br/><b>2. Change a condition.</b> Warm the Bay of Bengal, weaken Arabian Sea winds, or define a custom change.<br/><b>3. Compare the outcome.</b> Click a map region, compare original and changed forecasts, and inspect daily or accumulated rainfall."
+    )
+    heading("System architecture")
+    table(
+        [
+            ["INTERACTIVE SIMULATOR", "OFFLINE PYTHON BACKEND"],
+            [
+                "India map, region selection, weather layers and scenario controls",
+                "Validate inputs and load bundled model, transforms and static geography",
+            ],
+            [
+                "Send the same observed weather with or without a selected change",
+                "Apply the change once to the last observed day, then run the learned daily model",
+            ],
+            [
+                "Display original, scenario and difference maps; calculate regional rainfall",
+                "Return daily physical weather fields to the simulator",
+            ],
+        ],
+        [250, 273],
+    )
+    para(
+        "<b>Data flow:</b> three observed days + optional change → input checks → normalisation → daily model → physical weather fields → maps and regional rainfall.",
+        "BriefSmall",
+    )
+    heading("How the forecast works")
+    para(
+        "The submitted <b>MonsoonResCNN-1.0.0 (C3-A)</b> is a residual convolutional network with 48 hidden channels and four blocks. It uses recent weather, land/sea, terrain height and time of year to predict the next day. That prediction becomes part of the next input, and the model repeats this step for the requested forecast length."
     )
     table(
         [
-            ["Input in physical units", "Learned daily transition", "Output in physical units"],
+            ["Input", "Output", "Coverage"],
+            ["3 days × 6 weather fields", "1-14 daily forecast steps", "32 × 36 cells, 1° spacing"],
             [
-                "3 x 6 x 32 x 36\n+ last-day [sin, cos]",
-                "Add physical shock once to the last input; normalise internally; advance phase daily.",
-                "steps x 6 x 32 x 36\n1-14 daily forecast steps",
+                "Temperature; rainfall; east and north wind; pressure; column moisture",
+                "The same six fields, returned in physical units",
+                "Cell centres: 6.5-37.5°N, 65.5-100.5°E",
             ],
         ],
-        [166, 166, 191],
+        [174, 174, 175],
     )
     para(
-        "Channels: temperature (K), precipitation (mm/day), east/north 10 m wind (m/s), pressure (Pa), column moisture (kg/m2). Grid: 32 x 36 one-degree cells; centres 6.5-37.5 N, 65.5-100.5 E. Static fields, transforms and weights are bundled; no runtime data or model download.",
+        "Units: temperature K; rainfall mm/day; wind m/s; pressure Pa; column moisture kg/m². Forecast cells span roughly 100 km. Detailed satellite imagery helps navigation; it does not add forecast resolution.",
         "BriefSmall",
     )
-    heading("2. Data discipline and measured forecast quality")
+    heading("What makes a comparison meaningful")
     para(
-        "Recorded chronological partitions: training 2005-2017, validation 2018-2019, sealed test 2020-2021. Windows stay within their partition. Normalisation uses training data, with log1p precipitation. The supplied checkpoint-matched validation report covers <b>718/718 successful windows</b>; no failed windows were removed. These are recorded validation results, not hidden-judge measurements."
+        "Both runs start from identical weather. Only the chosen input change differs, and it is applied once before forecasting. A zero-change run exactly reproduced the original forecast in all 718 recorded validation windows. Regional rainfall is computed from model outputs, rather than supplied as a fixed scenario result."
     )
-    rows = [["Variable / RMSE unit", "Day 1 RMSE", "Day 4 RMSE", "Day 8 RMSE", "Day 4 skill*"]]
-    for channel, unit in [
-        ("t2m", "K"),
-        ("tp", "mm/day"),
-        ("u10", "m/s"),
-        ("v10", "m/s"),
-        ("msl", "Pa"),
-        ("tcwv", "kg/m2"),
+    story.append(PageBreak())
+    para("VYOMA / EVIDENCE", "BriefTitle")
+    heading("Training and forecast quality")
+    para(
+        "Recorded data split: <b>2005-2017 training; 2018-2019 validation; 2020-2021 sealed test.</b> Normalisation uses training data; rainfall uses a log transform. The checkpoint-matched report contains 718 successful validation windows. The sealed test was not evaluated in this audit."
+    )
+    rows = [["Weather field", "Day 4 skill*", "Day 8 skill*"]]
+    for channel, label in [
+        ("t2m", "Temperature"),
+        ("tp", "Rainfall"),
+        ("u10", "East wind"),
+        ("v10", "North wind"),
+        ("msl", "Pressure"),
+        ("tcwv", "Column moisture"),
     ]:
         rows.append(
             [
-                f"{channel} ({unit})",
-                *[f"{report['per_lead_metrics'][f'day_{day}']['lat_weighted_rmse'][channel]:.3f}" for day in (1, 4, 8)],
-                f"{report['per_lead_metrics']['day_4']['skill_vs_best'][channel] * 100:.2f}%",
+                label,
+                *[
+                    f"{report['per_lead_metrics'][f'day_{day}']['skill_vs_best'][channel] * 100:+.2f}%"
+                    for day in (4, 8)
+                ],
             ]
         )
-    table(rows, [147, 94, 94, 94, 94])
+    table(rows, [243, 140, 140])
     para(
-        "*Latitude-weighted RMSE skill against the better of persistence and climatology; positive is better. Heavy-rain CSI at 10 mm/day: day 1 <b>0.521</b>, day 4 <b>0.345</b>, day 8 <b>0.307</b>. Day-4 recorded skill beats persistence in all six channels. The sealed test and hidden windows were not evaluated in this audit.",
+        "*Reduction in latitude-weighted forecast error against the better of persistence (repeat the last day) and seasonal climatology. Positive is better. Day 4 beats persistence in all six fields; by day 8, temperature, rainfall and moisture fall below the better baseline. Heavy-rain detection CSI (10 mm/day; higher is better): 0.521 on day 1, 0.345 on day 4, 0.307 on day 8.",
         "BriefSmall",
     )
-    heading("3. Honest limits")
+    heading("Does the model respond to weather changes?")
     para(
-        "Day-8 temperature, rainfall and column-moisture skill fall below the better baseline. Rainfall can lose small-scale structure. A high-resolution surface image does not increase the one-degree forecast resolution. Validation performance is not a guarantee of hidden qualification, real-world causality, flood depth, crop yield or cyclone-track accuracy."
+        "Bay warming adds 3 K to air temperature and 15% to column moisture. Arabian wind weakening reduces winds by 40%. The recorded checks measure whether a response begins near the changed area, spreads outward and stays within the stability threshold."
     )
-    para("Model SHA-256: " + manifest["model_hash"], "BriefSmall")
-    story.append(PageBreak())
-    para("DYNAMICS & DELIVERY", "BriefTitle")
-    heading("4. Counterfactuals are tested, including failures")
+    rows = [["Change / 718 windows", "Local response", "Spreads outward", "Stable (≤5 std)"]]
+    for name, label in [("warm_ocean_bay", "Bay warming"), ("monsoon_stall_arabian", "Arabian winds")]:
+        counts = shocks["shock_diagnostics"][name]["pass_counts"]
+        rows.append([label, str(counts["localized"]), str(counts["propagates"]), str(counts["stable"])])
+    table(rows, [190, 111, 111, 111])
     para(
-        "Official shocks change Bay temperature/moisture (+3 K, +15%) or Arabian Sea winds (-40%), once before the rollout. The original input remains intact. On the 718-window validation report, zero perturbation exactly matches the unperturbed forecast in <b>718/718</b> cases."
-    )
-    rows = [["Validation shock", "Nonzero / localised", "Outward propagation", "Stable <= 5 std", "All checks"]]
-    for name, title in [("warm_ocean_bay", "Bay warming"), ("monsoon_stall_arabian", "Arabian wind stall")]:
-        d = shocks["shock_diagnostics"][name]["pass_counts"]
-        rows.append(
-            [
-                title,
-                f"{d['nonzero']}/718; {d['localized']}/718",
-                f"{d['propagates']}/718",
-                f"{d['stable']}/718",
-                f"{d['passed_all']}/718",
-            ]
-        )
-    table(rows, [125, 114, 104, 95, 85])
-    para(
-        "All 718 windows are physically valid for each shock, but Arabian wind propagation is a weakness; some responses exceed the 5-standard-deviation criterion. Mean day-8 spatial-variance ratios span 0.499-0.986 across channels, but rainfall meets the 0.4-2.5 range in only 41.9% of individual validation windows. Mean anti-blur scores must not be read as universal passes.",
+        "All shock outputs passed physical validity checks. Arabian wind propagation remains weak, and some responses exceed the stability threshold. Mean spatial-variance checks also hide uneven rainfall performance: only 41.9% of rainfall windows meet the specified variance range. These are model limitations, not resolved claims of realistic causality.",
         "BriefSmall",
     )
-    heading("5. Offline CPU delivery and reproducible checks")
+    heading("Runs without internet or a GPU")
     para(
-        '<font name="Courier">python serve.py --port 8000</font><br/>Root server binds 0.0.0.0. POST /health reports readiness after real-model loading/warmup. POST /simulate accepts physical JSON arrays and returns finite physical rollouts plus inference_ms. Invalid tensors are rejected; there is no silent mock fallback.'
+        '<font name="Courier">python serve.py --port 8000</font><br/><b>POST /health</b> confirms model readiness. <b>POST /simulate</b> accepts physical weather arrays, seasonal phase, forecast length and an optional change; it returns daily weather arrays and inference time. Weights, transforms and static fields are in the repository. No runtime download or substitute forecast is used.'
     )
     if sandbox:
         timing = sandbox["ten_step_timing"]
         para(
-            f"<b>Linux sandbox rehearsal passed:</b> four-CPU quota, 6 GB memory cap, no GPU, network disabled, non-root execution and read-only repository/root filesystem. Full HTTP 10-day calls: n={timing['samples']}, p95={timing['p95_s']:.3f} s, maximum={timing['max_s']:.3f} s. Peak container memory: {int(sandbox['memory_peak_bytes']) / 1024**2:.0f} MiB. Linux amd64 was emulated on Apple Silicon; judge hardware and hidden-request timing remain unmeasured."
-        )
-    else:
-        ten = max(x["wall_ms"] for x in runtime["requests"] if x["steps"] == 10)
-        para(
-            f"<b>Local measured HTTP:</b> 10-day forecast {ten:.1f} ms maximum in the local macOS smoke; 14-day request also under 5 s. Four Torch threads are configured. Exact constrained Linux/offline rehearsal remains unverified; local timings do not prove the judge sandbox limit."
+            f"<b>Measured Linux rehearsal:</b> 4 CPUs, 6 GB RAM cap, no GPU or network, read-only repository. Across {timing['samples']} ten-day HTTP calls, the slowest took <b>{timing['max_s']:.3f} s</b>; peak container memory was <b>{int(sandbox['memory_peak_bytes']) / 1024**2:.0f} MiB</b>. This used x86 Linux emulation on Apple Silicon, not judge hardware.",
+            "BriefSmall",
         )
     test_summary = re.search(
         r"(\d+) passed, (\d+) skipped[^\n]*?(\d+) subtests passed", (evidence / "tests.log").read_text()
@@ -196,28 +212,16 @@ def build(root, evidence, output, linux=None):
         raise ValueError("Expected actual pytest counts in the acceptance transcript")
     passed, skipped, subtests = test_summary.groups()
     para(
-        f"Official schema validator: passed. Official repo scan: <b>15/15, no flags</b>. Fresh source export, artifact hashes, dependencies, lint, HTTP and genuine-model browser workflows passed. Tests: {passed} passed, {skipped} skipped, {subtests} subtests passed; skips are not qualification evidence.",
+        f"<b>Verification:</b> {passed} tests passed, {skipped} skipped, {subtests} subtests passed. Official API validator passed; repository scanner scored 15/15 with no flags. Browser checks covered real inference, map selection, scenarios, uploads and replay. Hidden requests and the final competition score remain unmeasured.",
         "BriefSmall",
     )
-    heading("6. A clear desk-review workflow")
+    heading("Scope")
     para(
-        "Load sample or compatible three-day data; select a region and intervention; run the scenario. Inspect original/scenario/difference maps on a shared scale, play actual forecast days, and read area-weighted regional rainfall. Custom changes use the same engine. Replay export records inputs and model identity; import recomputes outputs."
+        "VYOMA supports coarse regional weather comparisons. It does not predict flood depth, dam inflow, crop yield or street-level warnings. Soil and sector indicators are illustrative summaries, not separately trained impact models.",
+        "BriefSmall",
     )
-    screenshot = evidence / "dashboard-explorer.png"
-    if screenshot.exists():
-        from reportlab.lib.utils import ImageReader
-
-        width, height = ImageReader(str(screenshot)).getSize()
-        h = min(150, 523 * height / width)
-        w = h * width / height
-        story.append(Image(str(screenshot), width=w, height=h, hAlign="LEFT"))
-        story.append(Spacer(1, 4))
-        para(
-            "Real local inference capture. Satellite/terrain/climate basemaps are static references; the model weather grid is unchanged.",
-            "BriefSmall",
-        )
     para(
-        "Evidence: reports/science/c3a_val_benchmark.json and c3a_shock_benchmark.json; docs/science/USE_CASE_LIMITATIONS.md. Original code: MIT. Map credits: NASA Earth Observatory; Natural Earth (public domain); Beck et al. (2023), CC BY 4.0, doi:10.1038/s41597-023-02549-6. Dataset provenance and third-party notices are retained in the repository.",
+        "Sources: reports/science/c3a_val_benchmark.json; c3a_shock_benchmark.json; reports/platform/track2-guidelines-20261127/. Code: MIT. Map references: NASA Earth Observatory, Natural Earth and Beck et al. (2023), CC BY 4.0, doi:10.1038/s41597-023-02549-6.",
         "BriefSmall",
     )
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -225,7 +229,7 @@ def build(root, evidence, output, linux=None):
     def footer(canvas, doc):
         canvas.setFont("Helvetica", 7.2)
         canvas.setFillColor(colors.HexColor("#466477"))
-        canvas.drawString(36, 22, "MONSOON TWIN | recorded evidence; hidden qualification not claimed")
+        canvas.drawString(36, 22, "VYOMA | Track 2 submission")
         canvas.drawRightString(A4[0] - 36, 22, f"{doc.page} / 2")
 
     with tempfile.TemporaryDirectory(dir=output.parent, prefix=".brief-") as temporary:
@@ -237,7 +241,7 @@ def build(root, evidence, output, linux=None):
             rightMargin=36,
             topMargin=30,
             bottomMargin=35,
-            title="Monsoon Twin - Track 2 Submission Brief",
+            title="VYOMA - Track 2 Submission Brief",
             author="Harshita Gupta and Vicky",
         ).build(story, onFirstPage=footer, onLaterPages=footer)
         if len(PdfReader(candidate).pages) != 2:
