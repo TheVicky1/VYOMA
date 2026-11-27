@@ -1,0 +1,36 @@
+{
+  "scope": "Direct ClimateEngine.rollout() CPU timings on local host; excludes HTTP serialization/network overhead and does not substitute for constrained 4-core/6-GB Linux Docker rehearsal.",
+  "model_name": "MonsoonResCNN-1.0.0",
+  "checkpoint_hash": "502956977a1bce67be2c512b5886c8c907b439dd57f86cd0926345622a55dde8",
+  "hardware": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "machine": "AMD64",
+    "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+    "logical_cpu_count": 28,
+    "python_version": "3.12.10",
+    "torch_version": "2.15.0+cpu",
+    "torch_num_threads": 4,
+    "torch_num_interop_threads": 1
+  },
+  "cold_load_ms": 11.3556,
+  "peak_rss_bytes": 223297536,
+  "peak_rss_mib": 212.95,
+  "horizons": {
+    "steps_10": {
+      "samples": 30,
+      "p50_ms": 22.0593,
+      "p95_ms": 23.106765,
+      "max_ms": 23.3284,
+      "mean_ms": 22.0378,
+      "min_ms": 20.6216
+    },
+    "steps_14": {
+      "samples": 30,
+      "p50_ms": 30.65315,
+      "p95_ms": 32.312155,
+      "max_ms": 33.608,
+      "mean_ms": 30.847890000000003,
+      "min_ms": 29.8133
+    }
+  }
+}
