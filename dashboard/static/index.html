@@ -66,6 +66,12 @@
         <div class="section-kicker"><span id="step-2-badge" class="step-number">2</span> What-If</div>
         <span id="step-2-state" class="step-pill">Waiting</span>
       </div>
+      <div class="playbook-grid" role="group" aria-label="Real-world playbooks">
+        <button type="button" class="playbook-btn" data-playbook="kharif" onclick="applyPlaybook('kharif')">Kharif Sowing</button>
+        <button type="button" class="playbook-btn" data-playbook="reservoir" onclick="applyPlaybook('reservoir')">Dam Dispatch</button>
+        <button type="button" class="playbook-btn" data-playbook="cyclone" onclick="applyPlaybook('cyclone')">Coastal Deluge</button>
+        <button type="button" class="playbook-btn" data-playbook="wind" onclick="applyPlaybook('wind')">Wind Corridor</button>
+      </div>
       <div class="field-pair">
         <div>
           <label for="location-select">Region</label>
@@ -89,6 +95,7 @@
 
       <button id="run-whatif" class="button primary full run-sim-btn" onclick="applyIntervention()" aria-label="Run what-if" data-needs-forecast>Run simulation <span aria-hidden="true">→</span></button>
       <p id="run-help" class="micro sr-only">Load weather in Step 1 first.</p>
+      <p id="cpu-telemetry" class="micro cpu-telemetry" hidden></p>
 
       <details class="technical-details"><summary>Name, rerun &amp; reset</summary><label for="scenario-name">Scenario name</label><input id="scenario-name" value="Bay warming" maxlength="100"><p id="run-state" class="micro">No scenario run yet.</p><button class="button secondary compact" onclick="rerunSelected()" data-needs-forecast>Rerun saved scenario</button><button class="text-button" onclick="resetIntervention()">Reset to no change</button></details>
     </section>
@@ -203,6 +210,24 @@
       <div class="impact-bottom">
         <article class="card insight-card"><h3>Forecast Patterns</h3><div id="impact-heavy">No current result.</div><div id="impact-indicators" class="muted small">Low rain: below 1 mm/day. Heavy rain: above 10 mm/day.</div></article>
         <article class="card insight-card"><h3>Scientific Interpretation</h3><ul class="insight-bullets"><li><strong>Spatial weighting:</strong> Rainfall is averaged across selected 1° model cells using cosine-latitude area weights.</li><li><strong>Scope:</strong> Daily model-grid averages for scenario comparison; not localized flood depth or official warnings.</li></ul></article>
+      </div>
+      <div class="domain-insights-grid" aria-label="Sector decision support">
+        <article class="card insight-card domain-card">
+          <div class="domain-head"><h3>Kharif Sowing &amp; Moisture</h3><span id="agri-badge" class="domain-badge">—</span></div>
+          <div id="domain-agri" class="domain-body"><p class="muted small">Load a forecast to assess root-zone moisture and dry-spell risk.</p></div>
+        </article>
+        <article class="card insight-card domain-card">
+          <div class="domain-head"><h3>Reservoir &amp; Dam Dispatch</h3><span id="dam-badge" class="domain-badge">—</span></div>
+          <div id="domain-reservoir" class="domain-body"><p class="muted small">Load a forecast to inspect catchment peak inflow and heavy-rain days.</p></div>
+        </article>
+        <article class="card insight-card domain-card">
+          <div class="domain-head"><h3>Coastal Deluge (&gt;100 mm)</h3><span id="deluge-badge" class="domain-badge">—</span></div>
+          <div id="domain-deluge" class="domain-body"><p class="muted small">Load a forecast to scan grid cells crossing extreme rainfall thresholds.</p></div>
+        </article>
+        <article class="card insight-card domain-card">
+          <div class="domain-head"><h3>Wind Energy Corridor</h3><span id="wind-badge" class="domain-badge">—</span></div>
+          <div id="domain-wind" class="domain-body"><p class="muted small">Load a forecast to track 10m wind speeds and lull windows.</p></div>
+        </article>
       </div>
       <details class="card soil-details"><summary>Soil-water proxy (illustrative)</summary><div id="soil-proxy-output" class="soil-proxy-body"><p class="micro">Load a forecast to calculate the proxy.</p></div></details>
     </section>
