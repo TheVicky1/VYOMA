@@ -3533,3 +3533,111 @@ dialog::backdrop { background: rgba(47, 79, 102, .35); -webkit-backdrop-filter: 
   border-radius: 8px;
   cursor: pointer;
 }
+
+/* ==========================================================================
+   DOMAIN PLAYBOOKS, CPU TELEMETRY & SECTOR INSIGHT CARDS
+   ========================================================================== */
+
+.playbook-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+  margin-bottom: 6px;
+}
+
+.playbook-btn {
+  height: 27px;
+  padding: 0 6px;
+  border-radius: 7px;
+  background: #f2f7fb;
+  border: 1px solid #cfe0ec;
+  color: #164866;
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: background 150ms var(--ease), border-color 150ms var(--ease);
+}
+
+.playbook-btn:hover:not(:disabled) {
+  background: #e2eff8;
+  border-color: #93bed9;
+}
+
+.playbook-btn.active {
+  background: #dff0fa;
+  border-color: #216d96;
+  color: #0b2233;
+  font-weight: 700;
+}
+
+.cpu-telemetry {
+  margin: 5px 0 0;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: #edf7f2;
+  color: #145c3c;
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.domain-insights-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.domain-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.domain-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.domain-head h3 {
+  margin-bottom: 0 !important;
+}
+
+.domain-badge {
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #edf4f9;
+  color: #35566d;
+  white-space: nowrap;
+}
+
+.domain-badge.ok {
+  background: #e3f5ed;
+  color: #146342;
+}
+
+.domain-badge.warn {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.domain-note {
+  font-size: 12px !important;
+  color: #4a687d !important;
+  margin-top: 8px !important;
+}
+
+@media (max-width: 900px) {
+  .domain-insights-grid {
+    grid-template-columns: 1fr;
+  }
+}
