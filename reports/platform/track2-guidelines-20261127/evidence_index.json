@@ -44,8 +44,8 @@
     "sha256": "8c276b67e7fe4414a975e543089243a824fc09d57ddecff8dbcb3e5af2c705d7"
   },
   "submission_pdf": {
-    "path": "docs/submission/Monsoon_Twin_Brief.pdf",
-    "sha256": "4ba5150d7b6cc4f055567c0899b91ca6cb852e57c098536b3ec22ce71d932342",
+    "path": "docs/submission/VYOMA_Brief.pdf",
+    "sha256": "49e5689646c51f4dddd23f785476205f4f49fa087ca9290db5f350880a3c9298",
     "pages": 2,
     "tested_source": "cee273b22ab13a7a5741176fe2684cef87ff0544"
   },

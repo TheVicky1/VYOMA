@@ -2,7 +2,7 @@
 
 ## Decision
 
-The production engine satisfies the tested API, bundled-artifact and offline CPU requirements. The previously missing successful constrained Linux rehearsal has now passed. A standalone, exactly two-page submission PDF has been prepared as `docs/submission/Monsoon_Twin_Brief.pdf` and visually inspected.
+The production engine satisfies the tested API, bundled-artifact and offline CPU requirements. The previously missing successful constrained Linux rehearsal has now passed. A standalone, exactly two-page submission PDF has been prepared as `docs/submission/VYOMA_Brief.pdf` and visually inspected.
 
 This is **execution compliance**, not a guarantee of a top-10 finish or hidden qualification. Recorded forecast and shock diagnostics expose material scientific weaknesses below. The remaining external action is to submit the public repository and the PDF before the organizer's hard cutoff. The user confirmed that a PDF is required; the exact cutoff date/timezone and portal receipt have not been independently verified.
 
@@ -30,7 +30,7 @@ Authority: the supplied organizer summary and [the official R1 contract](https:/
 | Each scored request below 5 seconds | PASS on measured requests | Eleven 10-day Linux HTTP requests: p50 0.339980 s; p95 0.373719 s; max 0.388225 s. One-day 0.090204 s; 14-day 0.357769 s. Timings include HTTP encode/decode/validation, not just a model forward pass. Unknown hidden inputs/hardware are not measured. |
 | Responses below 80 MB; no redirects | PASS | Ten-day body about 1,228,286 bytes; 14-day about 1,719,413 bytes. Redirect and trailing-slash behaviour checked by HTTP tests. |
 | Offline sandbox / read-only repo | PASS | Linux amd64 on Apple Silicon emulation; network none, non-root UID 10001, read-only rootfs and repo, writable temporary evidence path. Write-denial and network probes passed. Exact host is disclosed; this is not native judge-hardware certification. |
-| Exactly two-page brief PDF | PREPARED | `Monsoon_Twin_Brief.pdf`, two pages verified by pypdf and visually rendered. Uses matching reports, real UI capture and measured Linux evidence; no draft watermark or invented hidden scores. The user must upload the PDF to the required submission destination. |
+| Exactly two-page brief PDF | PREPARED | `VYOMA_Brief.pdf`, two pages verified by pypdf and visually rendered. Uses matching reports, real UI capture and measured Linux evidence; no draft watermark or invented hidden scores. The user must upload the PDF to the required submission destination. |
 | Deadline 10 AM; later pushes do not count | EXTERNAL ACTION | Treat as a hard freeze. Push/merge any intended submission changes and upload the PDF before the organizer's cutoff. A local file, local commit, running server or open PR is not a portal submission confirmation. No portal receipt is claimed. |
 
 ## Fresh checks performed
@@ -113,7 +113,7 @@ No engine/science ownership files were modified to conceal failures or manufactu
 
 ## Brief — 15 points
 
-The earlier PDF was exactly two pages but marked DRAFT, used an older UI capture and described uncompleted release gates. A separate `Monsoon_Twin_Brief.pdf` now explains:
+The earlier PDF was exactly two pages but marked DRAFT, used an older UI capture and described uncompleted release gates. A separate `VYOMA_Brief.pdf` now explains:
 
 1. Learned transition, physical tensor contract, recursive rollout and local artifacts.
 2. Chronological split provenance, six-channel RMSE/skill and heavy-rain CSI.

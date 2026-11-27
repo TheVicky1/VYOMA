@@ -56,6 +56,23 @@
 ---
 
 <div align="center">
+  <h2 id="track-2-compliance">Track 2 Judge &amp; Sandbox Compliance</h2>
+</div>
+
+Fresh execution checks and a constrained Linux rehearsal are recorded below. The separate PDF is prepared; portal submission, deadline confirmation and hidden qualification remain separate actions. See the [complete compliance audit](docs/submission/TRACK2_COMPLIANCE_AUDIT.md).
+
+| Requirement | Status | Implementation / Evidence |
+| --- | --- | --- |
+| **Root `serve.py` Entrypoint** | ✅ Verified | [`serve.py`](serve.py) sits at the repository root (`python serve.py --port 8000`) and loads `MonsoonResCNN-1.0.0` via [`inference/engine.py`](inference/engine.py). |
+| **API Contract Endpoints** | ✅ Verified | Implements `POST /health` (and `GET /health`), `POST /simulate`, and `GET /metadata` matching the official contract. |
+| **Plain Git Weights (No LFS)** | ✅ Verified | `checkpoints/model.pt` is committed directly as a binary file ([`.gitattributes`](.gitattributes): `*.pt binary`, no `filter=lfs`). |
+| **Offline / Zero Downloads** | ✅ Verified | All model weights, static fields, and transforms load locally from `checkpoints/` with SHA-256 integrity checks. |
+| **CPU / Memory Sandbox Budget** | ✅ Constrained Linux pass | Four-CPU quota, strict 6 GB cap, network none, read-only repo, no GPU. Eleven 10-day HTTP calls: max `0.388226 s`; peak container memory `934 MiB`. Linux amd64 emulated on Apple Silicon; [actual evidence](reports/platform/track2-guidelines-20261127/final_linux_summary.json). A supplementary eight-call sample/shock probe stayed under `0.342 s`; these are not hidden-window timings. |
+| **2-Page Brief PDF** | ✅ Prepared | [Download the separate submission PDF](docs/submission/VYOMA_Brief.pdf) ([editable doc source](docs/submission/VYOMA_Project_Brief.md)). Two pages rendered and verified; upload it separately before the organizer deadline. |
+
+---
+
+<div align="center">
   <h2 id="system-architecture">System Architecture</h2>
 </div>
 
@@ -305,6 +322,19 @@ python scripts/science/evaluate_use_case_shocks.py
 - **Coarse `1° × 1°` (~111 km) Resolution:** Grid-box daily averages (land + ocean blended along coasts); not farm-plot or district flood-depth forecasts.
 - **Soil-Water Proxy:** `150 mm` single-layer bucket with fixed `4 mm/day` ET indicates relative dry-spell stress, not crop yield.
 - **10 m Surface Wind:** `u10`/`v10` are `10 m` surface winds, whereas utility turbines operate at `80-120 m` hub heights.
+
+### 4. Submission & Technical Reference Index
+| Document | Description |
+| --- | --- |
+| 📄 [**Submission Brief (2-page PDF)**](docs/submission/VYOMA_Brief.pdf) | 2-page technical brief for Track 2 review ([editable source](docs/submission/VYOMA_Project_Brief.md)) |
+| 🔎 [**Track 2 Compliance Audit**](docs/submission/TRACK2_COMPLIANCE_AUDIT.md) | Verified gates, sandbox evidence, scoring risks and final submission actions |
+| 📊 [**CPU Benchmarks**](docs/science/CPU_BENCHMARKS.md) | 4-thread CPU latency, cold load, and peak RSS profile |
+| 🧭 [**Use-Case Scientific Limitations**](docs/science/USE_CASE_LIMITATIONS.md) | Resolution, counterfactual scope, soil-water bucket, and 10m wind guardrails |
+| 🧪 [**Use-Case Shock Report**](reports/science/use_case_shocks.json) | 4 counterfactual intervention measurements & 14-day stability results |
+| 🔬 [**Official C3-A Shock Report**](reports/science/c3a_shock_benchmark.json) | V4-B shock causality benchmark + `use_case_interventions` |
+| 🚀 [**Release Runbook**](docs/submission/RELEASE_RUNBOOK.md) | Release preparation, acceptance checks, and clean checkout workflow |
+| ✅ [**Submission Checklist**](docs/submission/CHECKLIST.md) | Pre-submission verification checklist |
+| 🐳 [**Linux Docker Rehearsal**](docs/product/VICKY_DOCKER_REHEARSAL.md) | Constrained `4 CPU / 6 GB RAM` offline container rehearsal guide |
 
 ---
 
