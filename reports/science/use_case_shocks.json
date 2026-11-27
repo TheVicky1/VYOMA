@@ -278,9 +278,16 @@
       "arabian_pressure_anomaly": {
         "western_ghats_mumbai_14d": {
           "tp_cum_delta_mm": -17.292266845703125,
-          "heavy_rain_days_base": 14,
-          "heavy_rain_days_pert": 14,
-          "heavy_rain_days_shift": 0
+          "regional_mean_heavy_rain_days_base": 14,
+          "regional_mean_heavy_rain_days_pert": 14,
+          "regional_mean_heavy_rain_days_shift": 0,
+          "grid_cell_heavy_rain_exceedances_base": 234,
+          "grid_cell_heavy_rain_exceedances_pert": 234,
+          "grid_cell_heavy_rain_exceedances_shift": 0,
+          "heavy_rain_day_definitions": {
+            "regional_mean": "Days in 14-day window where spatial-mean tp across Western Ghats mask > 10.0 mm/day",
+            "grid_cell_exceedances": "Total (day, grid_cell) pairs in 14-day window within Western Ghats mask where cell tp > 10.0 mm/day"
+          }
         }
       },
       "bay_pressure_anomaly": {
@@ -365,8 +372,11 @@
   },
   "val_summary": {
     "split": "val",
+    "analysis_scope": "sampled_validation_subset",
     "windows_evaluated": 72,
+    "total_available_val_windows": 714,
     "window_stride": 10,
+    "sampling_note": "Sampled validation analysis evaluating 72 strided windows (window_stride=10) out of 714 available val windows; exploratory sensitivity evidence, not an exhaustive full-validation-split qualification.",
     "sealed_test_untouched": true,
     "all_14d_rollouts_physically_stable": true,
     "means": {
@@ -377,7 +387,8 @@
       },
       "arabian_pressure_anomaly": {
         "wg_14d_tp_cum_delta": 9.348099633637402,
-        "wg_14d_heavy_days_shift": 0.4444444444444444
+        "wg_14d_regional_mean_heavy_days_shift": 0.4444444444444444,
+        "wg_14d_grid_cell_heavy_exceedances_shift": 9.125
       },
       "bay_pressure_anomaly": {
         "bay_14d_extreme_cells_shift": -0.09722222222222222,

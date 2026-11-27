@@ -25,7 +25,9 @@ These guardrails apply across all five Monsoon Twin use cases so neither the Mod
 - Wind-speed magnitude ($\sqrt{u_{10}^2 + v_{10}^2}$) drops over Tamil Nadu (`8–13°N, 76–80°E`) and Gujarat (`20–24°N, 68–73°E`) measure surface-layer sensitivity only, not turbine power curves or MWh generation guarantees.
 
 ## 5. Validation Partition & Horizon Scope
-- Held-out quantitative skill/RMSE/CSI and V4-B shock benchmarks were evaluated strictly on the **2018–2019 `val` split** (`718` windows; `split_dates_sha256 = 86bb7cd13692cd582d520c2dfe461969ffd4df0d45f47ee60c1a3dbd2e5e0a0f`).
+- Held-out quantitative skill/RMSE/CSI and official V4-B shock benchmarks were evaluated across all `718` windows of the **2018–2019 `val` split** (`split_dates_sha256 = 86bb7cd13692cd582d520c2dfe461969ffd4df0d45f47ee60c1a3dbd2e5e0a0f`).
+- The supplementary 14-day counterfactual sensitivity summary (`use_case_interventions.val_summary`) evaluates a **sampled validation subset** (`72` windows at `window_stride=10` out of `718` available `val` windows) and is exploratory sensitivity evidence rather than an exhaustive full-validation-split qualification.
+- For Western Ghats coastal heavy-rain shifts (`> 10 mm/day`), the report explicitly separates **regional-mean heavy-rain days** (days where spatial-mean `tp` over the mask exceeds `10 mm/day`) from **grid-cell heavy-rain exceedances** (total `(day, cell)` pairs exceeding `10 mm/day`).
 - The **2020–2021 `test` split** remains sealed and untouched.
 - Free-running `10`-day and `14`-day rollouts are verified for finiteness, determinism, and documented physical bounds (`tp >= 0`, `tcwv >= 0`, `t2m ∈ [233.15, 333.15] K`); extended-lead (`Day 8–14`) forecast skill can be negative relative to persistence/climatology and is reported transparently without clamping.
 

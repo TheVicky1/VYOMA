@@ -186,6 +186,11 @@ def _measure_case_pair(
     base_cum14 = base_14[:, TP_INDEX].sum(axis=0)
     pert_cum14 = pert_14[:, TP_INDEX].sum(axis=0)
 
+    base_wg_reg_days = int((base_14[:, TP_INDEX, m_wg].mean(axis=1) > 10.0).sum())
+    pert_wg_reg_days = int((pert_14[:, TP_INDEX, m_wg].mean(axis=1) > 10.0).sum())
+    base_wg_cell_days = int((base_14[:, TP_INDEX, m_wg] > 10.0).sum())
+    pert_wg_cell_days = int((pert_14[:, TP_INDEX, m_wg] > 10.0).sum())
+
     return {
         "central_india_10d": {
             "tp_mean_delta_mm_day": float((pert_14[:10, TP_INDEX, m_ci] - base_14[:10, TP_INDEX, m_ci]).mean()),
@@ -201,12 +206,18 @@ def _measure_case_pair(
         },
         "western_ghats_mumbai_14d": {
             "tp_cum_delta_mm": float(pert_cum14[m_wg].mean() - base_cum14[m_wg].mean()),
-            "heavy_rain_days_base": int((base_14[:, TP_INDEX, m_wg].mean(axis=1) > 10.0).sum()),
-            "heavy_rain_days_pert": int((pert_14[:, TP_INDEX, m_wg].mean(axis=1) > 10.0).sum()),
-            "heavy_rain_days_shift": int(
-                (pert_14[:, TP_INDEX, m_wg].mean(axis=1) > 10.0).sum()
-                - (base_14[:, TP_INDEX, m_wg].mean(axis=1) > 10.0).sum()
-            ),
+            "regional_mean_heavy_rain_days_base": base_wg_reg_days,
+            "regional_mean_heavy_rain_days_pert": pert_wg_reg_days,
+            "regional_mean_heavy_rain_days_shift": int(pert_wg_reg_days - base_wg_reg_days),
+            "grid_cell_heavy_rain_exceedances_base": base_wg_cell_days,
+            "grid_cell_heavy_rain_exceedances_pert": pert_wg_cell_days,
+            "grid_cell_heavy_rain_exceedances_shift": int(pert_wg_cell_days - base_wg_cell_days),
+            "heavy_rain_day_definitions": {
+                "regional_mean": "Days in 14-day window where spatial-mean tp across Western Ghats mask > 10.0 mm/day",
+                "grid_cell_exceedances": (
+                    "Total (day, grid_cell) pairs in 14-day window within Western Ghats mask where cell tp > 10.0 mm/day"
+                ),
+            },
         },
         "bay_coastal_14d": {
             "extreme_cells_gt100mm_base": int((base_cum14[m_bc] > 100.0).sum()),
@@ -264,7 +275,8 @@ def evaluate_use_case_shocks(
     val_summary: dict[str, Any] | None = None
     if nc_path is not None and nc_path.is_file() and splits_cfg is not None:
         dataset = load_eval_dataset(nc_path, splits_cfg)
-        windows = build_eval_windows(dataset, "val", history_days=3, horizon_days=14)[::window_stride]
+        all_windows = build_eval_windows(dataset, "val", history_days=3, horizon_days=14)
+        windows = all_windows[::window_stride]
         agg: dict[str, list[dict[str, float]]] = {k: [] for k in deltas}
         val_all_stable = True
         for start_idx, _ in windows:
@@ -286,9 +298,11 @@ def evaluate_use_case_shocks(
                         "ci_14d_tcwv_delta": m["central_india_14d"]["tcwv_mean_delta_kg_m2"],
                     })
                 elif name == "arabian_pressure_anomaly":
+                    wg = m["western_ghats_mumbai_14d"]
                     agg[name].append({
-                        "wg_14d_tp_cum_delta": m["western_ghats_mumbai_14d"]["tp_cum_delta_mm"],
-                        "wg_14d_heavy_days_shift": float(m["western_ghats_mumbai_14d"]["heavy_rain_days_shift"]),
+                        "wg_14d_tp_cum_delta": wg["tp_cum_delta_mm"],
+                        "wg_14d_regional_mean_heavy_days_shift": float(wg["regional_mean_heavy_rain_days_shift"]),
+                        "wg_14d_grid_cell_heavy_exceedances_shift": float(wg["grid_cell_heavy_rain_exceedances_shift"]),
                     })
                 elif name == "bay_pressure_anomaly":
                     agg[name].append({
@@ -303,8 +317,15 @@ def evaluate_use_case_shocks(
 
         val_summary = {
             "split": "val",
+            "analysis_scope": "sampled_validation_subset",
             "windows_evaluated": len(windows),
+            "total_available_val_windows": len(all_windows),
             "window_stride": int(window_stride),
+            "sampling_note": (
+                f"Sampled validation analysis evaluating {len(windows)} strided windows "
+                f"(window_stride={int(window_stride)}) out of {len(all_windows)} available val windows; "
+                "exploratory sensitivity evidence, not an exhaustive full-validation-split qualification."
+            ),
             "sealed_test_untouched": True,
             "all_14d_rollouts_physically_stable": val_all_stable,
             "means": {

@@ -104,4 +104,10 @@ def test_c3a_shock_report_schema_and_use_case_evidence():
         "bay_pressure_anomaly",
         "arabian_wind_stall",
     }
+    wg = uc["demo_sample_14d"]["results"]["arabian_pressure_anomaly"]["western_ghats_mumbai_14d"]
+    assert "regional_mean_heavy_rain_days_shift" in wg
+    assert "grid_cell_heavy_rain_exceedances_shift" in wg
+    assert "heavy_rain_day_definitions" in wg
+    if uc.get("val_summary") is not None:
+        assert uc["val_summary"]["analysis_scope"] == "sampled_validation_subset"
 
