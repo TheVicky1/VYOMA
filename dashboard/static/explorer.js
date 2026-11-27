@@ -30,7 +30,27 @@ function updateControls(){
   document.querySelectorAll('button,input,select').forEach(el=>{el.disabled=busy;});
   document.querySelectorAll('[data-needs-forecast]').forEach(el=>{el.disabled=busy||!activeRolloutPrime;});
   $('day-slider').disabled=busy||!activeRolloutPrime;$('compare-day').disabled=busy||!activeRolloutPrime;
-  $('run-help').textContent=!activeRolloutPrime?'Load weather first.':activeRolloutAlt?'Result saved. Run again to update.':'Ready to run.';
+  $('run-help').textContent=!activeRolloutPrime?'Load weather in Step 1 first.':activeRolloutAlt?'Simulation complete. Inspect outputs or animate below.':'Ready — click Run simulation to compute scenario.';
+  const s1=$('step-1-card'),s2=$('step-2-card'),s3=$('step-3-card');
+  if(s1&&s2&&s3){
+    const hasPrime=!!activeRolloutPrime,hasAlt=!!activeRolloutAlt;
+    s1.classList.toggle('is-done',hasPrime);s1.classList.toggle('is-active',!hasPrime);
+    s2.classList.toggle('is-done',hasAlt);s2.classList.toggle('is-active',hasPrime&&!hasAlt);
+    s3.classList.toggle('is-done',hasAlt);s3.classList.toggle('is-active',hasPrime&&!hasAlt);
+    $('step-1-badge').textContent='1';$('step-1-state').textContent=hasPrime?'Loaded':'Required';
+    $('step-2-badge').textContent='2';$('step-2-state').textContent=hasAlt?'Complete':hasPrime?'Ready':'Waiting';
+    $('step-3-badge').textContent='3';$('step-3-state').textContent=hasAlt?'Active':hasPrime?'Ready':'Locked';
+  }
+  const wf1=$('wf-step-1'),wf2=$('wf-step-2'),wf3=$('wf-step-3');
+  if(wf1&&wf2&&wf3){
+    const hasPrime=!!activeRolloutPrime,hasAlt=!!activeRolloutAlt;
+    wf1.classList.toggle('is-done',hasPrime);wf1.classList.toggle('is-active',!hasPrime);
+    wf2.classList.toggle('is-done',hasAlt);wf2.classList.toggle('is-active',hasPrime&&!hasAlt);
+    wf3.classList.toggle('is-done',hasAlt);wf3.classList.toggle('is-active',hasPrime&&!hasAlt);
+  }
+  const cmpBtn=document.querySelector('[data-view="compare"]'),impBtn=document.querySelector('[data-view="impact"]');
+  if(cmpBtn)cmpBtn.classList.toggle('has-data',!!activeRolloutAlt);
+  if(impBtn)impBtn.classList.toggle('has-data',!!lastImpact);
   $('compare-prompt').hidden=!!activeRolloutAlt;
   $('impact-empty').hidden=!!lastImpact;
   updateZoomControls();
@@ -130,7 +150,7 @@ function regionDescription(){const b=regionBounds();return `${b.lat_min.toFixed(
 function updateRegionLabels(){
   const lat=6.5+selectedRegion.row,lon=65.5+selectedRegion.col,b=regionBounds();
   $('region-name').textContent=selectedRegion.name;$('impact-region-name').textContent=selectedRegion.name;$('region-coordinates').textContent=`Grid centre ${lat.toFixed(1)}°N, ${lon.toFixed(1)}°E`;
-  $('region-footprint').textContent=`${(b.lat_max-b.lat_min)*(b.lon_max-b.lon_min)} model cells · ${regionDescription()}. Not a city or state boundary.`;
+  $('region-footprint').textContent=`${(b.lat_max-b.lat_min)*(b.lon_max-b.lon_min)} model cells · ${regionDescription()}`;
   $('location-select').value=selectedRegion.location??'custom';
 }
 async function selectRegion(lat,lon,name,location){
@@ -158,8 +178,8 @@ async function loadImpact(){
   $('region-period').textContent=`${currentSteps}-day total · area average`;
   $('region-change').textContent=comparison?signed(comparison.delta_cumulative_mm)+' mm'+(comparison.percentage_change===null?'':` (${signed(comparison.percentage_change)}%)`):'Run a what-if to compare';
   $('impact-description').textContent=`${regionDescription()} · ${currentSteps} forecast days · latitude-weighted selected-cell mean. Original shown in teal; what-if in amber.`;
-  $('impact-heavy').textContent=`${data.impact.benchmark_heavy_days} heavy-rain days ${comparison?'in the what-if':'in the original'} (regional daily mean above 10 mm/day).`;
-  $('impact-indicators').textContent=`Longest low-rain streak: ${data.impact.longest_low_rain_streak_days} days. Longest heavy-rain streak: ${data.impact.longest_heavy_rain_streak_days} days. Daily-mean temperature above 35°C: ${data.impact.daily_mean_temperature_above_35C_days} days. These are scenario indicators, not official warnings.`;
+  renderBullets($('impact-heavy'),[[`${data.impact.benchmark_heavy_days} heavy-rain days`,`${comparison?'in the scenario':'in the baseline'} (regional daily mean > 10 mm/day)`]],'insight-bullets');
+  renderBullets($('impact-indicators'),[['Longest low-rain streak:',`${data.impact.longest_low_rain_streak_days} days`],['Longest heavy-rain streak:',`${data.impact.longest_heavy_rain_streak_days} days`],['Days above 35°C (daily mean):',`${data.impact.daily_mean_temperature_above_35C_days} days`]],'insight-bullets');
   const tbody=$('impact-timeseries-table');tbody.replaceChildren();prime.forEach((v,i)=>{const row=document.createElement('tr');for(const value of [i+1,fixed(v),comparison?fixed(alt[i]):'—',comparison?signed(alt[i]-v):'—']){const cell=document.createElement('td');cell.textContent=String(value);row.append(cell);}tbody.append(row);});
   renderSoilProxy($('soil-proxy-output'),data.impact.soil_water_proxy);
   drawRainChart();refreshPointValues();updateControls();
@@ -323,14 +343,28 @@ function renderActiveMaps(){
   $('map-legend').querySelector('.legend-gradient').style.background=`linear-gradient(90deg,${[0,.25,.5,.75,1].map(t=>colorAt(t,difference,ch)).join(',')})`;
   const common=`Common scale: ${formatMagnitude(sharedScale[0])} to ${formatMagnitude(sharedScale[1])} ${unitLabels[ch]}`;
   $('prime-stat').textContent=activeRolloutPrime?common:'Load a forecast to begin.';$('alt-stat').textContent=activeRolloutAlt?common:'Run a what-if to compare.';$('diff-stat').textContent=activeRolloutAlt?`Max |Δ|: ${formatMagnitude(max)} ${unitLabels[ch]}`:'No difference available.';
-  $('compare-scale').textContent=activeRolloutPrime?`${layerNames[ch]} · Day ${currentDay+1} · ${common}. Difference scale: ±${formatMagnitude(max)} ${unitLabels[ch]}. Solid box: inspected area; dashed amber box: saved intervention.`:'Country outlines are geographic reference. Weather appears after you load a forecast.';
+  const regionMean=(world)=>{if(!world)return null;const b=regionBounds();let sum=0,wSum=0;for(let r=0;r<32;r++)for(let c=0;c<36;c++){const lat=6.5+r,lon=65.5+c;if(lat>=b.lat_min&&lat<=b.lat_max&&lon>=b.lon_min&&lon<=b.lon_max){const w=Math.cos(lat*Math.PI/180);sum+=displayValue(world[currentDay][ch][r][c],ch)*w;wSum+=w;}}return wSum?sum/wSum:null;};
+  const pMean=regionMean(activeRolloutPrime),aMean=regionMean(activeRolloutAlt);
+  if($('cmp-val-prime'))$('cmp-val-prime').textContent=pMean!==null?`${selectedRegion.name}: ${formatMagnitude(pMean)} ${unitLabels[ch]}`:'—';
+  if($('cmp-val-alt'))$('cmp-val-alt').textContent=aMean!==null?`${selectedRegion.name}: ${formatMagnitude(aMean)} ${unitLabels[ch]}`:'Run What-If';
+  if($('cmp-val-diff'))$('cmp-val-diff').textContent=(pMean!==null&&aMean!==null)?`Δ ${signed(aMean-pMean)} ${unitLabels[ch]}`:'—';
+  const cs=$('compare-scale');
+  if(activeRolloutPrime){
+    renderBullets(cs,[['Layer & Day:',`${layerNames[ch]} · Day ${currentDay+1}`],['Common Scale:',`${formatMagnitude(sharedScale[0])} to ${formatMagnitude(sharedScale[1])} ${unitLabels[ch]}`],['Difference Scale:',`±${formatMagnitude(max)} ${unitLabels[ch]} (zero-centered)`],['Solid Blue Box:',`Inspected region (${selectedRegion.name})`],['Dashed Amber Box:','Saved intervention area']],'compare-pointers');
+  }else{
+    cs.textContent='Country outlines are geographic reference. Weather appears after you load a forecast.';
+  }
   $('compare-channel').value=String(ch);$('compare-day').max=currentSteps;$('compare-day').value=currentDay+1;$('compare-day-label').textContent=String(currentDay+1);
-  $('day-label').textContent=String(currentDay+1);$('forecast-date').textContent=forecastDate();refreshPointValues();updateRegionLabels();
+  $('day-label').textContent=String(currentDay+1);if($('day-total'))$('day-total').textContent=` / ${currentSteps}`;
+  const pct=currentSteps>1?(currentDay/(currentSteps-1))*100:100;
+  $('day-slider').style.setProperty('--yt-progress',pct+'%');
+  $('compare-day').style.setProperty('--yt-progress',pct+'%');
+  $('forecast-date').textContent=forecastDate();refreshPointValues();updateRegionLabels();
 }
 function forecastDate(){const last=currentContext?.observed_dates?.[2];if(!last)return activeRolloutPrime?`${currentSteps}-day model rollout`:'Load weather to begin';const date=new Date(last+'T00:00:00Z');date.setUTCDate(date.getUTCDate()+currentDay+1);return date.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});}
 function onDaySliderChange(value){if(!activeRolloutPrime)return;currentDay=Math.max(0,Math.min(currentSteps-1,Number(value)-1));$('day-slider').value=currentDay+1;renderActiveMaps();}
-function stopPlayback(){if(playback!==null)clearInterval(playback);playback=null;document.querySelectorAll('[data-play-forecast]').forEach(button=>{button.textContent='▶ Play';button.setAttribute('aria-label','Play forecast');button.setAttribute('aria-pressed','false');});}
-function togglePlayback(){if(!activeRolloutPrime||busy)return;if(playback!==null){stopPlayback();return;}if(currentDay>=currentSteps-1)onDaySliderChange(1);document.querySelectorAll('[data-play-forecast]').forEach(button=>{button.textContent='Ⅱ Pause';button.setAttribute('aria-label','Pause forecast');button.setAttribute('aria-pressed','true');});playback=setInterval(()=>{if(currentDay>=currentSteps-1){stopPlayback();return;}onDaySliderChange(currentDay+2);},900);}
+function stopPlayback(){if(playback!==null)clearInterval(playback);playback=null;document.querySelectorAll('[data-play-forecast]').forEach(button=>{button.textContent='▶ Play';button.setAttribute('aria-label','Play forecast');button.setAttribute('aria-pressed','false');});const sb=$('sidebar-play-btn');if(sb){sb.textContent='▶ Animate forecast';sb.setAttribute('aria-pressed','false');}}
+function togglePlayback(){if(!activeRolloutPrime||busy)return;if(playback!==null){stopPlayback();return;}if(currentDay>=currentSteps-1)onDaySliderChange(1);document.querySelectorAll('[data-play-forecast]').forEach(button=>{button.textContent='Ⅱ Pause';button.setAttribute('aria-label','Pause forecast');button.setAttribute('aria-pressed','true');});const sb=$('sidebar-play-btn');if(sb){sb.textContent='Ⅱ Pause animation';sb.setAttribute('aria-pressed','true');}playback=setInterval(()=>{if(currentDay>=currentSteps-1){stopPlayback();return;}onDaySliderChange(currentDay+2);},900);}
 function stepDay(delta){if(activeRolloutPrime)onDaySliderChange(currentDay+1+delta);}
 function canvasPoint(event){const canvas=$('canvas-main'),rect=canvas.getBoundingClientRect(),b=mapViewport(canvas);return {lon:b.west+(event.clientX-rect.left)/rect.width*(b.east-b.west),lat:b.north-(event.clientY-rect.top)/rect.height*(b.north-b.south)};}
 const insideForecast=point=>point.lon>=65&&point.lon<101&&point.lat>=6&&point.lat<38;
@@ -340,20 +374,34 @@ function mapHover(event){if(mapDrag?.moved)return;const point=canvasPoint(event)
 
 async function engineStatus(){const lbl=$('engine-label'),dot=$('engine-indicator');if(!lbl||!dot)return;try{const response=await fetch(API_BASE+'/api/health',{cache:'no-store'});const data=await response.json();lbl.textContent=data.status==='ready'?'Engine ready':data.status==='busy'?'Engine working':'Engine unavailable';dot.className='status-dot '+(data.status==='ready'?'ready':data.status==='busy'?'':'error');}catch{lbl.textContent='Engine unreachable';dot.className='status-dot error';}}
 const appendText=(parent,tag,text,className)=>{const element=document.createElement(tag);element.textContent=text;if(className)element.className=className;parent.append(element);return element;};
+function renderBullets(target,items,className){const list=document.createElement('ul');list.className=className;for(const [label,value] of items){const li=document.createElement('li');appendText(li,'strong',label);li.append(document.createTextNode(' '+value));list.append(li);}target.replaceChildren(list);}
 function compact(value,depth=0){if(depth>7)return 'Further detail available in report API';if(Array.isArray(value))return value.length>20?{record_count:value.length,note:'Detailed records available in report API'}:value.map(item=>compact(item,depth+1));if(value&&typeof value==='object')return Object.fromEntries(Object.entries(value).filter(([key])=>!key.includes('per_window')).map(([key,item])=>[key,compact(item,depth+1)]));return value;}
 async function loadMetadata(){
   try{const response=await fetch(API_BASE+'/api/metadata',{cache:'no-store'});if(!response.ok)throw Error('Model metadata unavailable.');const metadata=await response.json();$('model-badge').textContent=`Model: ${metadata.model.model_name}\n${metadata.model.model_hash}`;}
   catch(error){$('model-badge').textContent=error.message;}
   await engineStatus();
-  const panel=$('evidence-panel');panel.replaceChildren();appendText(panel,'h3','Recorded validation · selected checkpoint');
-  try{const response=await fetch(API_BASE+'/api/science-report',{cache:'no-store'});if(!response.ok)throw Error('No compatible validation report is available.');const result=await response.json(),report=result.report;appendText(panel,'p',`${result.kind} · ${result.source}\nCheckpoint ${report.checkpoint_hash}`,'evidence-identity');
-    for(const warning of result.source_note_warnings??[])appendText(panel,'p',warning,'evidence-warning');
-    appendText(panel,'p','Errors are measured against held-out validation targets. Positive skill beats the better recorded baseline; negative values are shown as recorded. A live scenario has no measured accuracy without future truth.','muted');
-    const wrapper=document.createElement('div');wrapper.className='table-scroll';const table=document.createElement('table'),caption=document.createElement('caption');caption.className='sr-only';caption.textContent='Latitude-weighted RMSE by channel and lead; day-four skill';table.append(caption);const header=document.createElement('tr');for(const text of ['Variable','RMSE day 1','RMSE day 4','RMSE day 8','Skill day 4'])appendText(header,'th',text);const thead=document.createElement('thead');thead.append(header);table.append(thead);const body=document.createElement('tbody');
-    CHANNELS.forEach((channel,i)=>{const row=document.createElement('tr'),units=['K','mm/day','m/s','m/s','Pa','kg/m²'];const format=value=>typeof value==='number'?value.toPrecision(4):'Not recorded';for(const text of [`${channel} (${units[i]})`,...['day_1','day_4','day_8'].map(lead=>format(report.per_lead_metrics?.[lead]?.lat_weighted_rmse?.[channel])),format(report.per_lead_metrics?.day_4?.skill_vs_best?.[channel])])appendText(row,'td',text);body.append(row);});table.append(body);wrapper.append(table);panel.append(wrapper);
-    appendText(panel,'h3','Limitations & provenance');for(const limitation of report.limitations??[])appendText(panel,'p',limitation,'muted');
-    const details=document.createElement('details');appendText(details,'summary','Training context, rain scores & structure diagnostics');appendText(details,'pre',JSON.stringify(compact({training:result.training_evidence,split:report.dataset_split_hashes,rain:report.rain_contingency,leads:report.per_lead_metrics,ablations:report.ablations}),null,2));panel.append(details);
-    const shocks=await fetch(API_BASE+'/api/science-report?kind=shocks',{cache:'no-store'});const shockDetails=document.createElement('details');appendText(shockDetails,'summary','Recorded shock diagnostics · same checkpoint');if(shocks.ok){const data=await shocks.json();appendText(shockDetails,'pre',JSON.stringify(compact({source:data.source,diagnostics:data.report.shock_diagnostics,limitations:data.report.limitations}),null,2));}else appendText(shockDetails,'p','No compatible recorded shock report is available. This is not a passed shock benchmark.');panel.append(shockDetails);
+  const panel=$('evidence-panel');panel.replaceChildren();
+  const makeCard=(title)=>{const card=document.createElement('section');card.className='card evidence-section-card';if(title)appendText(card,'h3',title);panel.append(card);return card;};
+  try{
+    const response=await fetch(API_BASE+'/api/science-report',{cache:'no-store'});if(!response.ok)throw Error('No compatible validation report is available.');
+    const result=await response.json(),report=result.report;
+    const summaryCard=makeCard('Recorded Validation · Selected Checkpoint');
+    appendText(summaryCard,'p',`${result.kind} · ${result.source}\nCheckpoint: ${report.checkpoint_hash}`,'evidence-identity');
+    for(const warning of result.source_note_warnings??[])appendText(summaryCard,'p',warning,'evidence-warning');
+    appendText(summaryCard,'p','Errors are measured against held-out validation targets. Positive skill beats the better recorded baseline; negative values are shown as recorded. A live scenario has no measured accuracy without future truth.','evidence-lead');
+
+    const tableCard=makeCard('Per-Lead Forecast Accuracy & Skill');
+    const wrapper=document.createElement('div');wrapper.className='table-scroll';const table=document.createElement('table'),caption=document.createElement('caption');caption.className='sr-only';caption.textContent='Latitude-weighted RMSE by channel and lead; day-four skill';table.append(caption);const header=document.createElement('tr');for(const text of ['Variable','RMSE Day 1','RMSE Day 4','RMSE Day 8','Skill Day 4'])appendText(header,'th',text);const thead=document.createElement('thead');thead.append(header);table.append(thead);const body=document.createElement('tbody');
+    CHANNELS.forEach((channel,i)=>{const row=document.createElement('tr'),units=['K','mm/day','m/s','m/s','Pa','kg/m²'];const format=value=>typeof value==='number'?value.toPrecision(4):'Not recorded';for(const text of [`${channel} (${units[i]})`,...['day_1','day_4','day_8'].map(lead=>format(report.per_lead_metrics?.[lead]?.lat_weighted_rmse?.[channel])),format(report.per_lead_metrics?.day_4?.skill_vs_best?.[channel])])appendText(row,'td',text);body.append(row);});table.append(body);wrapper.append(table);tableCard.append(wrapper);
+
+    const limCard=makeCard('Limitations & Provenance');
+    const ul=document.createElement('ul');ul.className='evidence-list';
+    for(const limitation of report.limitations??[]){const li=document.createElement('li');li.textContent=limitation;ul.append(li);}
+    limCard.append(ul);
+
+    const diagCard=makeCard('Diagnostics & Benchmarks');
+    const details=document.createElement('details');appendText(details,'summary','Training context, rain scores & structure diagnostics');appendText(details,'pre',JSON.stringify(compact({training:result.training_evidence,split:report.dataset_split_hashes,rain:report.rain_contingency,leads:report.per_lead_metrics,ablations:report.ablations}),null,2));diagCard.append(details);
+    const shocks=await fetch(API_BASE+'/api/science-report?kind=shocks',{cache:'no-store'});const shockDetails=document.createElement('details');appendText(shockDetails,'summary','Recorded shock diagnostics · same checkpoint');if(shocks.ok){const data=await shocks.json();appendText(shockDetails,'pre',JSON.stringify(compact({source:data.source,diagnostics:data.report.shock_diagnostics,limitations:data.report.limitations}),null,2));}else appendText(shockDetails,'p','No compatible recorded shock report is available. This is not a passed shock benchmark.');diagCard.append(shockDetails);
   }catch(error){appendText(panel,'p',error.message,'muted');}
 }
 async function loadSurfaces(){

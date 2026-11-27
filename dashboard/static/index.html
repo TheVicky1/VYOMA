@@ -27,33 +27,83 @@
     <div class="header-status">
       <button class="button secondary mobile-setup-button" onclick="openSetup()">What-if setup</button>
       <button class="header-action-btn" data-dialog="data-dialog" aria-label="Your data &amp; replay">Your data &amp; replay <span aria-hidden="true">↗</span></button>
-      <button id="load-demo" class="button primary" onclick="loadDemo()"><span aria-hidden="true">↻</span> Load sample forecast</button>
+      <button class="header-action-btn" data-dialog="help-dialog" aria-label="How to use the simulator">Guide</button>
     </div>
   </div>
 </header>
+<div class="workflow-bar" aria-label="Simulation progress">
+  <div class="workflow-bar-left">
+    <span class="workflow-title">Monsoon Explorer</span>
+    <ol class="workflow-steps">
+      <li id="wf-step-1" class="wf-step is-active"><span class="wf-num">1</span> Load weather</li>
+      <li class="wf-sep" aria-hidden="true">→</li>
+      <li id="wf-step-2" class="wf-step"><span class="wf-num">2</span> Region &amp; What-if</li>
+      <li class="wf-sep" aria-hidden="true">→</li>
+      <li id="wf-step-3" class="wf-step"><span class="wf-num">3</span> Playback &amp; Compare</li>
+    </ol>
+  </div>
+</div>
 <main id="main-content" tabindex="-1" class="workspace">
   <aside id="setup-sidebar" class="setup-sidebar" aria-label="Simulation setup">
-    <section class="card setup-card input-card">
-      <div class="section-kicker"><span class="step-number">1</span> Weather</div>
-      <h2>Starting weather</h2>
-      <div class="source-summary"><span class="source-icon" aria-hidden="true">▤</span><div><strong id="source-title">No weather loaded</strong><span id="source-dates">Use the sample or upload your data</span></div></div>
-      <div class="horizon-row"><label for="horizon">Forecast days<small id="horizon-help">Applied on next load</small></label><input id="horizon" type="number" min="1" max="14" step="1" value="10" aria-describedby="horizon-help"></div>
-      <div class="setup-links"><button class="text-button" data-dialog="data-dialog">Data &amp; model details</button><button class="text-button danger" data-dialog="reset-dialog">Clear</button></div>
+    <section id="step-1-card" class="card setup-card input-card is-active">
+      <div class="step-header">
+        <div class="section-kicker"><span id="step-1-badge" class="step-number">1</span> Weather</div>
+        <span id="step-1-state" class="step-pill">Required</span>
+      </div>
+      <div class="step-load-row">
+        <div class="horizon-compact">
+          <label for="horizon">Days</label>
+          <input id="horizon" type="number" min="1" max="14" step="1" value="10">
+        </div>
+        <button id="load-demo" class="button primary step-primary-btn" onclick="loadDemo()"><span aria-hidden="true">↻</span> Load sample forecast</button>
+      </div>
+      <div class="source-summary"><span class="source-icon" aria-hidden="true">▤</span><div><strong id="source-title">No weather loaded</strong><span id="source-dates">Sample or .json / .nc</span></div></div>
+      <div class="setup-links"><button class="text-button" data-dialog="data-dialog">Upload data ↗</button><button class="text-button danger" data-dialog="reset-dialog">Clear</button></div>
     </section>
-    <section class="card setup-card scenario-card">
-      <div class="section-kicker"><span class="step-number">2</span> What-if</div>
-      <h2>Change the weather</h2>
-      <label for="preset-select">Choose a change</label>
+
+    <section id="step-2-card" class="card setup-card scenario-card">
+      <div class="step-header">
+        <div class="section-kicker"><span id="step-2-badge" class="step-number">2</span> What-If</div>
+        <span id="step-2-state" class="step-pill">Waiting</span>
+      </div>
+      <div class="field-pair">
+        <div>
+          <label for="location-select">Region</label>
+          <select id="location-select" onchange="chooseLocation(this.value)"><option value="central">Central India</option><option value="mumbai">Mumbai region</option><option value="delhi">Delhi region</option><option value="kolkata">Kolkata region</option><option value="chennai">Chennai region</option><option value="bengaluru">Bengaluru region</option><option value="guwahati">Guwahati region</option><option value="custom" disabled>Map selection</option></select>
+        </div>
+        <div>
+          <label for="region-size">Size</label>
+          <select id="region-size" onchange="resizeRegion()"><option value="1">1 × 1 cell</option><option value="3" selected>3 × 3 cells</option><option value="5">5 × 5 cells</option></select>
+        </div>
+      </div>
+      <p id="region-footprint" class="micro">9 model cells · 21.0–24.0°N · 78.0–81.0°E</p>
+
+      <label for="preset-select">Intervention</label>
       <select id="preset-select" onchange="presetChanged()"><option value="bay_warm_ocean">Warm the Bay of Bengal</option><option value="arabian_monsoon_stall">Weaken Arabian Sea winds</option><option value="custom">Create a custom change</option><option value="null">No change · compare with original</option></select>
       <p id="preset-description" class="preset-note">Air temperature +3°C · moisture +15%.</p>
-      <button id="run-whatif" class="button primary full" onclick="applyIntervention()" data-needs-forecast>Run what-if <span aria-hidden="true">→</span></button>
-      <p id="run-help" class="micro">Load a forecast to enable this step.</p>
-      <details id="custom-controls" class="custom-controls"><summary>Custom change</summary><p class="micro">Choose the area and amount to change.</p><div class="field-pair"><label>South °N<input id="lat-min" type="number" min="6" max="38" step=".5" value="10"></label><label>North °N<input id="lat-max" type="number" min="6" max="38" step=".5" value="20"></label></div><div class="field-pair"><label>West °E<input id="lon-min" type="number" min="65" max="101" step=".5" value="75"></label><label>East °E<input id="lon-max" type="number" min="65" max="101" step=".5" value="85"></label></div><label for="delta-channel">Weather variable</label><select id="delta-channel"><option value="0">Air temperature · K change</option><option value="1">Rainfall · mm/day change</option><option value="2">Eastward wind · m/s change</option><option value="3">Northward wind · m/s change</option><option value="4">Pressure · Pa change</option><option value="5">Column moisture · kg/m² change</option></select><label for="delta-value">Amount to add</label><input id="delta-value" type="number" value="2" step=".1"><button class="button secondary compact" onclick="previewDelta()" data-needs-forecast>Preview intervention</button><pre id="delta-preview" class="micro"></pre></details>
-      <label for="alternate-slot">Save into scenario</label>
-      <select id="alternate-slot" onchange="selectAlternate()"><option value="alt_current">Scenario A</option><option value="alt_2">Scenario B</option><option value="alt_3">Scenario C</option></select>
+
+      <details id="custom-controls" class="custom-controls"><summary>Custom area &amp; value</summary><div class="field-pair"><label>South °N<input id="lat-min" type="number" min="6" max="38" step=".5" value="10"></label><label>North °N<input id="lat-max" type="number" min="6" max="38" step=".5" value="20"></label></div><div class="field-pair"><label>West °E<input id="lon-min" type="number" min="65" max="101" step=".5" value="75"></label><label>East °E<input id="lon-max" type="number" min="65" max="101" step=".5" value="85"></label></div><label for="delta-channel">Variable</label><select id="delta-channel"><option value="0">Air temperature · K change</option><option value="1">Rainfall · mm/day change</option><option value="2">Eastward wind · m/s change</option><option value="3">Northward wind · m/s change</option><option value="4">Pressure · Pa change</option><option value="5">Column moisture · kg/m² change</option></select><label for="delta-value">Amount</label><input id="delta-value" type="number" value="2" step=".1"><button class="button secondary compact" onclick="previewDelta()" data-needs-forecast>Preview intervention</button><pre id="delta-preview" class="micro"></pre></details>
+
+      <label for="alternate-slot">Scenario slot</label>
+      <select id="alternate-slot" onchange="selectAlternate()"><option value="alt_current">Slot 1 · Primary What-If</option><option value="alt_2">Slot 2 · Alternate What-If</option><option value="alt_3">Slot 3 · Sensitivity Test</option></select>
+
+      <button id="run-whatif" class="button primary full run-sim-btn" onclick="applyIntervention()" aria-label="Run what-if" data-needs-forecast>Run simulation <span aria-hidden="true">→</span></button>
+      <p id="run-help" class="micro sr-only">Load weather in Step 1 first.</p>
+
       <details class="technical-details"><summary>Name, rerun &amp; reset</summary><label for="scenario-name">Scenario name</label><input id="scenario-name" value="Bay warming" maxlength="100"><p id="run-state" class="micro">No scenario run yet.</p><button class="button secondary compact" onclick="rerunSelected()" data-needs-forecast>Rerun saved scenario</button><button class="text-button" onclick="resetIntervention()">Reset to no change</button></details>
     </section>
-    <button class="text-button sidebar-help" data-dialog="help-dialog">How to use the simulator ↗</button>
+
+    <section id="step-3-card" class="card setup-card explore-step-card">
+      <div class="step-header">
+        <div class="section-kicker"><span id="step-3-badge" class="step-number">3</span> Explore</div>
+        <span id="step-3-state" class="step-pill">Locked</span>
+      </div>
+      <button id="sidebar-play-btn" class="button secondary full" onclick="togglePlayback()" aria-label="Animate forecast" data-needs-forecast>▶ Animate forecast</button>
+      <div class="step-next-links">
+        <button class="button secondary compact" onclick="switchView('compare')" data-needs-forecast>Compare worlds ↗</button>
+        <button class="button secondary compact" onclick="switchView('impact')" data-needs-forecast>Impact chart ↗</button>
+      </div>
+    </section>
   </aside>
   <div class="workspace-content">
     <section id="view-explore" class="view-panel" aria-labelledby="explore-heading">
@@ -74,53 +124,68 @@
             <div class="map-zoom-controls" role="group" aria-label="Map zoom"><button id="map-zoom-in" onclick="zoomMap(1.5)" aria-label="Zoom in">+</button><output id="map-zoom-level" aria-live="polite">1.0×</output><button id="map-zoom-out" onclick="zoomMap(1/1.5)" aria-label="Zoom out">−</button><button class="fit-india" onclick="fitIndia()" aria-label="Fit India to map">Fit India</button></div>
             <div class="map-attribution" id="surface-attribution">NASA Earth Observatory · Blue Marble</div>
           </div>
-          <div class="map-footer"><span id="map-help">Click anywhere to inspect a model-grid region.</span></div>
+          <div class="map-footer"><span id="context-info" class="status-message" role="status" aria-live="polite">Step 1: Load sample forecast on the left to begin.</span><span id="map-help">Click map to inspect any cell.</span></div>
           <div class="surface-reference"><span id="surface-note">Static surface reference. Weather stays on the 1° model grid.</span><div id="climate-key" hidden><span><i style="background:#37b999"></i>Tropical</span><span><i style="background:#e0b86a"></i>Dry</span><span><i style="background:#9bce75"></i>Temperate</span><span><i style="background:#9caff0"></i>Continental</span><span><i style="background:#e7eff5"></i>Polar / alpine</span></div></div>
           <div id="map-legend" class="legend"><div class="legend-gradient"></div><div class="legend-labels"><span id="legend-low">—</span><span id="legend-title">Load weather to show the scale</span><span id="legend-high">—</span></div></div>
         </section>
-        <aside class="region-rail" aria-label="Selected region summary">
+        <aside class="region-rail" aria-label="Selected region output">
           <section class="card region-card">
-            <div class="region-location"><div class="section-kicker"><span class="selection-dot"></span> Your region</div>
-            <h2 id="region-name">Central India</h2>
-            <p id="region-coordinates" class="muted small">22.5°N, 79.5°E</p>
-            <label for="location-select">Choose a location</label>
-            <select id="location-select" onchange="chooseLocation(this.value)"><option value="central">Central India</option><option value="mumbai">Mumbai region</option><option value="delhi">Delhi region</option><option value="kolkata">Kolkata region</option><option value="chennai">Chennai region</option><option value="bengaluru">Bengaluru region</option><option value="guwahati">Guwahati region</option><option value="custom" disabled>Map selection</option></select>
-            <label for="region-size">Area size</label>
-            <select id="region-size" onchange="resizeRegion()"><option value="1">Small · 1 × 1 cell</option><option value="3" selected>Medium · 3 × 3 cells</option><option value="5">Large · 5 × 5 cells</option></select>
-            <p id="region-footprint" class="micro">Nine coarse grid cells, not a city boundary.</p>
-            </div><div class="region-metric"><span>Original rainfall</span><strong id="region-prime-rain">—<small> mm</small></strong><span id="region-period" class="micro">Load a forecast to calculate</span></div>
+            <div class="region-location">
+              <div class="section-kicker"><span class="selection-dot"></span> Region Output</div>
+              <h2 id="region-name">Central India</h2>
+              <p id="region-coordinates" class="muted small">22.5°N, 79.5°E</p>
+            </div>
+            <div class="region-metric"><span>Original rainfall</span><strong id="region-prime-rain">—<small> mm</small></strong><span id="region-period" class="micro">Load a forecast to calculate</span></div>
             <div class="region-change"><span>What-if difference</span><strong id="region-change">No scenario yet</strong></div>
             <div class="region-day"><h3>Selected day · centre cell</h3><div id="region-day-weather" class="micro">Load weather to see daily values.</div></div>
             <button class="button secondary full" onclick="switchView('impact')">View regional impact <span aria-hidden="true">↗</span></button>
           </section>
-          <div class="region-disclosure"><strong>About this area</strong><p>Each cell spans about 100 km and may include land and sea. These are daily averages, not local weather warnings.</p></div>
+          <div class="region-disclosure"><strong>About this output</strong><p>Values average the selected 1° model cells (~100 km) by latitude weight. Daily means, not local weather warnings.</p></div>
         </aside>
-      </div>
-      <div class="timeline card">
-        <button class="button secondary compact play-button" data-play-forecast onclick="togglePlayback()" aria-label="Play forecast" aria-pressed="false" data-needs-forecast>▶ Play</button>
-        <button class="icon-button" onclick="stepDay(-1)" aria-label="Previous forecast day"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
-        <label for="day-slider">Forecast day <strong id="day-label">1</strong></label>
-        <input id="day-slider" type="range" min="1" max="10" value="1" oninput="onDaySliderChange(this.value)" disabled>
-        <button class="icon-button" onclick="stepDay(1)" aria-label="Next forecast day"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
-        <span id="forecast-date" class="muted small">Load weather to begin</span>
+        <div class="timeline card">
+          <button class="button primary compact play-button yt-play-btn" data-play-forecast onclick="togglePlayback()" aria-label="Play forecast" aria-pressed="false" data-needs-forecast>▶ Play</button>
+          <div class="yt-step-group">
+            <button class="icon-button" onclick="stepDay(-1)" aria-label="Previous forecast day"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+            <label for="day-slider" class="yt-day-readout">Day <strong id="day-label">1</strong><span id="day-total" class="muted"> / 10</span></label>
+            <button class="icon-button" onclick="stepDay(1)" aria-label="Next forecast day"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+          </div>
+          <div class="yt-scrubber-wrap">
+            <input id="day-slider" class="yt-scrubber" type="range" min="1" max="10" value="1" oninput="onDaySliderChange(this.value)" disabled>
+          </div>
+          <span id="forecast-date" class="yt-date-pill">Load weather to begin</span>
+        </div>
       </div>
     </section>
     <section id="view-compare" class="view-panel" hidden aria-labelledby="compare-heading">
       <div class="compare-controls card">
-        <button class="button secondary compact play-button" data-play-forecast onclick="togglePlayback()" aria-label="Play forecast" aria-pressed="false" data-needs-forecast>▶ Play</button>
-        <label for="compare-channel">Weather layer</label>
+        <button class="button primary compact play-button yt-play-btn" data-play-forecast onclick="togglePlayback()" aria-label="Play forecast" aria-pressed="false" data-needs-forecast>▶ Play</button>
+        <label for="compare-channel">Layer</label>
         <select id="compare-channel" onchange="document.getElementById('channel-select').value=this.value;renderActiveMaps()"><option value="1">Rainfall · mm/day</option><option value="0">Temperature · °C</option><option value="2">Eastward wind · m/s</option><option value="3">Northward wind · m/s</option><option value="4">Pressure · hPa</option><option value="5">Column moisture · kg/m²</option></select>
-        <label for="compare-day">Day <strong id="compare-day-label">1</strong></label>
-        <input id="compare-day" type="range" min="1" max="10" value="1" oninput="onDaySliderChange(this.value)" disabled>
-        <button class="button secondary compact" onclick="switchView('explore')" style="margin-left: auto;">Back to map</button>
+        <label for="compare-day" class="yt-day-readout">Day <strong id="compare-day-label">1</strong></label>
+        <div class="yt-scrubber-wrap">
+          <input id="compare-day" class="yt-scrubber" type="range" min="1" max="10" value="1" oninput="onDaySliderChange(this.value)" disabled>
+        </div>
+        <button class="button secondary compact" onclick="switchView('explore')">Back to map</button>
       </div>
       <div id="compare-prompt" class="inline-empty">Load a forecast, then run a what-if from the left panel to compare.</div>
       <div class="comparison-grid">
-        <article class="card comparison-card"><span class="world-label"><i class="world-dot prime"></i> BASELINE · ORIGINAL</span><canvas id="canvas-prime" width="720" height="640" role="img" aria-label="Original forecast on geographic map"></canvas><p id="prime-stat" class="micro">No forecast loaded.</p></article>
-        <article class="card comparison-card"><span class="world-label"><i class="world-dot alternate"></i> SCENARIO · ALTERNATE</span><canvas id="canvas-alt" width="720" height="640" role="img" aria-label="What-if forecast on geographic map"></canvas><p id="alt-stat" class="micro">Run a what-if to compare.</p></article>
-        <article class="card comparison-card"><span class="world-label">Δ &nbsp; DIFFERENCE (SCENARIO − BASELINE)</span><canvas id="canvas-diff" width="720" height="640" role="img" aria-label="Forecast difference on geographic map"></canvas><p id="diff-stat" class="micro">No difference available.</p></article>
+        <article class="card comparison-card">
+          <div class="cmp-card-head"><span class="world-label"><i class="world-dot prime"></i> Original Forecast</span><span id="cmp-val-prime" class="cmp-val-pill">—</span></div>
+          <canvas id="canvas-prime" width="720" height="640" role="img" aria-label="Original forecast on geographic map"></canvas>
+          <p id="prime-stat" class="micro">No forecast loaded.</p>
+        </article>
+        <article class="card comparison-card">
+          <div class="cmp-card-head"><span class="world-label"><i class="world-dot alternate"></i> What-If Scenario</span><span id="cmp-val-alt" class="cmp-val-pill">—</span></div>
+          <canvas id="canvas-alt" width="720" height="640" role="img" aria-label="What-if forecast on geographic map"></canvas>
+          <p id="alt-stat" class="micro">Run a what-if to compare.</p>
+        </article>
+        <article class="card comparison-card">
+          <div class="cmp-card-head"><span class="world-label"><i class="world-dot diff"></i> Net Difference</span><span id="cmp-val-diff" class="cmp-val-pill diff">—</span></div>
+          <canvas id="canvas-diff" width="720" height="640" role="img" aria-label="Forecast difference on geographic map"></canvas>
+          <p id="diff-stat" class="micro">No difference available.</p>
+        </article>
       </div>
-      <div class="card compare-guide"><p id="compare-scale">Geographic reference is visible before a forecast is loaded.</p><p class="micro">Controls stay synchronized with Explore India. Difference scale is centered on zero.</p></div>
+      <div class="card compare-guide"><div id="compare-scale">Geographic reference is visible before a forecast is loaded.</div><p class="micro">Controls stay synchronized with Explore India. Difference scale is centered on zero.</p></div>
     </section>
     <section id="view-impact" class="view-panel" hidden aria-labelledby="impact-heading">
       <div class="view-heading"><div><h2 id="impact-heading">Regional Impact · <span id="impact-region-name">Central India</span></h2><p id="impact-description" class="muted">Select an area on the India map to inspect its rainfall.</p></div><button class="button secondary compact" onclick="switchView('explore')">Change region on map ↗</button></div>
@@ -136,8 +201,8 @@
         <details><summary>View daily values</summary><div class="table-scroll"><table><caption class="sr-only">Daily regional rainfall in mm/day</caption><thead><tr><th>Day</th><th>Original</th><th>What-if</th><th>Change</th></tr></thead><tbody id="impact-timeseries-table"></tbody></table></div></details>
       </section>
       <div class="impact-bottom">
-        <article class="card insight-card"><h3>Forecast Patterns</h3><p id="impact-heavy">No current result.</p><p id="impact-indicators" class="muted small">Low rain: below 1 mm/day. Heavy rain: above 10 mm/day.</p></article>
-        <article class="card insight-card"><h3>Scientific Interpretation</h3><p class="muted small">Forecast rain is averaged over your selected model cells using latitude weights. Not flood depth or official advisory.</p></article>
+        <article class="card insight-card"><h3>Forecast Patterns</h3><div id="impact-heavy">No current result.</div><div id="impact-indicators" class="muted small">Low rain: below 1 mm/day. Heavy rain: above 10 mm/day.</div></article>
+        <article class="card insight-card"><h3>Scientific Interpretation</h3><ul class="insight-bullets"><li><strong>Spatial weighting:</strong> Rainfall is averaged across selected 1° model cells using cosine-latitude area weights.</li><li><strong>Scope:</strong> Daily model-grid averages for scenario comparison; not localized flood depth or official warnings.</li></ul></article>
       </div>
       <details class="card soil-details"><summary>Soil-water proxy (illustrative)</summary><div id="soil-proxy-output" class="soil-proxy-body"><p class="micro">Load a forecast to calculate the proxy.</p></div></details>
     </section>
