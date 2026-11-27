@@ -1,0 +1,404 @@
+{
+  "scope": "Counterfactual initial-condition sensitivity experiments (delta_physical applied once to history[-1]); not continuously forced cyclone simulations or validated real-world cyclone forecasts.",
+  "checkpoint_hash": "502956977a1bce67be2c512b5886c8c907b439dd57f86cd0926345622a55dde8",
+  "null_equivalence": {
+    "delta_none_equals_zero_tensor_14d": true
+  },
+  "intervention_masks": {
+    "bay_marine_heatwave": {
+      "lat_bounds_deg_n": [
+        8.0,
+        20.0
+      ],
+      "lon_bounds_deg_e": [
+        82.0,
+        94.0
+      ],
+      "grid_lat_centres_deg_n": [
+        8.5,
+        19.5
+      ],
+      "grid_lon_centres_deg_e": [
+        82.5,
+        93.5
+      ],
+      "row_indices_inclusive": [
+        2,
+        13
+      ],
+      "col_indices_inclusive": [
+        17,
+        28
+      ],
+      "cell_count": 144,
+      "forcing": "+3.0 K t2m, +15% tcwv"
+    },
+    "arabian_pressure_anomaly": {
+      "lat_bounds_deg_n": [
+        10.0,
+        20.0
+      ],
+      "lon_bounds_deg_e": [
+        65.0,
+        74.0
+      ],
+      "grid_lat_centres_deg_n": [
+        10.5,
+        19.5
+      ],
+      "grid_lon_centres_deg_e": [
+        65.5,
+        73.5
+      ],
+      "row_indices_inclusive": [
+        4,
+        13
+      ],
+      "col_indices_inclusive": [
+        0,
+        8
+      ],
+      "cell_count": 90,
+      "forcing": "-400 Pa (-4 hPa) msl"
+    },
+    "bay_pressure_anomaly": {
+      "lat_bounds_deg_n": [
+        12.0,
+        20.0
+      ],
+      "lon_bounds_deg_e": [
+        82.0,
+        90.0
+      ],
+      "grid_lat_centres_deg_n": [
+        12.5,
+        19.5
+      ],
+      "grid_lon_centres_deg_e": [
+        82.5,
+        89.5
+      ],
+      "row_indices_inclusive": [
+        6,
+        13
+      ],
+      "col_indices_inclusive": [
+        17,
+        24
+      ],
+      "cell_count": 64,
+      "forcing": "-600 Pa (-6 hPa) msl"
+    },
+    "arabian_wind_stall": {
+      "lat_bounds_deg_n": [
+        8.0,
+        20.0
+      ],
+      "lon_bounds_deg_e": [
+        65.0,
+        75.0
+      ],
+      "grid_lat_centres_deg_n": [
+        8.5,
+        19.5
+      ],
+      "grid_lon_centres_deg_e": [
+        65.5,
+        74.5
+      ],
+      "row_indices_inclusive": [
+        2,
+        13
+      ],
+      "col_indices_inclusive": [
+        0,
+        9
+      ],
+      "cell_count": 120,
+      "forcing": "-40% u10, -40% v10"
+    }
+  },
+  "measurement_masks": {
+    "central_india": {
+      "lat_bounds_deg_n": [
+        21.0,
+        24.0
+      ],
+      "lon_bounds_deg_e": [
+        78.0,
+        81.0
+      ],
+      "grid_lat_centres_deg_n": [
+        21.5,
+        23.5
+      ],
+      "grid_lon_centres_deg_e": [
+        78.5,
+        80.5
+      ],
+      "row_indices_inclusive": [
+        15,
+        17
+      ],
+      "col_indices_inclusive": [
+        13,
+        15
+      ],
+      "cell_count": 9
+    },
+    "western_ghats_mumbai": {
+      "lat_bounds_deg_n": [
+        15.0,
+        21.0
+      ],
+      "lon_bounds_deg_e": [
+        72.0,
+        75.0
+      ],
+      "grid_lat_centres_deg_n": [
+        15.5,
+        20.5
+      ],
+      "grid_lon_centres_deg_e": [
+        72.5,
+        74.5
+      ],
+      "row_indices_inclusive": [
+        9,
+        14
+      ],
+      "col_indices_inclusive": [
+        7,
+        9
+      ],
+      "cell_count": 18
+    },
+    "bay_coastal_impact": {
+      "lat_bounds_deg_n": [
+        12.0,
+        22.0
+      ],
+      "lon_bounds_deg_e": [
+        80.0,
+        88.0
+      ],
+      "grid_lat_centres_deg_n": [
+        12.5,
+        21.5
+      ],
+      "grid_lon_centres_deg_e": [
+        80.5,
+        87.5
+      ],
+      "row_indices_inclusive": [
+        6,
+        15
+      ],
+      "col_indices_inclusive": [
+        15,
+        22
+      ],
+      "cell_count": 80
+    },
+    "tamil_nadu_wind_corridor": {
+      "lat_bounds_deg_n": [
+        8.0,
+        13.0
+      ],
+      "lon_bounds_deg_e": [
+        76.0,
+        80.0
+      ],
+      "grid_lat_centres_deg_n": [
+        8.5,
+        12.5
+      ],
+      "grid_lon_centres_deg_e": [
+        76.5,
+        79.5
+      ],
+      "row_indices_inclusive": [
+        2,
+        6
+      ],
+      "col_indices_inclusive": [
+        11,
+        14
+      ],
+      "cell_count": 20
+    },
+    "gujarat_wind_corridor": {
+      "lat_bounds_deg_n": [
+        20.0,
+        24.0
+      ],
+      "lon_bounds_deg_e": [
+        68.0,
+        73.0
+      ],
+      "grid_lat_centres_deg_n": [
+        20.5,
+        23.5
+      ],
+      "grid_lon_centres_deg_e": [
+        68.5,
+        72.5
+      ],
+      "row_indices_inclusive": [
+        14,
+        17
+      ],
+      "col_indices_inclusive": [
+        3,
+        7
+      ],
+      "cell_count": 20
+    }
+  },
+  "demo_sample_14d": {
+    "source": "sample_initial_state.json",
+    "dates": [
+      "2011-07-03",
+      "2011-07-04",
+      "2011-07-05"
+    ],
+    "results": {
+      "bay_marine_heatwave": {
+        "central_india_10d": {
+          "tp_mean_delta_mm_day": -1.5455715656280518,
+          "tp_cum_delta_mm": -15.455703735351562,
+          "tcwv_mean_delta_kg_m2": 0.30116090178489685
+        },
+        "central_india_14d": {
+          "tp_mean_delta_mm_day": -1.248252272605896,
+          "tp_cum_delta_mm": -17.475540161132812,
+          "tcwv_mean_delta_kg_m2": 0.39394575357437134
+        }
+      },
+      "arabian_pressure_anomaly": {
+        "western_ghats_mumbai_14d": {
+          "tp_cum_delta_mm": -17.292266845703125,
+          "regional_mean_heavy_rain_days_base": 14,
+          "regional_mean_heavy_rain_days_pert": 14,
+          "regional_mean_heavy_rain_days_shift": 0,
+          "grid_cell_heavy_rain_exceedances_base": 234,
+          "grid_cell_heavy_rain_exceedances_pert": 234,
+          "grid_cell_heavy_rain_exceedances_shift": 0,
+          "heavy_rain_day_definitions": {
+            "regional_mean": "Days in 14-day window where spatial-mean tp across Western Ghats mask > 10.0 mm/day",
+            "grid_cell_exceedances": "Total (day, grid_cell) pairs in 14-day window within Western Ghats mask where cell tp > 10.0 mm/day"
+          }
+        }
+      },
+      "bay_pressure_anomaly": {
+        "bay_coastal_14d": {
+          "extreme_cells_gt100mm_base": 61,
+          "extreme_cells_gt100mm_pert": 61,
+          "extreme_cells_gt100mm_shift": 0,
+          "peak_cell_cum_delta_mm": 32.186981201171875
+        }
+      },
+      "arabian_wind_stall": {
+        "wind_corridors_14d": {
+          "tamil_nadu_wind_speed_delta_m_s": -0.04941776767373085,
+          "tamil_nadu_wind_speed_min_delta_m_s": -0.5860471725463867,
+          "gujarat_wind_speed_delta_m_s": -0.6537033319473267,
+          "gujarat_wind_speed_min_delta_m_s": -2.64858341217041
+        }
+      }
+    },
+    "stability": {
+      "baseline_14d": {
+        "steps": 14,
+        "passed": true,
+        "shape_ok": true,
+        "finite_all": true,
+        "msl_finite": true,
+        "wind_finite": true,
+        "tp_min_mm_day": 0.0,
+        "tcwv_min_kg_m2": 4.51031494140625,
+        "t2m_min_k": 271.28692626953125,
+        "t2m_max_k": 311.66961669921875
+      },
+      "bay_marine_heatwave_14d": {
+        "steps": 14,
+        "passed": true,
+        "shape_ok": true,
+        "finite_all": true,
+        "msl_finite": true,
+        "wind_finite": true,
+        "tp_min_mm_day": 0.0,
+        "tcwv_min_kg_m2": 4.524906158447266,
+        "t2m_min_k": 271.28692626953125,
+        "t2m_max_k": 311.6948547363281
+      },
+      "arabian_pressure_anomaly_14d": {
+        "steps": 14,
+        "passed": true,
+        "shape_ok": true,
+        "finite_all": true,
+        "msl_finite": true,
+        "wind_finite": true,
+        "tp_min_mm_day": 0.0,
+        "tcwv_min_kg_m2": 4.509765625,
+        "t2m_min_k": 271.28692626953125,
+        "t2m_max_k": 311.70416259765625
+      },
+      "bay_pressure_anomaly_14d": {
+        "steps": 14,
+        "passed": true,
+        "shape_ok": true,
+        "finite_all": true,
+        "msl_finite": true,
+        "wind_finite": true,
+        "tp_min_mm_day": 0.0,
+        "tcwv_min_kg_m2": 4.515903472900391,
+        "t2m_min_k": 271.28692626953125,
+        "t2m_max_k": 311.7423400878906
+      },
+      "arabian_wind_stall_14d": {
+        "steps": 14,
+        "passed": true,
+        "shape_ok": true,
+        "finite_all": true,
+        "msl_finite": true,
+        "wind_finite": true,
+        "tp_min_mm_day": 0.0,
+        "tcwv_min_kg_m2": 4.5063934326171875,
+        "t2m_min_k": 271.28692626953125,
+        "t2m_max_k": 311.7098083496094
+      }
+    }
+  },
+  "val_summary": {
+    "split": "val",
+    "analysis_scope": "sampled_validation_subset",
+    "windows_evaluated": 72,
+    "total_available_val_windows": 714,
+    "window_stride": 10,
+    "sampling_note": "Sampled validation analysis evaluating 72 strided windows (window_stride=10) out of 714 available val windows; exploratory sensitivity evidence, not an exhaustive full-validation-split qualification.",
+    "sealed_test_untouched": true,
+    "all_14d_rollouts_physically_stable": true,
+    "means": {
+      "bay_marine_heatwave": {
+        "ci_10d_tp_delta": -0.002384155310311245,
+        "ci_14d_tp_delta": 0.051081528992553,
+        "ci_14d_tcwv_delta": 0.38215337734800414
+      },
+      "arabian_pressure_anomaly": {
+        "wg_14d_tp_cum_delta": 9.348099633637402,
+        "wg_14d_regional_mean_heavy_days_shift": 0.4444444444444444,
+        "wg_14d_grid_cell_heavy_exceedances_shift": 9.125
+      },
+      "bay_pressure_anomaly": {
+        "bay_14d_extreme_cells_shift": -0.09722222222222222,
+        "bay_14d_peak_cell_delta_mm": 15.258989145358404
+      },
+      "arabian_wind_stall": {
+        "tn_14d_wind_delta_m_s": 0.0006916074481877229,
+        "gj_14d_wind_delta_m_s": -0.041767817508015365
+      }
+    }
+  },
+  "nonfinite_notes": []
+}
