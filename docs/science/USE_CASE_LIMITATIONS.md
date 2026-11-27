@@ -3,7 +3,7 @@
 **Active Production Model:** `MonsoonResCNN-1.0.0` (C3-A)  
 **Checkpoint SHA-256:** `502956977a1bce67be2c512b5886c8c907b439dd57f86cd0926345622a55dde8`
 
-These guardrails apply across all five Monsoon Twin use cases so neither the Model Evidence UI nor submission claims overstate physical fidelity.
+These guardrails apply across all five VYOMA use cases so neither the Model Evidence UI nor submission claims overstate physical fidelity.
 
 ---
 

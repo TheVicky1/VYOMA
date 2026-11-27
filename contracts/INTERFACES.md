@@ -1,4 +1,4 @@
-# Monsoon Twin — Shared Interface Contracts
+# VYOMA — Shared Interface Contracts
 
 > **Version:** 1.1.0 (H0 revision; producer acknowledgement pending)
 > **Status:** Active Contract

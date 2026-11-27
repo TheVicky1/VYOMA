@@ -1,4 +1,4 @@
-# Final Submission Readiness Audit - Multiverse of Monsoon (Track 2 / VYORA)
+# Final Submission Readiness Audit - Multiverse of Monsoon (Track 2 / VYOMA)
 
 **Audit Date:** 2026-11-27  
 **Audited Branch / Base Commit:** `main` (`29277de`) + local `README.md` update  
@@ -39,7 +39,7 @@ Status legend: `PASS` | `PASS WITH CONDITIONS` | `FAIL` | `NOT VERIFIED` | `PEND
 | **Live dashboard integration** | Dashboard calls live `serve.py` | `SimulationClient` proxies to `http://127.0.0.1:8000`; live `http://127.0.0.1:8080/api/metadata` verified `MonsoonResCNN-1.0.0` | PASS | None |
 | **Complete README** | Reproducible guide for all 3 workflows | Updated root `README.md` with Workflows A, B, C, architecture, channel table, benchmarks, and caveats | PASS WITH CONDITIONS | Commit and push updated `README.md` + this report |
 | **Official kit validator** | `python -m monsoon_r1.schema_validator http://localhost:8000` | Executed live against `http://localhost:8000`: `health: OK`, all 6 checks `OK`, `RESULT: all checks passed` | PASS | None |
-| **Two-page PDF brief** | Mandatory 2-page PDF in repo | Removed `Monsoon_Twin_Brief.pdf` and `Monsoon_Twin_Brief_DRAFT.pdf` per team instruction; `README.md` links to the external 2-page Google Doc | PENDING | Export the Google Doc as a 2-page PDF into `docs/submission/` if required inside the repo before 10:00 AM |
+| **Two-page PDF brief** | Mandatory 2-page PDF in repo | `VYOMA_Brief.pdf` (`106,036` bytes, 2 pages) committed at repository root | PASS | None |
 
 ---
 

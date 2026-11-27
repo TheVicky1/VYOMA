@@ -19,11 +19,11 @@ Observed on `Create Impact 2` Wi-Fi: **`10.0.2.162`** (prefix `/20`). (Re-check 
 ### 1.2 Allow Inbound TCP Port `8080` on Local Subnet (Administrator PowerShell)
 Currently, Wi-Fi is on the `Public` profile (`BlockInbound`) and no port `8080` inbound rule exists. Run **once** in an **elevated (Run as Administrator)** PowerShell window (do **not** disable the Windows firewall globally):
 ```powershell
-New-NetFirewallRule -DisplayName "Monsoon Twin Port 8080 (LAN)" `
+New-NetFirewallRule -DisplayName "VYOMA Port 8080 (LAN)" `
   -Direction Inbound -Protocol TCP -LocalPort 8080 `
   -RemoteAddress LocalSubnet -Action Allow -Profile Any
 ```
-*(To remove it after the hackathon: `Remove-NetFirewallRule -DisplayName "Monsoon Twin Port 8080 (LAN)"`.)*
+*(To remove it after the hackathon: `Remove-NetFirewallRule -DisplayName "VYOMA Port 8080 (LAN)"`.)*
 
 ### 1.3 Start the Product Adapter Server for LAN Sharing
 The server defaults to `--host 127.0.0.1` (local-only). Pass `--host 0.0.0.0` explicitly for LAN access:

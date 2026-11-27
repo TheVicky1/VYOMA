@@ -1,4 +1,4 @@
-# Monsoon Twin — V3.5 Deep Scientific Investigation & Manual Verification
+# VYOMA — V3.5 Deep Scientific Investigation & Manual Verification
 
 ## 1. Investigation Manifest & Environment
 - **Branch:** `feat/vicky-science` (baseline checkpoint & artifacts preserved untouched)

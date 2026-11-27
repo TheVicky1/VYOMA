@@ -1,4 +1,4 @@
-# Monsoon Twin Two Person Implementation Plan
+# VYOMA Two Person Implementation Plan
 
 Complete feature allocation and integration contract | 26 November 2026 | Based on PRD version 3
 
