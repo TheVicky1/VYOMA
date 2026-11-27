@@ -8,6 +8,12 @@ const unitLabels=['°C','mm/day','m/s','m/s','hPa','kg/m²'];
 const layerNames=['Temperature','Rainfall','Eastward wind','Northward wind','Pressure','Column moisture'];
 const LOCATIONS={central:{name:'Central India',lat:22.5,lon:79.5},mumbai:{name:'Mumbai region',lat:19.08,lon:72.88},delhi:{name:'Delhi region',lat:28.61,lon:77.21},kolkata:{name:'Kolkata region',lat:22.57,lon:88.36},chennai:{name:'Chennai region',lat:13.08,lon:80.27},bengaluru:{name:'Bengaluru region',lat:12.97,lon:77.59},guwahati:{name:'Guwahati region',lat:26.14,lon:91.74}};
 const PRESETS={bay_warm_ocean:{name:'Bay warming',description:'Air temperature +3°C · moisture +15%.'},arabian_monsoon_stall:{name:'Arabian wind reduction',description:'Both wind components −40% over the Arabian Sea.'},custom:{name:'Custom change',description:'Set the area, weather variable and amount below.'},null:{name:'No change',description:'Keep the original weather unchanged.'}};
+const PLAYBOOKS={
+  kharif:{location:'central',size:'3',preset:'bay_warm_ocean',channel:'1',name:'Kharif Bay heatwave',desc:'Kharif sowing check: Bay warming (+3°C, +15% q) over Central India.'},
+  reservoir:{location:'mumbai',size:'3',preset:'custom',channel:'1',name:'Arabian -4 hPa dam check',desc:'Reservoir dispatch: -4 hPa (-400 Pa) cyclonic anomaly over Arabian Sea.',box:[10,20,65,74,4,-400]},
+  cyclone:{location:'chennai',size:'3',preset:'custom',channel:'1',name:'Bay -6 hPa deluge check',desc:'Coastal deluge: -6 hPa (-600 Pa) Bay cyclone intensification.',box:[12,20,82,90,4,-600]},
+  wind:{location:'bengaluru',size:'3',preset:'arabian_monsoon_stall',channel:'2',name:'Southern wind lull',desc:'Wind corridor: -40% Arabian Sea winds over southern grid.'}
+};
 let activeRolloutPrime=null,activeRolloutAlt=null,currentDay=0,currentSteps=10,busy=false;
 let alternateRuns={},revisions={},scenarioConfigs={},currentContext=null;
 let geography=null,geoError=false,activeView='explore',mapWorld='prime',lastImpact=null;
@@ -101,10 +107,24 @@ function clearImpact(){
   $('impact-indicators').textContent='Low rain: below 1 mm/day. Heavy rain: above 10 mm/day.';
   $('impact-timeseries-table').replaceChildren();$('soil-proxy-output').innerHTML='<p class="micro">Load a forecast to calculate the proxy.</p>';
   $('region-prime-rain').textContent='—';$('region-change').textContent='No scenario yet';$('region-period').textContent='Load a forecast to calculate';
+  clearDomainInsights();
   drawRainChart();updateControls();
+}
+function clearDomainInsights(){
+  for(const id of ['agri-badge','dam-badge','deluge-badge','wind-badge']){const el=$(id);if(el){el.textContent='—';el.className='domain-badge';}}
+  if($('domain-agri'))$('domain-agri').innerHTML='<p class="muted small">Load a forecast to assess root-zone moisture and dry-spell risk.</p>';
+  if($('domain-reservoir'))$('domain-reservoir').innerHTML='<p class="muted small">Load a forecast to inspect catchment peak inflow and heavy-rain days.</p>';
+  if($('domain-deluge'))$('domain-deluge').innerHTML='<p class="muted small">Load a forecast to scan grid cells crossing extreme rainfall thresholds.</p>';
+  if($('domain-wind'))$('domain-wind').innerHTML='<p class="muted small">Load a forecast to track 10m wind speeds and lull windows.</p>';
+}
+function updateCpuTelemetry(ms,steps){
+  const el=$('cpu-telemetry');if(!el)return;
+  if(typeof ms==='number'&&Number.isFinite(ms)){el.textContent=`⚡ ${steps}-day rollout in ${Math.round(ms)} ms · local CPU`;el.hidden=false;}
+  else{el.hidden=true;el.textContent='';}
 }
 function clearResults(){
   stopPlayback();activeRolloutPrime=null;activeRolloutAlt=null;alternateRuns={};revisions={};scenarioConfigs={};currentContext=null;currentDay=0;
+  updateCpuTelemetry(null);document.querySelectorAll('.playbook-btn').forEach(b=>b.classList.remove('active'));
   $('input-summary').textContent='No current input.';$('source-title').textContent='No weather loaded';$('source-dates').textContent='Use the sample or upload your data';$('run-state').textContent='No scenario run yet.';
   clearImpact();renderActiveMaps();
 }
@@ -125,24 +145,41 @@ async function refreshScenarioList(){
   const item=scenarioConfigs[selectedId()];
   $('run-state').textContent=item?`${item.config.name} · revision ${item.config.revision} · ${item.latest_run?.state??'not run or evicted'}\n${item.latest_run?.timing?.inference_ms??'—'} ms · ${item.latest_run?.run_id??'no retained run'}`:'New scenario slot. Choose a condition and run it.';
 }
-async function loadDemo(){await runOperation(async()=>{clearResults();const data=await api('/api/inputs/demo',{steps:number('horizon')});acceptPrime(data,'Historical weather sample');await refreshScenarioList();await loadImpact();statusText(`Ready · ${currentSteps}-day original forecast loaded. Click India to inspect a region.`);},'Loading the sample and calculating your original forecast…');}
+async function loadDemo(){await runOperation(async()=>{clearResults();updateCpuTelemetry(null);const data=await api('/api/inputs/demo',{steps:number('horizon')});acceptPrime(data,'Historical weather sample');updateCpuTelemetry(data.prime_run?.timing?.inference_ms,currentSteps);await refreshScenarioList();await loadImpact();statusText(`Ready · ${currentSteps}-day original forecast loaded. Click India to inspect a region.`);},'Loading the sample and calculating your original forecast…');}
 async function readJSON(file){if(!file||file.size>12*1024**2)throw Error('Select a JSON file no larger than 12 MiB.');return JSON.parse(await file.text());}
 async function loadInputFile(input){
   await runOperation(async()=>{const file=input.files[0];if(!file)return;clearResults();let result;
     if(file.name.toLowerCase().endsWith('.nc')){if(file.size>8*1024**2)throw Error('NetCDF uploads are limited to 8 MiB.');const bytes=new Uint8Array(await file.arrayBuffer());let binary='';for(let i=0;i<bytes.length;i+=8192)binary+=String.fromCharCode(...bytes.subarray(i,i+8192));result=await api('/api/inputs/netcdf',{file_b64:btoa(binary),steps:number('horizon')});}
     else{const raw=await readJSON(file);if(raw.perturbation)throw Error('Import perturbed scenarios as a saved replay. Weather upload must be unperturbed.');const payload={init_states:raw.init_states,doy_sincos:raw.doy_sincos,steps:number('horizon'),provenance:typeof raw.provenance==='object'?raw.provenance.source:(raw.provenance??file.name)};if(raw.observed_dates??raw.provenance?.dates)payload.observed_dates=raw.observed_dates??raw.provenance.dates;result=await api('/api/inputs/validate',payload);}
-    acceptPrime(result,'Your weather data');await refreshScenarioList();await loadImpact();$('data-dialog').close();statusText('Ready · Your original forecast is loaded. Select a region or run a what-if.');
+    acceptPrime(result,'Your weather data');updateCpuTelemetry(result.prime_run?.timing?.inference_ms,currentSteps);await refreshScenarioList();await loadImpact();$('data-dialog').close();statusText('Ready · Your original forecast is loaded. Select a region or run a what-if.');
   },'Validating your weather and calculating the original forecast…');input.value='';
 }
-async function loadReplayFile(input){await runOperation(async()=>{const bundle=await readJSON(input.files[0]);clearResults();acceptPrime(await api('/api/scenarios/import',{bundle}),'Imported replay');await refreshScenarioList();await loadImpact();$('data-dialog').close();statusText('Ready · Replay verified and original forecast recomputed. Select a saved scenario and rerun it.');},'Verifying replay compatibility and recomputing the original forecast…');input.value='';}
+async function loadReplayFile(input){await runOperation(async()=>{const bundle=await readJSON(input.files[0]);clearResults();const imp=await api('/api/scenarios/import',{bundle});acceptPrime(imp,'Imported replay');updateCpuTelemetry(imp.prime_run?.timing?.inference_ms,currentSteps);await refreshScenarioList();await loadImpact();$('data-dialog').close();statusText('Ready · Replay verified and original forecast recomputed. Select a saved scenario and rerun it.');},'Verifying replay compatibility and recomputing the original forecast…');input.value='';}
 async function exportReplay(){if(!activeRolloutPrime)return;await runOperation(async()=>{const data=await api('/api/scenarios/export');const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const anchor=document.createElement('a');anchor.href=url;anchor.download=`vyoma-replay-${data.bundle_hash.slice(0,8)}.json`;anchor.click();setTimeout(()=>URL.revokeObjectURL(url),1000);statusText('Replay exported with input, model identity and scenario checksums.');});}
-function presetChanged(){const preset=PRESETS[$('preset-select').value];$('preset-description').textContent=preset.description;$('custom-controls').open=$('preset-select').value==='custom';$('scenario-name').value=preset.name;$('delta-preview').textContent='';if(activeRolloutPrime)statusText('Condition selected. Click Run what-if to calculate the new result.');}
+function presetChanged(){const preset=PRESETS[$('preset-select').value];$('preset-description').textContent=preset.description;$('custom-controls').open=$('preset-select').value==='custom';$('scenario-name').value=preset.name;$('delta-preview').textContent='';document.querySelectorAll('.playbook-btn').forEach(b=>b.classList.remove('active'));if(activeRolloutPrime)statusText('Condition selected. Click Run simulation to calculate the new result.');}
+async function applyPlaybook(key){
+  const pb=PLAYBOOKS[key];if(!pb||busy)return;
+  document.querySelectorAll('.playbook-btn').forEach(b=>b.classList.toggle('active',b.dataset.playbook===key));
+  $('region-size').value=pb.size;
+  $('channel-select').value=pb.channel;
+  $('preset-select').value=pb.preset;
+  if(pb.box){
+    const [s,n,w,e,ch,val]=pb.box;
+    $('lat-min').value=s;$('lat-max').value=n;$('lon-min').value=w;$('lon-max').value=e;$('delta-channel').value=String(ch);$('delta-value').value=String(val);
+  }
+  $('custom-controls').open=false;
+  $('scenario-name').value=pb.name;
+  $('preset-description').textContent=pb.desc;
+  const place=LOCATIONS[pb.location];
+  if(place)await selectRegion(place.lat,place.lon,place.name,pb.location);
+  statusText(activeRolloutPrime?`Playbook ready (${pb.name}). Click Run simulation →`:`Playbook selected (${pb.name}). Load weather in Step 1 first.`);
+}
 function resetIntervention(){$('preset-select').value='null';presetChanged();statusText('No-change condition selected. Click Run what-if to calculate it.');}
 function intervention(){const id=selectedId();const body={scenario_id:id,name:$('scenario-name').value.trim()||PRESETS[$('preset-select').value].name,preset_type:$('preset-select').value};if(revisions[id])body.expected_revision=revisions[id];if(body.preset_type==='custom')Object.assign(body,{lat_min:number('lat-min'),lat_max:number('lat-max'),lon_min:number('lon-min'),lon_max:number('lon-max'),channel_idx:number('delta-channel'),delta_val:number('delta-value'),is_relative:false});return body;}
 async function previewDelta(){if(!activeRolloutPrime)return;await runOperation(async()=>{const body=intervention();delete body.expected_revision;const result=await api('/api/interventions/preview',body);delete result.delta;$('delta-preview').textContent=`${result.changed_cells} grid cells changed. No forecast or saved scenario was modified.\n`+result.channels.filter(channel=>channel.min!==0||channel.max!==0).map(channel=>`${channel.name}: ${formatMagnitude(channel.min)} to ${formatMagnitude(channel.max)}`).join('\n')+`\nTensor checksum: ${result.delta_hash}`;statusText('Intervention preview ready. Run what-if to simulate this change.');},'Checking the physical intervention tensor…');}
-async function applyIntervention(){if(!activeRolloutPrime)return;await runOperation(async()=>{const id=selectedId();activeRolloutAlt=null;delete alternateRuns[id];clearImpact();renderActiveMaps();const data=await api('/api/scenarios',intervention());checkRun(data.run,id);activeRolloutAlt=data.run.rollout;alternateRuns[id]=data.run.rollout;await refreshScenarioList();mapWorld='difference';updateWorldButtons();renderActiveMaps();await loadImpact();if($('setup-dialog').open)$('setup-dialog').close();statusText(`Forecast completed · ${data.scenario.name}. Click the map to inspect its regional impact.`);},'Running the genuine model for your what-if…');}
-async function rerunSelected(){if(!activeRolloutPrime)return;await runOperation(async()=>{const id=selectedId();await refreshScenarioList();if(!revisions[id])throw Error('This scenario has not been saved. Choose a condition and Run what-if first.');activeRolloutAlt=null;delete alternateRuns[id];clearImpact();renderActiveMaps();const data=await api(`/api/scenarios/${encodeURIComponent(id)}/run`,{expected_revision:revisions[id],force:true});checkRun(data.run,id);activeRolloutAlt=data.run.rollout;alternateRuns[id]=data.run.rollout;await refreshScenarioList();mapWorld='difference';updateWorldButtons();renderActiveMaps();await loadImpact();statusText('New inference completed for the saved scenario.');},'Rerunning the saved scenario configuration…');}
-async function selectAlternate(){await runOperation(async()=>{activeRolloutAlt=alternateRuns[selectedId()]??null;await refreshScenarioList();const saved=scenarioConfigs[selectedId()];$('scenario-name').value=saved?saved.config.name:PRESETS[$('preset-select').value].name;mapWorld=activeRolloutAlt?'alternate':'prime';updateWorldButtons();clearImpact();renderActiveMaps();if(activeRolloutPrime)await loadImpact();statusText(saved?'Saved scenario selected. Rerun it if no retained result is displayed.':'New scenario slot selected. Choose a condition and Run what-if.');});}
+async function applyIntervention(){if(!activeRolloutPrime)return;await runOperation(async()=>{const id=selectedId();activeRolloutAlt=null;delete alternateRuns[id];clearImpact();renderActiveMaps();const data=await api('/api/scenarios',intervention());checkRun(data.run,id);activeRolloutAlt=data.run.rollout;alternateRuns[id]=data.run.rollout;updateCpuTelemetry(data.run?.timing?.inference_ms,currentSteps);await refreshScenarioList();mapWorld='difference';updateWorldButtons();renderActiveMaps();await loadImpact();if($('setup-dialog').open)$('setup-dialog').close();statusText(`Forecast completed · ${data.scenario.name}. Click the map to inspect its regional impact.`);},'Running the genuine model for your what-if…');}
+async function rerunSelected(){if(!activeRolloutPrime)return;await runOperation(async()=>{const id=selectedId();await refreshScenarioList();if(!revisions[id])throw Error('This scenario has not been saved. Choose a condition and Run what-if first.');activeRolloutAlt=null;delete alternateRuns[id];clearImpact();renderActiveMaps();const data=await api(`/api/scenarios/${encodeURIComponent(id)}/run`,{expected_revision:revisions[id],force:true});checkRun(data.run,id);activeRolloutAlt=data.run.rollout;alternateRuns[id]=data.run.rollout;updateCpuTelemetry(data.run?.timing?.inference_ms,currentSteps);await refreshScenarioList();mapWorld='difference';updateWorldButtons();renderActiveMaps();await loadImpact();statusText('New inference completed for the saved scenario.');},'Rerunning the saved scenario configuration…');}
+async function selectAlternate(){await runOperation(async()=>{activeRolloutAlt=alternateRuns[selectedId()]??null;await refreshScenarioList();const saved=scenarioConfigs[selectedId()];updateCpuTelemetry(activeRolloutAlt?saved?.latest_run?.timing?.inference_ms:null,currentSteps);$('scenario-name').value=saved?saved.config.name:PRESETS[$('preset-select').value].name;mapWorld=activeRolloutAlt?'alternate':'prime';updateWorldButtons();clearImpact();renderActiveMaps();if(activeRolloutPrime)await loadImpact();statusText(saved?'Saved scenario selected. Rerun it if no retained result is displayed.':'New scenario slot selected. Choose a condition and Run what-if.');});}
 async function resetContext(){await runOperation(async()=>{await api('/api/context',undefined,'DELETE');clearResults();$('reset-dialog').close();statusText('Workspace cleared. The map is ready for a new forecast.');});}
 
 function regionBounds(){const half=(Number($('region-size').value)-1)/2;return {lat_min:6+Math.max(0,selectedRegion.row-half),lat_max:7+Math.min(31,selectedRegion.row+half),lon_min:65+Math.max(0,selectedRegion.col-half),lon_max:66+Math.min(35,selectedRegion.col+half)};}
@@ -182,7 +219,54 @@ async function loadImpact(){
   renderBullets($('impact-indicators'),[['Longest low-rain streak:',`${data.impact.longest_low_rain_streak_days} days`],['Longest heavy-rain streak:',`${data.impact.longest_heavy_rain_streak_days} days`],['Days above 35°C (daily mean):',`${data.impact.daily_mean_temperature_above_35C_days} days`]],'insight-bullets');
   const tbody=$('impact-timeseries-table');tbody.replaceChildren();prime.forEach((v,i)=>{const row=document.createElement('tr');for(const value of [i+1,fixed(v),comparison?fixed(alt[i]):'—',comparison?signed(alt[i]-v):'—']){const cell=document.createElement('td');cell.textContent=String(value);row.append(cell);}tbody.append(row);});
   renderSoilProxy($('soil-proxy-output'),data.impact.soil_water_proxy);
+  renderDomainInsights(data,prime,alt,comparison);
   drawRainChart();refreshPointValues();updateControls();
+}
+function computeExtremeDeluge(threshold=100){
+  if(!activeRolloutPrime)return null;
+  const countGrid=(world)=>{if(!world)return {cells:0,peak:0,lat:0,lon:0};let cells=0,peak=0,pLat=0,pLon=0;for(let r=0;r<32;r++)for(let c=0;c<36;c++){let sum=0;for(let d=0;d<world.length;d++)sum+=world[d][1][r][c];if(sum>threshold)cells++;if(sum>peak){peak=sum;pLat=6.5+r;pLon=65.5+c;}}return {cells,peak,lat:pLat,lon:pLon};};
+  const p=countGrid(activeRolloutPrime),a=activeRolloutAlt?countGrid(activeRolloutAlt):null;
+  return {threshold,prime:p,alt:a};
+}
+function computeWindCorridor(){
+  if(!activeRolloutPrime)return null;
+  const b=regionBounds();
+  const dailySpeeds=(world)=>{if(!world)return null;return world.map(day=>{let sum=0,wSum=0;for(let r=0;r<32;r++)for(let c=0;c<36;c++){const lat=6.5+r,lon=65.5+c;if(lat>=b.lat_min&&lat<=b.lat_max&&lon>=b.lon_min&&lon<=b.lon_max){const w=Math.cos(lat*Math.PI/180);sum+=Math.hypot(day[2][r][c],day[3][r][c])*w;wSum+=w;}}return wSum?sum/wSum:0;});};
+  const p=dailySpeeds(activeRolloutPrime),a=activeRolloutAlt?dailySpeeds(activeRolloutAlt):null;
+  const stats=(arr)=>({mean:arr.reduce((x,y)=>x+y,0)/arr.length,lulls:arr.filter(v=>v<4).length,highs:arr.filter(v=>v>8).length});
+  return {prime:stats(p),alt:a?stats(a):null};
+}
+function renderDomainInsights(data,prime,alt,comparison){
+  const activeSeries=comparison?alt:prime;
+  const proxy=data.impact.soil_water_proxy,cap=Number(proxy?.assumptions?.capacity_mm)||150;
+  const series=proxy?.soil_moisture_series_mm||[];
+  const minMoist=series.length?Math.min(...series):0,minPct=Math.round((minMoist/cap)*100);
+  const falseOnset=activeSeries.some((v,i)=>v>5&&activeSeries.slice(i+1,i+6).length>=5&&activeSeries.slice(i+1,i+6).every(x=>x<1));
+  const agriOk=minPct>=40&&!falseOnset;
+  if($('agri-badge')){$('agri-badge').textContent=agriOk?'Adequate Moisture':'Dry-Spell Caution';$('agri-badge').className='domain-badge '+(agriOk?'ok':'warn');}
+  if($('domain-agri'))$('domain-agri').innerHTML=`<ul class="insight-bullets"><li><strong>Min root-zone storage:</strong> ${minMoist.toFixed(1)} mm (${minPct}% of ${cap} mm cap)</li><li><strong>Low-rain streak:</strong> ${data.impact.longest_low_rain_streak_days} days (&lt;1 mm/day)</li><li><strong>False-onset check:</strong> ${falseOnset?'Wet onset followed by 5+ dry days':'No false-onset dry spell detected'}</li></ul><p class="domain-note">Bucket proxy (4 mm/day ET); not agronomic yield advice.</p>`;
+
+  const peakVal=Math.max(...activeSeries),peakDay=activeSeries.indexOf(peakVal)+1;
+  const heavyDays=data.impact.benchmark_heavy_days;
+  if($('dam-badge')){$('dam-badge').textContent=heavyDays>=3?'Pre-Release Watch':'Normal Inflow';$('dam-badge').className='domain-badge '+(heavyDays>=3?'warn':'ok');}
+  if($('domain-reservoir'))$('domain-reservoir').innerHTML=`<ul class="insight-bullets"><li><strong>Peak daily inflow:</strong> ${peakVal.toFixed(2)} mm/day on <strong>Day ${peakDay}</strong></li><li><strong>Heavy-rain days (&gt;10 mm):</strong> ${heavyDays} of ${activeSeries.length} days</li><li><strong>Catchment delta:</strong> ${comparison?`${signed(comparison.delta_cumulative_mm)} mm (${comparison.percentage_change===null?'—':signed(comparison.percentage_change)+'%'})`:'Run a scenario to compare'}</li></ul><p class="domain-note">1° grid catchment mean; not engineering dam-inflow advice.</p>`;
+
+  const deluge=computeExtremeDeluge(100);
+  if(deluge){
+    const diffCells=deluge.alt?deluge.alt.cells-deluge.prime.cells:0;
+    if($('deluge-badge')){$('deluge-badge').textContent=deluge.alt&&diffCells>0?`+${diffCells} Exposed Cells`:`${deluge.prime.cells} Cells >100mm`;$('deluge-badge').className='domain-badge '+(deluge.alt&&diffCells>0?'warn':'ok');}
+    const target=deluge.alt||deluge.prime;
+    if($('domain-deluge'))$('domain-deluge').innerHTML=`<ul class="insight-bullets"><li><strong>Grid cells &gt;100 mm:</strong> ${deluge.prime.cells} baseline${deluge.alt?` → <strong>${deluge.alt.cells} scenario</strong> (${diffCells>=0?'+':''}${diffCells})`:''}</li><li><strong>Peak hotspot:</strong> ${target.peak.toFixed(1)} mm at ${target.lat.toFixed(1)}°N, ${target.lon.toFixed(1)}°E</li></ul><p class="domain-note">Full 32×36 domain accumulation; not local flood depth.</p>`;
+  }
+
+  const wind=computeWindCorridor();
+  if(wind){
+    const wDelta=wind.alt?wind.alt.mean-wind.prime.mean:null;
+    const wPct=wind.alt&&wind.prime.mean>0.01?(wDelta/wind.prime.mean)*100:null;
+    const wCur=wind.alt||wind.prime;
+    if($('wind-badge')){$('wind-badge').textContent=wCur.lulls>=3?'Lull Caution':'Steady Corridor';$('wind-badge').className='domain-badge '+(wCur.lulls>=3?'warn':'ok');}
+    if($('domain-wind'))$('domain-wind').innerHTML=`<ul class="insight-bullets"><li><strong>Mean 10m wind:</strong> ${wind.prime.mean.toFixed(2)} m/s${wind.alt?` → <strong>${wind.alt.mean.toFixed(2)} m/s</strong> (${signed(wDelta)} m/s${wPct!==null?`, ${signed(wPct)}%`:''})`:''}</li><li><strong>Low-wind lull days (&lt;4 m/s):</strong> ${wCur.lulls} days · <strong>High (&gt;8 m/s):</strong> ${wCur.highs} days</li></ul><p class="domain-note">10m surface wind magnitude; not hub-height turbine output.</p>`;
+  }
 }
 function renderSoilProxy(container,proxy){
   container.replaceChildren();
@@ -348,9 +432,12 @@ function renderActiveMaps(){
   if($('cmp-val-prime'))$('cmp-val-prime').textContent=pMean!==null?`${selectedRegion.name}: ${formatMagnitude(pMean)} ${unitLabels[ch]}`:'—';
   if($('cmp-val-alt'))$('cmp-val-alt').textContent=aMean!==null?`${selectedRegion.name}: ${formatMagnitude(aMean)} ${unitLabels[ch]}`:'Run What-If';
   if($('cmp-val-diff'))$('cmp-val-diff').textContent=(pMean!==null&&aMean!==null)?`Δ ${signed(aMean-pMean)} ${unitLabels[ch]}`:'—';
-  const cs=$('compare-scale');
+  const cs=$('compare-scale'),deluge=computeExtremeDeluge(100);
   if(activeRolloutPrime){
-    renderBullets(cs,[['Layer & Day:',`${layerNames[ch]} · Day ${currentDay+1}`],['Common Scale:',`${formatMagnitude(sharedScale[0])} to ${formatMagnitude(sharedScale[1])} ${unitLabels[ch]}`],['Difference Scale:',`±${formatMagnitude(max)} ${unitLabels[ch]} (zero-centered)`],['Solid Blue Box:',`Inspected region (${selectedRegion.name})`],['Dashed Amber Box:','Saved intervention area']],'compare-pointers');
+    const items=[['Layer & Day:',`${layerNames[ch]} · Day ${currentDay+1}`],['Common Scale:',`${formatMagnitude(sharedScale[0])} to ${formatMagnitude(sharedScale[1])} ${unitLabels[ch]}`],['Difference Scale:',`±${formatMagnitude(max)} ${unitLabels[ch]} (zero-centered)`]];
+    if(deluge)items.push(['Extreme (>100 mm):',`${deluge.prime.cells} baseline${deluge.alt?` → ${deluge.alt.cells} scenario`:''} cells (peak ${deluge.alt?deluge.alt.peak.toFixed(1):deluge.prime.peak.toFixed(1)} mm)`]);
+    items.push(['Solid Blue Box:',`Inspected region (${selectedRegion.name})`],['Dashed Amber Box:','Saved intervention area']);
+    renderBullets(cs,items,'compare-pointers');
   }else{
     cs.textContent='Country outlines are geographic reference. Weather appears after you load a forecast.';
   }
