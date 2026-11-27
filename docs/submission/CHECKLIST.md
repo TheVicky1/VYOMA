@@ -12,7 +12,7 @@ Unchecked boxes are open gates, not implied failures or completed work.
 - [ ] Full final Git-tree audit: no secrets, external weather runtime, hidden caches, weather archives or unnecessary binaries; check actual repository size separately from required bundle size.
 - [ ] Keep external evidence directories and final immutable records, hashes and source identity.
 - [ ] README commands reproduce engine and dashboard startup.
-- [x] Separate two-page Monsoon_Twin_Brief.pdf prepared, rendered and visually verified against matching recorded evidence. Scientific review/upload remain separate actions.
+- [x] Separate two-page VYOMA_Brief.pdf prepared, rendered and visually verified against matching recorded evidence. Scientific review/upload remain separate actions.
 - [ ] License/NOTICE and third-party inventory resolved with authors; no license invented.
 - [ ] Public repository accessibility, organizer deadline and timezone verified from actual instructions.
 - [ ] Final submission includes exact repository commit and PDF; retain confirmation.

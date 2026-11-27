@@ -69,7 +69,7 @@ Fresh execution checks and a constrained Linux rehearsal are recorded below. The
 | **Plain Git Weights (No LFS)** | ✅ Verified | `checkpoints/model.pt` is committed directly as a binary file ([`.gitattributes`](.gitattributes): `*.pt binary`, no `filter=lfs`). |
 | **Offline / Zero Downloads** | ✅ Verified | All model weights, static fields, and transforms load locally from `checkpoints/` with SHA-256 integrity checks. |
 | **CPU / Memory Sandbox Budget** | ✅ Constrained Linux pass | Four-CPU quota, strict 6 GB cap, network none, read-only repo, no GPU. Eleven 10-day HTTP calls: max `0.388226 s`; peak container memory `934 MiB`. Linux amd64 emulated on Apple Silicon; [actual evidence](reports/platform/track2-guidelines-20261127/final_linux_summary.json). A supplementary eight-call sample/shock probe stayed under `0.342 s`; these are not hidden-window timings. |
-| **2-Page Brief PDF** | ✅ Prepared | [Download the separate submission PDF](docs/submission/Monsoon_Twin_Brief.pdf). Two pages rendered and verified; upload it separately before the organizer deadline. |
+| **2-Page Brief PDF** | ✅ Prepared | [Download the separate submission PDF](docs/submission/VYOMA_Brief.pdf). Two pages rendered and verified; upload it separately before the organizer deadline. |
 
 ---
 
@@ -210,7 +210,7 @@ python scripts/platform/release_manifest.py verify --manifest /tmp/monsoon-relea
 
 | Document | Description |
 | --- | --- |
-| 📄 [**Submission Brief (2-page PDF)**](docs/submission/Monsoon_Twin_Brief.pdf) | 2-page technical brief for Track 2 review |
+| 📄 [**Submission Brief (2-page PDF)**](docs/submission/VYOMA_Brief.pdf) | 2-page technical brief for Track 2 review |
 | 🔎 [**Track 2 Compliance Audit**](docs/submission/TRACK2_COMPLIANCE_AUDIT.md) | Verified gates, sandbox evidence, scoring risks and final submission actions |
 | 📊 [**CPU Benchmarks**](docs/science/CPU_BENCHMARKS.md) | 4-thread CPU latency, cold load, and peak RSS profile |
 | 🧭 [**Use-Case Scientific Limitations**](docs/science/USE_CASE_LIMITATIONS.md) | Resolution, counterfactual scope, soil-water bucket, and 10m wind guardrails |
