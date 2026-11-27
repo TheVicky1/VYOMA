@@ -970,16 +970,15 @@ body[data-hero-ready="true"] .aurora-hero-brand {
   background: transparent;
 }
 #our-vision .vision-editorial { max-width: 1280px; margin: auto; }
-#our-vision .vision-intro { max-width: 1180px; margin: 0 auto; text-align: center; }
+#our-vision .vision-intro { max-width: 1240px; margin: 0 auto; text-align: center; }
 #our-vision .vision-title {
   margin: 0;
   color: var(--text-primary);
   font-family: "Exo 2", var(--font-display, "Space Grotesk"), sans-serif;
-  font-size: clamp(2.25rem, 4.2vw, 4.5rem);
+  font-size: clamp(2rem, 3.2vw, 3.4rem);
   font-weight: 600;
-  line-height: 1.08;
-  letter-spacing: -0.035em;
-  text-wrap: balance;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
 }
 #our-vision .vision-title span { display: block; }
 #our-vision .vision-title span + span { color: #bac4ce; margin-top: .12em; }
@@ -2371,7 +2370,7 @@ body[data-hero-ready="true"] .aurora-nav-header { visibility: visible; opacity: 
    balanced editorial column, refined spacing, and universal footer.
    ========================================================================== */
 .aurora-policy-page {
-  background-color: #050507;
+  background-color: #000000;
   color: #ffffff;
   font-family: var(--font-body, Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
   min-height: 100vh;
@@ -2382,10 +2381,10 @@ body[data-hero-ready="true"] .aurora-nav-header { visibility: visible; opacity: 
 }
 
 .aurora-policy-container {
-  max-width: 860px;
+  max-width: 720px;
   width: 100%;
   margin: 0 auto;
-  padding: clamp(120px, 14vw, 150px) clamp(20px, 4vw, 32px) clamp(64px, 8vw, 96px);
+  padding: clamp(120px, 14vw, 150px) clamp(20px, 4vw, 32px) clamp(56px, 7vw, 84px);
   box-sizing: border-box;
   position: relative;
   z-index: 1;
@@ -2393,18 +2392,18 @@ body[data-hero-ready="true"] .aurora-nav-header { visibility: visible; opacity: 
 
 .aurora-policy-header {
   text-align: center;
-  margin-bottom: clamp(32px, 3.8vw, 40px);
+  margin-bottom: clamp(32px, 3.8vw, 44px);
 }
 
 .aurora-policy-title {
-  font-family: var(--font-display, "Space Grotesk", sans-serif);
-  font-size: clamp(2.4rem, 4.4vw, 3.4rem);
-  font-weight: 700;
+  font-family: "Exo 2", var(--font-display, "Space Grotesk"), sans-serif;
+  font-size: clamp(2.5rem, 4.6vw, 3.6rem);
+  font-weight: 600;
   line-height: 1.08;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.025em;
   color: #ffffff;
-  margin: 0 0 10px;
-  text-transform: uppercase;
+  margin: 0 0 12px;
+  text-transform: none;
   text-align: center;
 }
 
