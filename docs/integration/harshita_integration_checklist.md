@@ -6,7 +6,7 @@
   - **Same-machine development (backend + frontend on the same laptop):** Use `http://127.0.0.1:8080`.
 - [ ] **(Vicky, Windows — once in Administrator PowerShell)** Allow inbound TCP `8080` from the trusted local subnet (do not disable the firewall globally):
   ```powershell
-  New-NetFirewallRule -DisplayName "Monsoon Twin Port 8080 (LAN)" -Direction Inbound -Protocol TCP -LocalPort 8080 -RemoteAddress LocalSubnet -Action Allow -Profile Any
+  New-NetFirewallRule -DisplayName "VYOMA Port 8080 (LAN)" -Direction Inbound -Protocol TCP -LocalPort 8080 -RemoteAddress LocalSubnet -Action Allow -Profile Any
   ```
 - [ ] **(Vicky, Windows)** Start the Product Adapter Server bound to `--host 0.0.0.0` with restricted `MONSOON_CORS_ORIGINS` set to the actual frontend origin(s) (CORS is not a substitute for firewall protection):
   ```powershell

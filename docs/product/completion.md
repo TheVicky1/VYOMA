@@ -8,7 +8,7 @@
 
 > Current reconciliation: Vicky's merged engine and checkpoint now pass a genuine isolated CPU smoke and revised metadata schema. See reports/platform/H0_RECONCILIATION.md. Historical absence/mock-only claims below are superseded. Full H1 acceptance remains open.
 
-# Monsoon Twin — Feature Completion Ledger
+# VYOMA — Feature Completion Ledger
 
 > **Last Updated:** 2026-11-26 (H0 strengthening verified locally; H1 blocked on real engine)
 > **Source of Scope:** `docs/monsoon-audit/Monsoon_PRD_v3.md` (63 IDs across all 28 sections)

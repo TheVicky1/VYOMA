@@ -5,10 +5,10 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./assets/vyora-logo-dark.svg" />
   <source media="(prefers-color-scheme: light)" srcset="./assets/vyora-logo-light.svg" />
-  <img src="./assets/vyora-logo-dark.svg" alt="VYORA Wordmark Logo" width="800" />
+  <img src="./assets/vyora-logo-dark.svg" alt="VYOMA Wordmark Logo" width="800" />
 </picture>
 
-# Multiverse of Monsoon (Track 2) - VYORA
+# Multiverse of Monsoon (Track 2) - VYOMA
 
 **Atmospheric Intelligence. Reimagined.**  
 *Offline 1°×1° Indian Monsoon Digital Twin, Counterfactual Intervention Engine, and Interactive Explorer.*
@@ -41,7 +41,7 @@
   <h2 id="overview">Overview</h2>
 </div>
 
-**Multiverse of Monsoon (VYORA)** is a self-contained, offline daily Indian monsoon digital twin built for **Track 2**. It runs genuine learned autoregressive inference using **`MonsoonResCNN-1.0.0` (C3-A)** on a `32 × 36` (`1° × 1°`, `6.5°N-37.5°N`, `65.5°E-100.5°E`) atmospheric grid.
+**Multiverse of Monsoon (VYOMA)** is a self-contained, offline daily Indian monsoon digital twin built for **Track 2**. It runs genuine learned autoregressive inference using **`MonsoonResCNN-1.0.0` (C3-A)** on a `32 × 36` (`1° × 1°`, `6.5°N-37.5°N`, `65.5°E-100.5°E`) atmospheric grid.
 
 ### What the System Does
 1. **Timeline Prime (Forecasting):** Takes 3 consecutive days of 6-channel Indian atmospheric state `(3, 6, 32, 36)` plus day-of-year phase `doy_sincos` and autoregressively rolls forward `1` to `14` daily steps in physical units.
@@ -359,7 +359,7 @@ python scripts/science/evaluate_use_case_shocks.py
 | --- | --- |
 | **Root Inference Server** | [`serve.py`](serve.py) |
 | **Production Weights & Manifest** | [`checkpoints/model.pt`](checkpoints/model.pt), [`artifacts/manifest.json`](artifacts/manifest.json) |
-| **2-Page Project Brief** | [Project 2-Page Document (Google Docs)](https://docs.google.com/document/d/1fYWyQUnEi0QHYiXYv00G8wATmLFBoIQnJ1d5dYBu--A/edit?usp=sharing) |
+| **2-Page Project Brief PDF** | [`VYOMA_Brief.pdf`](VYOMA_Brief.pdf) |
 | **Track 2 Compliance Audit** | [`docs/submission/TRACK2_COMPLIANCE_AUDIT.md`](docs/submission/TRACK2_COMPLIANCE_AUDIT.md) |
 | **CPU & Scientific Guardrails** | [`docs/science/CPU_BENCHMARKS.md`](docs/science/CPU_BENCHMARKS.md), [`docs/science/USE_CASE_LIMITATIONS.md`](docs/science/USE_CASE_LIMITATIONS.md) |
 

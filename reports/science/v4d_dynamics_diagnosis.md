@@ -2,7 +2,7 @@
 
 ## 1. Executive Summary
 
-This report presents a strictly read-only scientific diagnosis of why the official Arabian Sea `monsoon_stall` intervention (`u10, v10 × 0.6` in `8°N–20°N, 65°E–75°E`) exhibits lower official `propagates` pass rates in newer Monsoon Twin candidates (**H1**: `111/718`, **C1**: `104/718`, **C2**: `34/718`, **C3-A**: `55/718`, **C3-B**: `54/718`) despite improved forecast skill (`0.0 → 7.56 → 8.92 → 9.64` points).
+This report presents a strictly read-only scientific diagnosis of why the official Arabian Sea `monsoon_stall` intervention (`u10, v10 × 0.6` in `8°N–20°N, 65°E–75°E`) exhibits lower official `propagates` pass rates in newer VYOMA candidates (**H1**: `111/718`, **C1**: `104/718`, **C2**: `34/718`, **C3-A**: `55/718`, **C3-B**: `54/718`) despite improved forecast skill (`0.0 → 7.56 → 8.92 → 9.64` points).
 
 **Key Findings (all 718 validation windows, `2018–2019`; `2020–2021` test sealed):**
 1. **No teleportation, no instability, no physical invalidity:** Across all 5 candidates, `localized` passes `718/718`, `no_teleport` passes `718/718` (`far_frac_max < 0.05`), `physical_valid` passes `718/718`, and `zero_shock` equality is exact (`max_abs_diff = 0.0`).

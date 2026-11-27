@@ -1,6 +1,6 @@
-# Monsoon Twin architecture
+# VYOMA architecture
 
-Monsoon Twin predicts daily six-variable states on the official32x36 grid and compares model-conditioned interventions.
+VYOMA predicts daily six-variable states on the official32x36 grid and compares model-conditioned interventions.
 
 The standalone CPU server owns one verified scientific engine. The local-only product service calls that server over fixed loopback HTTP, manages bounded isolated contexts/scenario revisions, computes rainfall indicators and serves the offline dashboard. No database or public hosting is required. In-memory state expires; replay exports preserve experiments.
 
