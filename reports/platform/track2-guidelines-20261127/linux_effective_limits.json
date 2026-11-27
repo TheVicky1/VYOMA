@@ -1,0 +1,15 @@
+{
+  "NetworkMode": "none",
+  "NanoCpus": 4000000000,
+  "Memory": 6000000000,
+  "MemorySwap": 6000000000,
+  "ReadonlyRootfs": true,
+  "CapDrop": [
+    "ALL"
+  ],
+  "SecurityOpt": [
+    "no-new-privileges"
+  ],
+  "PidsLimit": 128,
+  "DeviceRequests": null
+}

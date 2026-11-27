@@ -224,7 +224,7 @@ async function loadImpact(){
 }
 function computeExtremeDeluge(threshold=100){
   if(!activeRolloutPrime)return null;
-  const countGrid=(world)=>{if(!world)return {cells:0,peak:0,lat:0,lon:0};let cells=0,peak=0,pLat=0,pLon=0;for(let r=0;r<32;r++)for(let c=0;c<36;c++){let sum=0;for(let d=0;d<world.length;d++)sum+=world[d][1][r][c];if(sum>threshold)cells++;if(sum>peak){peak=sum;pLat=6.5+r;pLon=65.5+c;}}return {cells,peak,lat:pLat,lon:pLon};};
+  const countGrid=(world)=>{if(!world)return {cells:0,peak:0,lat:0,lon:0};let cells=0,peak=0,pLat=null,pLon=null;for(let r=0;r<32;r++)for(let c=0;c<36;c++){let sum=0;for(let d=0;d<world.length;d++)sum+=world[d][1][r][c];if(sum>threshold)cells++;if(sum>peak){peak=sum;pLat=6.5+r;pLon=65.5+c;}}return {cells,peak,lat:pLat,lon:pLon};};
   const p=countGrid(activeRolloutPrime),a=activeRolloutAlt?countGrid(activeRolloutAlt):null;
   return {threshold,prime:p,alt:a};
 }
@@ -243,20 +243,20 @@ function renderDomainInsights(data,prime,alt,comparison){
   const minMoist=series.length?Math.min(...series):0,minPct=Math.round((minMoist/cap)*100);
   const falseOnset=activeSeries.some((v,i)=>v>5&&activeSeries.slice(i+1,i+6).length>=5&&activeSeries.slice(i+1,i+6).every(x=>x<1));
   const agriOk=minPct>=40&&!falseOnset;
-  if($('agri-badge')){$('agri-badge').textContent=agriOk?'Adequate Moisture':'Dry-Spell Caution';$('agri-badge').className='domain-badge '+(agriOk?'ok':'warn');}
-  if($('domain-agri'))$('domain-agri').innerHTML=`<ul class="insight-bullets"><li><strong>Min root-zone storage:</strong> ${minMoist.toFixed(1)} mm (${minPct}% of ${cap} mm cap)</li><li><strong>Low-rain streak:</strong> ${data.impact.longest_low_rain_streak_days} days (&lt;1 mm/day)</li><li><strong>False-onset check:</strong> ${falseOnset?'Wet onset followed by 5+ dry days':'No false-onset dry spell detected'}</li></ul><p class="domain-note">Bucket proxy (4 mm/day ET); not agronomic yield advice.</p>`;
+  if($('agri-badge')){$('agri-badge').textContent=agriOk?'Proxy check met':'Dry-sequence / storage flag';$('agri-badge').className='domain-badge '+(agriOk?'ok':'warn');}
+  if($('domain-agri'))$('domain-agri').innerHTML=`<ul class="insight-bullets"><li><strong>Illustrative bucket storage:</strong> ${minMoist.toFixed(1)} mm (${minPct}% of ${cap} mm cap)</li><li><strong>Low-rain streak:</strong> ${data.impact.longest_low_rain_streak_days} days (&lt;1 mm/day)</li><li><strong>Wet-to-dry sequence:</strong> ${falseOnset?'Wet onset followed by 5+ dry days':'No matching dry sequence'}</li></ul><p class="domain-note">Illustrative bucket; 4 mm/day ET. Check uses 40% storage and a wet-to-dry sequence, not validated sowing advice.</p>`;
 
   const peakVal=Math.max(...activeSeries),peakDay=activeSeries.indexOf(peakVal)+1;
   const heavyDays=data.impact.benchmark_heavy_days;
-  if($('dam-badge')){$('dam-badge').textContent=heavyDays>=3?'Pre-Release Watch':'Normal Inflow';$('dam-badge').className='domain-badge '+(heavyDays>=3?'warn':'ok');}
-  if($('domain-reservoir'))$('domain-reservoir').innerHTML=`<ul class="insight-bullets"><li><strong>Peak daily inflow:</strong> ${peakVal.toFixed(2)} mm/day on <strong>Day ${peakDay}</strong></li><li><strong>Heavy-rain days (&gt;10 mm):</strong> ${heavyDays} of ${activeSeries.length} days</li><li><strong>Catchment delta:</strong> ${comparison?`${signed(comparison.delta_cumulative_mm)} mm (${comparison.percentage_change===null?'—':signed(comparison.percentage_change)+'%'})`:'Run a scenario to compare'}</li></ul><p class="domain-note">1° grid catchment mean; not engineering dam-inflow advice.</p>`;
+  if($('dam-badge')){$('dam-badge').textContent=heavyDays>=3?'3+ heavy-rain days':'Fewer than 3 heavy-rain days';$('dam-badge').className='domain-badge '+(heavyDays>=3?'warn':'ok');}
+  if($('domain-reservoir'))$('domain-reservoir').innerHTML=`<ul class="insight-bullets"><li><strong>Peak daily rainfall:</strong> ${peakVal.toFixed(2)} mm/day on <strong>Day ${peakDay}</strong></li><li><strong>Heavy-rain days (&gt;10 mm):</strong> ${heavyDays} of ${activeSeries.length} days</li><li><strong>Selected-area rainfall change:</strong> ${comparison?`${signed(comparison.delta_cumulative_mm)} mm (${comparison.percentage_change===null?'—':signed(comparison.percentage_change)+'%'})`:'Run a scenario to compare'}</li></ul><p class="domain-note">Selected model-cell rainfall mean. No runoff, reservoir inflow or dam-release model.</p>`;
 
   const deluge=computeExtremeDeluge(100);
   if(deluge){
     const diffCells=deluge.alt?deluge.alt.cells-deluge.prime.cells:0;
-    if($('deluge-badge')){$('deluge-badge').textContent=deluge.alt&&diffCells>0?`+${diffCells} Exposed Cells`:`${deluge.prime.cells} Cells >100mm`;$('deluge-badge').className='domain-badge '+(deluge.alt&&diffCells>0?'warn':'ok');}
+    if($('deluge-badge')){$('deluge-badge').textContent=`${(deluge.alt||deluge.prime).cells} cells >100 mm total`;$('deluge-badge').className='domain-badge '+(deluge.alt&&diffCells>0?'warn':'ok');}
     const target=deluge.alt||deluge.prime;
-    if($('domain-deluge'))$('domain-deluge').innerHTML=`<ul class="insight-bullets"><li><strong>Grid cells &gt;100 mm:</strong> ${deluge.prime.cells} baseline${deluge.alt?` → <strong>${deluge.alt.cells} scenario</strong> (${diffCells>=0?'+':''}${diffCells})`:''}</li><li><strong>Peak hotspot:</strong> ${target.peak.toFixed(1)} mm at ${target.lat.toFixed(1)}°N, ${target.lon.toFixed(1)}°E</li></ul><p class="domain-note">Full 32×36 domain accumulation; not local flood depth.</p>`;
+    if($('domain-deluge'))$('domain-deluge').innerHTML=`<ul class="insight-bullets"><li><strong>Cells &gt;100 mm total:</strong> ${deluge.prime.cells} baseline${deluge.alt?` → <strong>${deluge.alt.cells} scenario</strong> (${diffCells>=0?'+':''}${diffCells})`:''}</li><li><strong>Largest accumulated rainfall:</strong> ${target.peak>0?`${target.peak.toFixed(1)} mm at ${target.lat.toFixed(1)}°N, ${target.lon.toFixed(1)}°E`:'0.0 mm; no positive-rainfall cell'}</li></ul><p class="domain-note">${currentSteps}-day totals across the full 32×36 domain, including ocean cells; not flood depth.</p>`;
   }
 
   const wind=computeWindCorridor();
@@ -264,7 +264,7 @@ function renderDomainInsights(data,prime,alt,comparison){
     const wDelta=wind.alt?wind.alt.mean-wind.prime.mean:null;
     const wPct=wind.alt&&wind.prime.mean>0.01?(wDelta/wind.prime.mean)*100:null;
     const wCur=wind.alt||wind.prime;
-    if($('wind-badge')){$('wind-badge').textContent=wCur.lulls>=3?'Lull Caution':'Steady Corridor';$('wind-badge').className='domain-badge '+(wCur.lulls>=3?'warn':'ok');}
+    if($('wind-badge')){$('wind-badge').textContent=wCur.lulls>=3?'3+ low-wind days':'Fewer than 3 low-wind days';$('wind-badge').className='domain-badge '+(wCur.lulls>=3?'warn':'ok');}
     if($('domain-wind'))$('domain-wind').innerHTML=`<ul class="insight-bullets"><li><strong>Mean 10m wind:</strong> ${wind.prime.mean.toFixed(2)} m/s${wind.alt?` → <strong>${wind.alt.mean.toFixed(2)} m/s</strong> (${signed(wDelta)} m/s${wPct!==null?`, ${signed(wPct)}%`:''})`:''}</li><li><strong>Low-wind lull days (&lt;4 m/s):</strong> ${wCur.lulls} days · <strong>High (&gt;8 m/s):</strong> ${wCur.highs} days</li></ul><p class="domain-note">10m surface wind magnitude; not hub-height turbine output.</p>`;
   }
 }
