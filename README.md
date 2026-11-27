@@ -2,9 +2,13 @@
 
 <div align="center">
 
-<img src="./assets/vyora-logo.svg" alt="VYORA Wordmark Logo" width="460" />
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./assets/vyora-logo-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="./assets/vyora-logo-light.svg" />
+  <img src="./assets/vyora-logo-dark.svg" alt="VYORA Wordmark Logo" width="400" />
+</picture>
 
-# VYORA — Offline Atmospheric Digital Twin
+# VYORA - Atmospheric Intelligence. Reimagined.
 
 **Genuine 1°×1° Indian Monsoon Simulation & Counterfactual Intervention Engine.**  
 *Offline CPU inference. Deterministic physics rollouts. Zero runtime downloads.*
@@ -15,7 +19,7 @@
 [![PyTorch CPU](https://img.shields.io/badge/PyTorch-CPU_Only-0A1628.svg?style=for-the-badge&logo=pytorch&logoColor=62F5FF)](https://pytorch.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-serve.py-0A1628.svg?style=for-the-badge&logo=fastapi&logoColor=62F5FF)](serve.py)
 [![Model](https://img.shields.io/badge/Model-MonsoonResCNN--1.0.0-0E7490.svg?style=for-the-badge)](checkpoints/model.pt)
-[![Offline Ready](https://img.shields.io/badge/Runtime-100%25_Offline-0E8A16.svg?style=for-the-badge)](checkpoints/manifest.json)
+[![Offline Ready](https://img.shields.io/badge/Runtime-100%25_Offline-0E8A16.svg?style=for-the-badge)](artifacts/manifest.json)
 [![Science Tests](https://img.shields.io/badge/Science_Tests-110_Passed-0E8A16.svg?style=for-the-badge)](tests/science/)
 
 <br />
@@ -38,14 +42,14 @@
 
 **VYORA** is a self-contained, offline daily Indian monsoon digital twin built around a trained residual convolutional neural network (`MonsoonResCNN-1.0.0`, C3-A) operating on a `32 × 36` (`1° × 1°`, `6.5°N–37.5°N`, `65.5°E–100.5°E`) atmospheric grid.
 
-Given a 3-day physical history and day-of-year phase, VYORA autoregressively forecasts 1 to 14 daily steps across six physical variables (`t2m`, `tp`, `u10`, `v10`, `tcwv`, `msl`) and supports single-step initial-condition counterfactual perturbations (`delta_physical`) to probe regional monsoon sensitivity.
+Given a 3-day physical history and day-of-year phase, VYORA autoregressively forecasts 1 to 14 daily steps across six physical variables (`t2m`, `tp`, `u10`, `v10`, `msl`, `tcwv`) and supports single-step initial-condition counterfactual perturbations (`delta_physical`) to probe regional monsoon sensitivity.
 
 ### Core Capabilities
 
 | Capability | Description |
 | --- | --- |
 | **Genuine Trained Inference** | Serves real `MonsoonResCNN-1.0.0` weights (`checkpoints/model.pt`) with SHA-256 manifest verification — never a persistence placeholder. |
-| **100% Offline Execution** | Weights, static fields (`static.npz`), and normalization transforms (`transforms.json`) are committed directly as plain Git binaries with zero network calls at runtime. |
+| **100% Offline Execution** | Weights (`checkpoints/model.pt`), static fields (`artifacts/static.npz`), and normalization transforms (`artifacts/transforms.json`) are committed directly as plain Git binaries with zero network calls at runtime. |
 | **Sub-50 ms CPU Rollouts** | Direct `ClimateEngine.rollout()` completes 10-day forecasts in `22.06 ms` p50 (`30.65 ms` p50 for 14 days) with `4` PyTorch threads and `212.95 MiB` peak RSS. |
 | **Counterfactual Shock Engine** | Evaluates localized thermal, moisture, pressure, and wind-stall perturbations on `history[-1]` with exact `delta=None == delta=0` null consistency. |
 | **Interactive Explorer & Replay** | Local dashboard (`dashboard.serve_dashboard`) with geospatial overlays, domain playbooks, replay integrity verification, and live Model Evidence diagnostics. |
@@ -89,7 +93,8 @@ flowchart LR
 | --- | --- |
 | [`serve.py`](serve.py) | Root production FastAPI server (`POST /health`, `POST /simulate`, `GET /metadata`) with bounded admission & float32 wire validation |
 | [`inference/`](inference/) | `ClimateEngine` implementation, `MonsoonResCNN` architecture, physical transforms, and SHA-256 checkpoint loader |
-| [`checkpoints/`](checkpoints/) | Frozen `MonsoonResCNN-1.0.0` weights (`model.pt`), `static.npz`, `transforms.json`, and `manifest.json` |
+| [`checkpoints/`](checkpoints/) | Frozen `MonsoonResCNN-1.0.0` weights (`model.pt`) |
+| [`artifacts/`](artifacts/) | `static.npz`, `transforms.json`, and `manifest.json` |
 | [`contracts/`](contracts/) | Strict input/output/grid/unit contracts and JSON schemas (`scientific_report.json`) |
 | [`evaluation/`](evaluation/) | Official V4-B shock causality pipeline (`shocks.py`) and counterfactual use-case sensitivity pipeline (`use_case_shocks.py`) |
 | [`impacts/`](impacts/) | Downstream rainfall & soil-water bucket proxy calculations |
@@ -146,7 +151,7 @@ Open **`http://127.0.0.1:8080`** to run 14-day interactive rollouts, test pertur
 | --- | --- | --- |
 | `/health` | `POST`, `GET` | Readiness probe returning `{"status": "ready", "model_name": "MonsoonResCNN-1.0.0"}` (`503` if unready). |
 | `/simulate` | `POST` | Runs 1–14 day autoregressive rollout from 3-day physical history `(3, 6, 32, 36)`, `doy_sincos`, and optional `delta_physical`. |
-| `/metadata` | `GET` | Returns grid coordinates, channel order (`t2m`, `tp`, `u10`, `v10`, `tcwv`, `msl`), units, `grid_hash`, and `model_hash`. |
+| `/metadata` | `GET` | Returns grid coordinates, channel order (`t2m`, `tp`, `u10`, `v10`, `msl`, `tcwv`), units, `grid_hash`, and `model_hash`. |
 
 ---
 
